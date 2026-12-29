@@ -3,9 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>唐長安ミクロGIS — 坊・宮城・皇城・施設（Phase 2 施設データ）</title>
-  <meta name="description" content="宋・宋敏求『長安志』をもとに、唐長安城の外郭・宮城・皇城・坊・東西市・坊内施設を城内ローカル座標（メートル）で描くミクロGIS。Phase 2 施設データ表示。">
-  <link rel="icon" href="data:,">
+  <title>唐長安ミクロGIS — 坊・宮城・皇城・施設・街路・水系（『長安志』）</title>
+  <meta name="description" content="宋・宋敏求『長安志』をもとに、唐長安城の外郭・宮城・皇城・坊109・区域10・施設690・未配置14・主要街路・水系を城内ローカル座標（メートル）で描くミクロGIS。">
+  <link rel="canonical" href="https://aki-asahi.com/hobby/史書/長安志/map/index.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:site_name" content="唐長安ミクロGIS">
+  <meta property="og:title" content="唐長安ミクロGIS — 『長安志』による唐長安城の坊・施設・街路・水系">
+  <meta property="og:description" content="宋・宋敏求『長安志』をもとに、唐長安城の坊109・区域10・施設690・未配置14・主要街路・水系を城内ローカル座標で描くインタラクティブ地図。">
+  <meta property="og:url" content="https://aki-asahi.com/hobby/史書/長安志/map/index.html">
+  <meta property="og:image" content="https://aki-asahi.com/hobby/史書/長安志/map/assets/ogp.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="唐長安ミクロGISの地図画面。坊・皇城・宮城・主要街路・水系を描いた全体図">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="唐長安ミクロGIS — 『長安志』による唐長安城の坊・施設・街路・水系">
+  <meta name="twitter:description" content="坊109・区域10・施設690・未配置14・主要街路・水系を『長安志』の原文と確度付きで読む唐長安城ミクロGIS。">
+  <meta name="twitter:image" content="https://aki-asahi.com/hobby/史書/長安志/map/assets/ogp.png">
+  <meta name="theme-color" content="#2c261f">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -13,20 +29,24 @@
     <header id="topbar">
       <div class="brand">
         <h1>唐長安ミクロGIS</h1>
-        <p class="subtitle">『長安志』による唐長安城 坊・宮城・皇城・施設 — Phase 2</p>
+        <p class="subtitle">『長安志』による唐長安城 坊・宮城・皇城・施設・街路・水系</p>
       </div>
       <div class="search-wrap" role="search">
         <input id="search-input" type="search" autocomplete="off" spellcheck="false"
-               placeholder="坊・施設名を検索（新字体可）" aria-label="坊・施設名を検索"
+               placeholder="坊・施設・街路・水系名を検索（新字体可）" aria-label="坊・施設・街路・水系名を検索"
                aria-controls="search-results" aria-autocomplete="list">
         <div id="search-results" class="search-results" role="listbox" hidden></div>
       </div>
-      <div id="stats" class="stats" aria-live="polite">データを読み込み中…</div>
+      <div class="header-actions">
+        <div id="stats" class="stats" aria-live="polite">データを読み込み中…</div>
+        <a id="sources-link" class="guide-link sources-link" href="guide.html#sources" title="データと出典・注意事項を開く">データ・出典</a>
+        <a id="guide-link" class="guide-link" href="guide.html" title="はじめに・使い方ガイドを開く">はじめに</a>
+      </div>
     </header>
 
     <main id="stage">
       <svg id="map" xmlns="http://www.w3.org/2000/svg" role="img"
-           aria-label="唐長安城の外郭・宮城・皇城・坊・東西市の模式地図"></svg>
+           aria-label="唐長安城の外郭・宮城・皇城・坊・東西市・主要街路・水系の模式地図"></svg>
 
       <div id="loading" class="loading" role="status">データを読み込み中…</div>
 
@@ -37,7 +57,7 @@
       </div>
 
       <aside id="info" class="info" aria-live="polite">
-        <p class="info-default">坊・区域・施設マーカーをクリックすると、『長安志』の原文・校注・確度を表示します。<br>ドラッグで移動、ホイールで拡大・縮小できます。施設マーカーは拡大に応じて間引きます。</p>
+        <p class="info-default">坊・区域・施設マーカー・街路・水系をクリックすると、『長安志』の原文・校注・確度を表示します。<br>ドラッグで移動、ホイールで拡大・縮小できます。施設マーカーは拡大に応じて間引きます。街路は採用幅の帯、水系は推定経路の破線で描画します。</p>
       </aside>
 
       <div id="scalebar" class="scalebar" aria-label="スケールバー">
@@ -58,11 +78,18 @@
             <div class="legend-row"><span class="swatch sw-hall"></span>宮殿（大明宮・興慶宮）</div>
             <div class="legend-row"><span class="swatch sw-market"></span>市場（東市・西市）</div>
             <div class="legend-row"><span class="swatch sw-garden"></span>苑池（入苑・曲江・芙蓉園）</div>
+            <div class="legend-row"><span class="swatch sw-street"></span>主要街路（採用幅）</div>
+            <div class="legend-row"><span class="swatch sw-water"></span>水系（破線＝推定経路）</div>
           </div>
           <div class="legend-places">
             <div class="legend-heading">施設マーカー</div>
             <div id="kind-legend" class="kind-legend"></div>
           </div>
+        </div>
+        <div class="legend-layers" aria-label="レイヤー表示切替">
+          <span class="legend-heading">レイヤー</span>
+          <label><input type="checkbox" id="toggle-streets" checked> 街路</label>
+          <label><input type="checkbox" id="toggle-water" checked> 水系</label>
         </div>
         <div class="legend-zoom" id="zoom-legend">表示: 高のみ（拡大で中・低を表示）</div>
       </div>
@@ -70,7 +97,7 @@
   </div>
 
   <noscript>
-    <p class="noscript">この地図の表示には JavaScript が必要です。データは data/fang.json・data/areas.json・data/places.json にあります。</p>
+    <p class="noscript">この地図の表示には JavaScript が必要です。データは js/public_data/ 配下の JSON（fang・areas・places・streets・water）にあります。使い方と出典は <a href="guide.html">guide.html（はじめに）</a> を参照してください。</p>
   </noscript>
   <script src="js/search_norm.js"></script>
   <script src="js/app.js"></script>

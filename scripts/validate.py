@@ -1,20 +1,29 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""長安志 唐長安ミクロGIS 検証スクリプト（Phase 1 初版: T1-4／Phase 2 拡張: T2-1〜T2-4）
+"""長安志 唐長安ミクロGIS 検証スクリプト（Phase 1 初版: T1-4／Phase 2: T2-1〜T2-4／Phase 3: T3-1〜T3-3）
 
 対象:
   data/fang.json   — 坊109・重なりなし・外郭内包・格子位置の過不足なし
   data/areas.json  — 区域10の基本構造・外郭内包（例外: 大明宮・芙蓉園）・区域相互の重なりなし
   data/fang_source.json との一致
   data/places.json — T2-1/T2-2 施設レコードの必須項目・原文照合・相対位置・区域/坊内包・件数整合・未配置
-  UI/検索配線     — T2-3/T2-4 の必要ファイル・参照
+  data/streets.json / data/water.json — T3-1 街路5・水系7の必須項目・原文照合・形状・幅・確度・件数
+  js/public_data/  — T3-3 公開用ランタイム JSON が data/ とバイト一致
+  guide.html / index.html — T3-2 OGP・canonical・noscript・ヘッダーリンク・確定値表示・古い件数なし
+  LICENSE          — T3-2 ライセンスと出典表記
+  scripts/ftp_upload.py — T3-3 ホワイトリスト方式・dry-run 一覧の範囲
+  UI/検索配線     — T2-3/T2-4/T3-1 の必要ファイル・参照
 
-使い方: python scripts/validate.py
+使い方: python -X utf8 scripts/validate.py
 終了コード: 0 = エラーなし / 1 = エラーあり
 """
 from __future__ import annotations
 
+import importlib.util
 import json
+import re
+import struct
+import subprocess
 import sys
 from itertools import combinations
 from pathlib import Path
@@ -24,18 +33,57 @@ FANG_JSON = ROOT / "data" / "fang.json"
 FANG_SOURCE_JSON = ROOT / "data" / "fang_source.json"
 AREAS_JSON = ROOT / "data" / "areas.json"
 PLACES_JSON = ROOT / "data" / "places.json"
+STREETS_JSON = ROOT / "data" / "streets.json"
+WATER_JSON = ROOT / "data" / "water.json"
+STREETS_SPEC = ROOT / "data" / "streets_spec.json"
+WATER_SPEC = ROOT / "data" / "water_spec.json"
+STREETS_GENERATOR = ROOT / "scripts" / "generate_linear.py"
+PUBLIC_DATA_DIR = ROOT / "js" / "public_data"
 PLACES_SPECS_DIR = ROOT / "data" / "places_specs"
 PLACES_GENERATOR = ROOT / "scripts" / "generate_places.py"
 PLACES_SPEC_FILES = ["vol7.json", "vol8.json", "vol9.json", "vol10.json", "areas.json", "unplaced.json"]
 SOURCE_DIR = ROOT.parent / "原文"
 ALLOWED_KINDS = ["宮殿", "官署", "寺", "観", "邸宅", "市場", "祠廟", "池園", "門", "橋", "その他"]
+RUNTIME_FILES = ["fang.json", "areas.json", "places.json", "streets.json", "water.json"]
 
 EPS = 1e-6
+OUTER_MARGIN = 800.0
 EXPECTED_TOTAL = 109
 EXPECTED_EAST = 54
 EXPECTED_WEST = 55
 EXPECTED_EAST_BY_STREET = [9, 9, 15, 11, 10]   # 東第一街〜第五街
 EXPECTED_WEST_BY_STREET = [9, 9, 13, 11, 13]   # 西第一街〜第五街
+EXPECTED_AREA_COUNT = 10
+EXPECTED_PLACES_TOTAL = 690
+EXPECTED_FANG_PLACES = 540
+EXPECTED_AREA_PLACES = 150
+EXPECTED_UNPLACED = 14
+EXPECTED_PLACE_CONFIDENCE = {"高": 132, "中": 172, "低": 386}
+EXPECTED_PLACE_KINDS = {
+    "宮殿": 38, "官署": 95, "寺": 113, "観": 41, "邸宅": 273,
+    "市場": 1, "祠廟": 43, "池園": 26, "門": 42, "その他": 18,
+}
+EXPECTED_STREETS = [
+    ("street-zhuque", "朱雀門街（朱雀大街）", 155.0, "高"),
+    ("street-danfengmen", "丹鳳門街", 176.0, "高"),
+    ("street-imperial-south", "皇城南面街（春明門大街）", 69.05, "中"),
+    ("street-chengtianmen", "承天門街", 155.0, "中"),
+    ("street-palace-south-ew", "宮城南門外東西大街（横街）", 441.0, "中"),
+]
+EXPECTED_WATER = [
+    ("water-longshou", "龍首渠（西渠・城内幹線）", "中"),
+    ("water-qingming", "清明渠", "中"),
+    ("water-yongan", "永安渠", "中"),
+    ("water-cao-hanchao", "漕渠（韓朝宗・西市西街潭）", "低"),
+    ("water-cao-ligan", "漕渠（黎幹・永泰二年）", "低"),
+    ("water-huang", "黄渠", "低"),
+    ("water-chan-branch", "滻水渠支渠（東市放生池へ）", "中"),
+]
+EXPECTED_STREET_CONFIDENCE = {"高": 2, "中": 3, "低": 0}
+EXPECTED_WATER_CONFIDENCE = {"高": 0, "中": 4, "低": 3}
+PUBLIC_BASE_URL = "https://aki-asahi.com/hobby/史書/長安志/map"
+EXPECTED_OGP_IMAGE = f"{PUBLIC_BASE_URL}/assets/ogp.png"
+EXPECTED_REMOTE_BASE = "/public_html/hobby/史書/長安志/map"
 EXPECTED_AREA_IDS = [
     "area-outer", "area-palace", "area-imperial", "area-daming", "area-xingqing",
     "area-east-market", "area-west-market", "area-ruyuan", "area-qujiang", "area-furong",
@@ -602,7 +650,7 @@ def check_places(v: Validator, doc: dict, fang: dict, areas_doc: dict) -> None:
 
 
 def check_ui_wiring(v: Validator) -> None:
-    v.begin("T2-3/T2-4 UI・検索配線（index.html / app.js / search_norm.js）")
+    v.begin("T2-3/T2-4/T3-1 UI・検索・レイヤー配線（index.html / app.js / search_norm.js）")
     index_path = ROOT / "index.html"
     app_path = ROOT / "js" / "app.js"
     norm_path = ROOT / "js" / "search_norm.js"
@@ -611,14 +659,26 @@ def check_ui_wiring(v: Validator) -> None:
             v.err(f"必要なファイルがない: {path.relative_to(ROOT)}")
     if index_path.exists():
         html = index_path.read_text(encoding="utf-8")
-        for needle in ('id="search-input"', 'js/search_norm.js', 'js/app.js', 'data/places.json'):
+        for needle in (
+            'id="search-input"', "js/search_norm.js", "js/app.js", "js/public_data/",
+            'id="toggle-streets"', 'id="toggle-water"', "guide.html", "guide.html#sources",
+        ):
             if needle not in html:
                 v.err(f"index.html に {needle} がない")
+        if re.search(r"""["'`](?:\./)?data/[A-Za-z_]+\.json""", html):
+            v.err("index.html が data/ 配下の JSON を直接参照している（公開時は js/public_data/）")
     if app_path.exists():
         js = app_path.read_text(encoding="utf-8")
-        for needle in ("data/places.json", "../和訳/巻", "showPlaceInfo", "updateMarkerScaleAndVisibility", "search-input"):
+        for needle in (
+            "js/public_data/fang.json", "js/public_data/areas.json", "js/public_data/places.json",
+            "js/public_data/streets.json", "js/public_data/water.json",
+            "../和訳/巻", "showPlaceInfo", "showStreetInfo", "showWaterInfo",
+            "updateMarkerScaleAndVisibility", "search-input", "setupLayerToggles",
+        ):
             if needle not in js:
                 v.err(f"js/app.js に {needle} がない")
+        if re.search(r"""["'`](?:\./)?data/[A-Za-z_]+\.json""", js):
+            v.err("js/app.js が data/ 配下の JSON を直接参照している（公開時は js/public_data/）")
     if norm_path.exists():
         norm = norm_path.read_text(encoding="utf-8")
         if "太平寰宇記" not in norm:
@@ -629,24 +689,541 @@ def check_ui_wiring(v: Validator) -> None:
     v.end()
 
 
+def check_linear(v: Validator, streets_doc: dict | None, water_doc: dict | None, fang: dict) -> None:
+    v.begin("T3-1 街路・水系: 生成スクリプト・仕様・自動生成マーカー・スキーマ")
+    for path in (STREETS_SPEC, WATER_SPEC, STREETS_JSON, WATER_JSON, STREETS_GENERATOR, ROOT / "scripts" / "build_public.py"):
+        if not path.exists():
+            v.err(f"必要なファイルがない: {path.relative_to(ROOT)}")
+    for label, doc in (("streets.json", streets_doc), ("water.json", water_doc)):
+        if not isinstance(doc, dict):
+            v.err(f"{label} が読み込めない")
+            continue
+        gen = doc.get("_generated", "")
+        if "自動生成" not in gen or "手編集禁止" not in gen or "generate_linear.py" not in gen:
+            v.err(f"{label} の _generated に「自動生成」「手編集禁止」「generate_linear.py」がない: {gen!r}")
+        if doc.get("schema_version") != "1.0":
+            v.err(f"{label}: schema_version が 1.0 でない: {doc.get('schema_version')!r}")
+        if doc.get("coordinate_definition") != fang.get("coordinate_definition"):
+            v.err(f"{label}: coordinate_definition が fang.json と不一致")
+    v.end()
+
+    if isinstance(streets_doc, dict):
+        streets = streets_doc.get("streets", [])
+        v.begin("T3-1 streets.json: 街路5・必須項目・ID/名称/幅/確度・ラベル・件数")
+        if len(streets) != len(EXPECTED_STREETS):
+            v.err(f"街路総数 {len(streets)} != 期待値 {len(EXPECTED_STREETS)}")
+        actual = [(s.get("id"), s.get("name"), s.get("width_m"), s.get("confidence")) for s in streets]
+        if actual != EXPECTED_STREETS:
+            v.err(f"街路の ID/名称/採用幅/確度が期待値と不一致: {actual!r}")
+        if len({s.get("id") for s in streets}) != len(streets):
+            v.err("街路 ID が重複")
+        counts = streets_doc.get("counts", {})
+        by_conf = {c: sum(1 for s in streets if s.get("confidence") == c) for c in ("高", "中", "低")}
+        if counts.get("total") != len(streets) or counts.get("total") != len(EXPECTED_STREETS):
+            v.err(f"streets.json counts.total が実数/期待値と不一致: {counts.get('total')!r}")
+        if counts.get("by_confidence") != by_conf or by_conf != EXPECTED_STREET_CONFIDENCE:
+            v.err(f"streets.json 確度内訳が不一致: meta={counts.get('by_confidence')!r} actual={by_conf!r} expected={EXPECTED_STREET_CONFIDENCE!r}")
+        for s in streets:
+            sid = s.get("id", "?")
+            for key in ("id", "name", "road_class", "points", "width_m", "width_basis", "from", "to",
+                        "label", "vol", "line", "source_text", "confidence", "basis"):
+                if key not in s or s.get(key) in (None, ""):
+                    v.err(f"{sid}: 必須フィールド {key} が欠落")
+            pts = s.get("points")
+            if not (isinstance(pts, list) and len(pts) >= 2 and all(
+                    isinstance(p, list) and len(p) == 2 and all(is_number(c) for c in p) for p in pts)):
+                v.err(f"{sid}: points が2点以上の [x,y] 数値でない: {pts!r}")
+            if not (is_number(s.get("width_m")) and s.get("width_m") > 0):
+                v.err(f"{sid}: width_m が正の数値でない: {s.get('width_m')!r}")
+            if s.get("source_width_steps") is not None:
+                if not (is_number(s.get("source_width_steps")) and is_number(s.get("source_width_m"))):
+                    v.err(f"{sid}: source_width_steps / source_width_m の型が不正")
+                else:
+                    expected_m = float(s["source_width_steps"]) * 1.47
+                    if abs(float(s["source_width_m"]) - expected_m) > 0.11:
+                        v.err(f"{sid}: source_width_m {s['source_width_m']} が 歩数×1.47={expected_m} と不一致")
+            label = s.get("label")
+            if not (isinstance(label, dict) and is_number(label.get("x")) and is_number(label.get("y"))
+                    and is_number(label.get("size")) and label.get("size") > 0
+                    and label.get("orientation") in ("vertical", "horizontal")):
+                v.err(f"{sid}: label が不正: {label!r}")
+            if not valid_conf(s):
+                v.err(f"{sid}: confidence が不正: {s.get('confidence')!r}")
+            if not (isinstance(s.get("vol"), int) and 1 <= s["vol"] <= 20):
+                v.err(f"{sid}: vol が 1〜20 の整数でない")
+            if not (isinstance(s.get("line"), int) and s["line"] >= 1):
+                v.err(f"{sid}: line が正の整数でない")
+            if not isinstance(s.get("basis"), str) or not s["basis"].strip():
+                v.err(f"{sid}: basis が空")
+        # 格子との整合（代表街路）
+        by_id = {s.get("id"): s for s in streets}
+        zq = by_id.get("street-zhuque", {})
+        if zq.get("points") != [[0.0, 0.0], [0.0, 5321.0]]:
+            v.err(f"朱雀門街の中心線が原点〜明德門 [[0,0],[0,5321]] でない: {zq.get('points')!r}")
+        df = by_id.get("street-danfengmen", {})
+        if df.get("points") and any(abs(p[0] - 1965.0) > EPS for p in df.get("points", []) if isinstance(p, list) and len(p) == 2):
+            v.err(f"丹鳳門街の中心線 x が 1965 でない: {df.get('points')!r}")
+        cm = by_id.get("street-chengtianmen", {})
+        if cm.get("points") and any(abs(p[0]) > EPS for p in cm.get("points", []) if isinstance(p, list) and len(p) == 2):
+            v.err(f"承天門街の中心線が皇城の東西軸 x=0 でない: {cm.get('points')!r}")
+        v.end()
+
+        v.begin("T3-1 streets.json: 街路の範囲（外郭±800m以内）と仕様とのID一致")
+        outer = fang.get("grid", {}).get("outer_rect", {})
+        for s in streets:
+            pts = s.get("points")
+            if not isinstance(pts, list):
+                continue
+            for p in pts:
+                if not (isinstance(p, list) and len(p) == 2 and all(is_number(c) for c in p)):
+                    continue
+                x, y = p
+                if not (outer.get("x", 0) - OUTER_MARGIN <= x <= outer.get("x", 0) + outer.get("w", 0) + OUTER_MARGIN):
+                    v.err(f"{s.get('id')}: x={x} が外郭±{OUTER_MARGIN}m の外")
+                if not (outer.get("y", 0) - OUTER_MARGIN <= y <= outer.get("y", 0) + outer.get("h", 0) + OUTER_MARGIN):
+                    v.err(f"{s.get('id')}: y={y} が外郭±{OUTER_MARGIN}m の外")
+        if STREETS_SPEC.exists():
+            spec = load_json(STREETS_SPEC)
+            if [x.get("id") for x in spec.get("streets", [])] != [s.get("id") for s in streets]:
+                v.err("streets_spec.json と streets.json の ID 順・集合が不一致")
+        v.end()
+
+    if isinstance(water_doc, dict):
+        waterways = water_doc.get("waterways", [])
+        v.begin("T3-1 water.json: 水系7・必須項目・ID/名称/確度・形状（全線破線の推定経路）・件数")
+        if len(waterways) != len(EXPECTED_WATER):
+            v.err(f"水系総数 {len(waterways)} != 期待値 {len(EXPECTED_WATER)}")
+        actual = [(w.get("id"), w.get("name"), w.get("confidence")) for w in waterways]
+        if actual != EXPECTED_WATER:
+            v.err(f"水系の ID/名称/確度が期待値と不一致: {actual!r}")
+        if len({w.get("id") for w in waterways}) != len(waterways):
+            v.err("水系 ID が重複")
+        counts = water_doc.get("counts", {})
+        by_conf = {c: sum(1 for w in waterways if w.get("confidence") == c) for c in ("高", "中", "低")}
+        if counts.get("total") != len(waterways) or counts.get("total") != len(EXPECTED_WATER):
+            v.err(f"water.json counts.total が実数/期待値と不一致: {counts.get('total')!r}")
+        if counts.get("by_confidence") != by_conf or by_conf != EXPECTED_WATER_CONFIDENCE:
+            v.err(f"water.json 確度内訳が不一致: meta={counts.get('by_confidence')!r} actual={by_conf!r} expected={EXPECTED_WATER_CONFIDENCE!r}")
+        for w in waterways:
+            wid = w.get("id", "?")
+            for key in ("id", "name", "geometry_type", "stroke_style", "points", "route_note",
+                        "label", "vol", "line", "source_text", "confidence", "basis"):
+                if key not in w or w.get(key) in (None, ""):
+                    v.err(f"{wid}: 必須フィールド {key} が欠落")
+            if w.get("geometry_type") != "schematic":
+                v.err(f"{wid}: geometry_type が schematic でない: {w.get('geometry_type')!r}")
+            if w.get("stroke_style") != "dashed":
+                v.err(f"{wid}: stroke_style が dashed でない: {w.get('stroke_style')!r}")
+            if w.get("confidence") not in ("中", "低"):
+                v.err(f"{wid}: 推定経路の水系は確度 中/低 のみ（高は不可）: {w.get('confidence')!r}")
+            pts = w.get("points")
+            if not (isinstance(pts, list) and len(pts) >= 2 and all(
+                    isinstance(p, list) and len(p) == 2 and all(is_number(c) for c in p) for p in pts)):
+                v.err(f"{wid}: points が2点以上の [x,y] 数値でない: {pts!r}")
+            label = w.get("label")
+            if not (isinstance(label, dict) and is_number(label.get("x")) and is_number(label.get("y"))
+                    and is_number(label.get("size")) and label.get("size") > 0
+                    and label.get("orientation", "horizontal") in ("vertical", "horizontal")):
+                v.err(f"{wid}: label が不正: {label!r}")
+            if not (isinstance(w.get("vol"), int) and 1 <= w["vol"] <= 20):
+                v.err(f"{wid}: vol が 1〜20 の整数でない")
+            if not (isinstance(w.get("line"), int) and w["line"] >= 1):
+                v.err(f"{wid}: line が正の整数でない")
+            if not isinstance(w.get("basis"), str) or not w["basis"].strip():
+                v.err(f"{wid}: basis が空")
+        v.end()
+
+        v.begin("T3-1 water.json: 水系の範囲（外郭±800m以内）と仕様とのID一致")
+        outer = fang.get("grid", {}).get("outer_rect", {})
+        for w in waterways:
+            pts = w.get("points")
+            if not isinstance(pts, list):
+                continue
+            for p in pts:
+                if not (isinstance(p, list) and len(p) == 2 and all(is_number(c) for c in p)):
+                    continue
+                x, y = p
+                if not (outer.get("x", 0) - OUTER_MARGIN <= x <= outer.get("x", 0) + outer.get("w", 0) + OUTER_MARGIN):
+                    v.err(f"{w.get('id')}: x={x} が外郭±{OUTER_MARGIN}m の外")
+                if not (outer.get("y", 0) - OUTER_MARGIN <= y <= outer.get("y", 0) + outer.get("h", 0) + OUTER_MARGIN):
+                    v.err(f"{w.get('id')}: y={y} が外郭±{OUTER_MARGIN}m の外")
+        if WATER_SPEC.exists():
+            spec = load_json(WATER_SPEC)
+            if [x.get("id") for x in spec.get("waterways", [])] != [w.get("id") for w in waterways]:
+                v.err("water_spec.json と water.json の ID 順・集合が不一致")
+        v.end()
+
+    v.begin("T3-1 街路・水系: source_text / additional_sources が原文の該当行に存在（原文照合）")
+    sources: dict = {}
+    def verify_refs(rec: dict, label: str) -> None:
+        recs = [{"vol": rec.get("vol"), "line": rec.get("line"), "source_text": rec.get("source_text")}]
+        extra = rec.get("additional_sources", [])
+        if not isinstance(extra, list):
+            v.err(f"{label}: additional_sources が配列でない")
+        else:
+            recs.extend(extra)
+        for ref in recs:
+            vol, line, src = ref.get("vol"), ref.get("line"), ref.get("source_text")
+            if not isinstance(vol, int) or not isinstance(line, int) or not isinstance(src, str) or not src:
+                v.err(f"{label}: 出典参照の型が不正: {ref!r}")
+                continue
+            lines = source_lines_for(sources, vol)
+            if lines is None:
+                v.err(f"{label}: 原文/巻{vol}.txt が読めない")
+                continue
+            if not (1 <= line <= len(lines)):
+                v.err(f"{label}: 巻{vol} line{line} が原文行数 {len(lines)} の範囲外")
+                continue
+            if src not in lines[line - 1]:
+                v.err(f"{label}: source_text が原文 巻{vol} line{line} の部分文字列でない: {src!r}")
+    if isinstance(streets_doc, dict):
+        for s in streets_doc.get("streets", []):
+            verify_refs(s, f"街路 {s.get('id', '?')}")
+    if isinstance(water_doc, dict):
+        for w in water_doc.get("waterways", []):
+            verify_refs(w, f"水系 {w.get('id', '?')}")
+    v.end()
+
+
+def check_public_data(v: Validator) -> None:
+    v.begin("T3-3 公開用データ: js/public_data/ の5ファイルが data/ とバイト一致・余分なし")
+    if not PUBLIC_DATA_DIR.is_dir():
+        v.err("js/public_data/ がない（scripts/build_public.py を実行）")
+        v.end()
+        return
+    for name in RUNTIME_FILES:
+        src = ROOT / "data" / name
+        dst = PUBLIC_DATA_DIR / name
+        if not src.exists():
+            v.err(f"data/{name} がない")
+        if not dst.exists():
+            v.err(f"js/public_data/{name} がない（scripts/build_public.py を実行）")
+        elif src.exists() and dst.read_bytes() != src.read_bytes():
+            v.err(f"js/public_data/{name} が data/{name} と不一致（scripts/build_public.py を再実行）")
+    extra = sorted(p.name for p in PUBLIC_DATA_DIR.iterdir() if p.is_file() and p.name not in RUNTIME_FILES)
+    if extra:
+        v.err(f"js/public_data/ に公開対象外のファイルがある: {extra}")
+    v.end()
+
+
+def meta_content(html: str, attr: str, key: str) -> str | None:
+    for tag in re.findall(r"<meta\b[^>]*>", html, re.I):
+        if re.search(rf"\b{re.escape(attr)}\s*=\s*[\"']{re.escape(key)}[\"']", tag, re.I):
+            m = re.search(r"\bcontent\s*=\s*[\"']([^\"']*)[\"']", tag, re.I)
+            if m:
+                return m.group(1)
+    return None
+
+
+def png_size(path: Path) -> tuple[int, int] | None:
+    try:
+        data = path.read_bytes()[:24]
+    except OSError:
+        return None
+    if len(data) < 24 or data[:8] != b"\x89PNG\r\n\x1a\n" or data[12:16] != b"IHDR":
+        return None
+    return struct.unpack(">II", data[16:24])
+
+
+def check_pages(v: Validator) -> None:
+    index_path = ROOT / "index.html"
+    guide_path = ROOT / "guide.html"
+    v.begin("T3-2 index.html / guide.html: canonical・OGP・Twitter・favicon・noscript")
+    for label, path, expected_url in (
+        ("index.html", index_path, f"{PUBLIC_BASE_URL}/index.html"),
+        ("guide.html", guide_path, f"{PUBLIC_BASE_URL}/guide.html"),
+    ):
+        if not path.exists():
+            v.err(f"{label} がない")
+            continue
+        html = path.read_text(encoding="utf-8")
+        m = re.search(r'<link\b[^>]*rel="canonical"[^>]*href="([^"]+)"', html)
+        if not m or m.group(1) != expected_url:
+            v.err(f"{label}: canonical が {expected_url} でない: {m.group(1) if m else None!r}")
+        expected_meta = {
+            ("property", "og:type"): "website",
+            ("property", "og:locale"): "ja_JP",
+            ("property", "og:url"): expected_url,
+            ("property", "og:image"): EXPECTED_OGP_IMAGE,
+            ("property", "og:image:width"): "1200",
+            ("property", "og:image:height"): "630",
+            ("name", "twitter:card"): "summary_large_image",
+            ("name", "twitter:image"): EXPECTED_OGP_IMAGE,
+        }
+        for (attr, key), expected in expected_meta.items():
+            got = meta_content(html, attr, key)
+            if got != expected:
+                v.err(f"{label}: {key} が {expected!r} でない: {got!r}")
+        for attr, key in (("property", "og:title"), ("property", "og:description"),
+                          ("property", "og:image:alt"), ("name", "twitter:title"),
+                          ("name", "twitter:description")):
+            got = meta_content(html, attr, key)
+            if not got or not got.strip():
+                v.err(f"{label}: {key} が空/欠落")
+        if 'href="assets/favicon.svg"' not in html or 'rel="icon"' not in html:
+            v.err(f"{label}: favicon（assets/favicon.svg）の link がない")
+        if "<noscript>" not in html.lower():
+            v.err(f"{label}: noscript がない")
+    if index_path.exists():
+        html = index_path.read_text(encoding="utf-8")
+        for needle in ('href="guide.html"', 'href="guide.html#sources"', "はじめに", "データ・出典", "js/public_data/"):
+            if needle not in html:
+                v.err(f"index.html に {needle} がない")
+        no = re.search(r"<noscript>(.*?)</noscript>", html, re.I | re.S)
+        if not no or "js/public_data/" not in no.group(1):
+            v.err("index.html の noscript が js/public_data/ を案内していない")
+    if guide_path.exists():
+        html = guide_path.read_text(encoding="utf-8")
+        for sid in ("about", "values", "quickstart", "screen", "reading", "fang109", "sources"):
+            if f'id="{sid}"' not in html:
+                v.err(f"guide.html に id=\"{sid}\" のセクションがない")
+        for needle in ("概要", "確定値", "画面の見方", "確度の読み方", "109坊", "補完3坊", "校注", "出典", "注意",
+                       'href="index.html"', 'href="LICENSE"', "assets/screenshots/phase3_overview.png"):
+            if needle not in html:
+                v.err(f"guide.html に {needle} がない")
+        for needle in ("Wikisource", "CC BY-SA", "長安地図.pdf", "太平寰宇記", "LICENSE", "和訳"):
+            if needle not in html:
+                v.err(f"guide.html の出典表記に {needle} がない")
+    if not (ROOT / "assets" / "favicon.svg").is_file():
+        v.err("assets/favicon.svg がない")
+    ogp_path = ROOT / "assets" / "ogp.png"
+    if not ogp_path.is_file():
+        v.err("assets/ogp.png がない")
+    else:
+        size = png_size(ogp_path)
+        if size != (1200, 630):
+            v.err(f"assets/ogp.png の寸法が 1200×630 でない: {size!r}")
+    v.end()
+
+
+def check_license(v: Validator) -> None:
+    v.begin("T3-2 LICENSE: MIT ライセンスと出典表記（Wikisource CC BY-SA・参考図・検索正規化）")
+    path = ROOT / "LICENSE"
+    if not path.exists():
+        v.err("LICENSE がない")
+        v.end()
+        return
+    text = path.read_text(encoding="utf-8")
+    for needle in (
+        "MIT License", "Copyright (c) 2026 akiasahi2008-hue", "Wikisource", "CC BY-SA", "四庫全書本",
+        "長安志", "長安地図.pdf", "太平寰宇記", "search_norm", "和訳", "data/", "scripts/", "js/public_data/",
+    ):
+        if needle not in text:
+            v.err(f"LICENSE に {needle} がない")
+    v.end()
+
+
+def check_displayed_counts(v: Validator, fang: dict, areas_doc: dict, places_doc: dict,
+                           streets_doc: dict | None, water_doc: dict | None) -> None:
+    v.begin("T3-3 確定値と表示件数（data 実数・index/guide/README・古い件数なし）")
+    fangs = fang.get("fangs", [])
+    areas = areas_doc.get("areas", [])
+    places = places_doc.get("places", [])
+    unplaced = places_doc.get("unplaced_entries", [])
+    pc = places_doc.get("counts", {})
+    if len(fangs) != EXPECTED_TOTAL:
+        v.err(f"data 実数: 坊 {len(fangs)} != 確定値 {EXPECTED_TOTAL}")
+    if len(areas) != EXPECTED_AREA_COUNT:
+        v.err(f"data 実数: 区域 {len(areas)} != 確定値 {EXPECTED_AREA_COUNT}")
+    if len(places) != EXPECTED_PLACES_TOTAL or pc.get("total") != EXPECTED_PLACES_TOTAL:
+        v.err(f"data 実数: 施設 {len(places)} (counts {pc.get('total')}) != 確定値 {EXPECTED_PLACES_TOTAL}")
+    if pc.get("fang_places") != EXPECTED_FANG_PLACES or pc.get("area_places") != EXPECTED_AREA_PLACES:
+        v.err(f"data 実数: 坊内/区域施設 {pc.get('fang_places')}/{pc.get('area_places')} != 確定値 {EXPECTED_FANG_PLACES}/{EXPECTED_AREA_PLACES}")
+    if len(unplaced) != EXPECTED_UNPLACED or pc.get("unplaced") != EXPECTED_UNPLACED:
+        v.err(f"data 実数: 未配置 {len(unplaced)} (counts {pc.get('unplaced')}) != 確定値 {EXPECTED_UNPLACED}")
+    if pc.get("by_confidence") != EXPECTED_PLACE_CONFIDENCE:
+        v.err(f"data 実数: 施設確度内訳 {pc.get('by_confidence')!r} != 確定値 {EXPECTED_PLACE_CONFIDENCE!r}")
+    if pc.get("by_kind") != EXPECTED_PLACE_KINDS:
+        v.err(f"data 実数: 施設種別内訳 {pc.get('by_kind')!r} != 確定値 {EXPECTED_PLACE_KINDS!r}")
+    if isinstance(streets_doc, dict) and streets_doc.get("counts", {}).get("total") != len(EXPECTED_STREETS):
+        v.err(f"data 実数: 街路 {streets_doc.get('counts', {}).get('total')} != 確定値 {len(EXPECTED_STREETS)}")
+    if isinstance(water_doc, dict) and water_doc.get("counts", {}).get("total") != len(EXPECTED_WATER):
+        v.err(f"data 実数: 水系 {water_doc.get('counts', {}).get('total')} != 確定値 {len(EXPECTED_WATER)}")
+
+    guide_path = ROOT / "guide.html"
+    if guide_path.exists():
+        guide = guide_path.read_text(encoding="utf-8")
+        cards = re.findall(r'<article class="value-card">\s*<strong>(\d+)</strong>\s*<h3>([^<]+)</h3>', guide)
+        expected_cards = [
+            (str(EXPECTED_TOTAL), "坊"), (str(EXPECTED_PLACES_TOTAL), "施設"), (str(EXPECTED_UNPLACED), "未配置"),
+            (str(EXPECTED_AREA_COUNT), "区域"), (str(len(EXPECTED_STREETS)), "主要街路"), (str(len(EXPECTED_WATER)), "水系"),
+        ]
+        if cards != expected_cards:
+            v.err(f"guide.html の確定値カードが data/確定値と不一致: {cards!r} != {expected_cards!r}")
+        hero = re.findall(r'<div class="hero-stat"><strong>(\d+)</strong>', guide)
+        if hero != [str(x) for x in (109, 690, 14, 10, 5, 7)]:
+            v.err(f"guide.html のヒーロー件数が確定値と不一致: {hero!r}")
+        conf = pc.get("by_confidence", {})
+        kinds = pc.get("by_kind", {})
+        kind_order = ["宮殿", "官署", "寺", "観", "邸宅", "市場", "祠廟", "池園", "門", "その他"]
+        needles = [
+            f"高{conf.get('高')}・中{conf.get('中')}・低{conf.get('低')}",
+            "・".join(f"{k}{kinds.get(k, 0)}" for k in kind_order),
+            "採用幅は 155m・176m・69.05m・155m・441m",
+            "高2・中3",
+            "中4・低3",
+            "坊内540＋区域150",
+        ]
+        for needle in needles:
+            if needle not in guide:
+                v.err(f"guide.html に確定値の表示 {needle!r} がない（data と不一致の可能性）")
+    index_path = ROOT / "index.html"
+    if index_path.exists():
+        html = index_path.read_text(encoding="utf-8")
+        for needle in ("坊109", "区域10", "施設690", "未配置14"):
+            if needle not in html:
+                v.err(f"index.html の説明に確定値 {needle!r} がない")
+    readme_path = ROOT / "README.md"
+    if readme_path.exists():
+        readme = readme_path.read_text(encoding="utf-8")
+        for needle in (
+            "坊109（東54・西55）", "区域10", "施設690（坊内540・区域150）", "未配置14", "主要街路5", "水系7",
+            "Phase 2", "bc2ef03", "T3-1", "T3-2", "T3-3", "T3-4", "js/public_data/", "ホワイトリスト",
+            "dry-run", "guide.html", "LICENSE",
+        ):
+            if needle not in readme:
+                v.err(f"README.md に {needle!r} がない")
+        # 街路・水系の名称と採用幅が README に記載されているか
+        for sid, name, width, conf in EXPECTED_STREETS:
+            if name not in readme:
+                v.err(f"README.md に街路名 {name!r} の記載がない")
+        for width_txt in ("155m", "176m", "69.05m", "441m"):
+            if width_txt not in readme:
+                v.err(f"README.md に街路の採用幅 {width_txt!r} の記載がない")
+        for wid, name, conf in EXPECTED_WATER:
+            if name not in readme:
+                v.err(f"README.md に水系名 {name!r} の記載がない")
+
+    # 古い件数・古い進捗表現が残っていないこと
+    stale = [
+        "Phase 3 は未着手", "T3-1 で作成予定", "T3-3 で完成予定", "18チェック",
+        "Phase 2（T2-1〜T2-4）のローカル実装・検証まで完了",
+        "Phase 2 の変更はローカルにのみ存在",
+        "Phase 2 分はローカルにのみ存在",
+        "LICENSE・guide.html で明記予定",
+    ]
+    for path in (index_path, guide_path, readme_path):
+        if not path.exists():
+            continue
+        text = path.read_text(encoding="utf-8")
+        for pat in stale:
+            if pat in text:
+                v.err(f"{path.name} に古い表現/件数が残っている: {pat!r}")
+    v.end()
+
+
+def check_ftp_whitelist(v: Validator) -> None:
+    v.begin("T3-3 FTPホワイトリスト: 公開範囲の限定・data/scripts/親フォルダ除外・dry-run")
+    ftp_path = ROOT / "scripts" / "ftp_upload.py"
+    if not ftp_path.exists():
+        v.err("scripts/ftp_upload.py がない")
+        v.end()
+        return
+    src = ftp_path.read_text(encoding="utf-8")
+    for needle in ("FTP_HOST", "FTP_USER", "FTP_PASS", "os.environ.get", "if args.dry_run",
+                   "ROOT_FILES", "ALLOWED_SUBDIRS", "REMOTE_BASE"):
+        if needle not in src:
+            v.err(f"scripts/ftp_upload.py に {needle} がない")
+        if "FTP_PASS" in src and re.search(r"FTP_PASS\s*=\s*[\"'][^\"']+[\"']", src):
+            v.err("scripts/ftp_upload.py に FTP_PASS がハードコードされている")
+
+    spec = importlib.util.spec_from_file_location("changan_ftp_upload", ftp_path)
+    if spec is None or spec.loader is None:
+        v.err("scripts/ftp_upload.py をモジュールとして読み込めない")
+        v.end()
+        return
+    mod = importlib.util.module_from_spec(spec)
+    prev_dont_write = sys.dont_write_bytecode
+    sys.dont_write_bytecode = True
+    try:
+        spec.loader.exec_module(mod)
+    finally:
+        sys.dont_write_bytecode = prev_dont_write
+    if getattr(mod, "REMOTE_BASE", None) != EXPECTED_REMOTE_BASE:
+        v.err(f"REMOTE_BASE が {EXPECTED_REMOTE_BASE!r} でない: {getattr(mod, 'REMOTE_BASE', None)!r}")
+    if getattr(mod, "ROOT_FILES", None) != ("index.html", "guide.html", "LICENSE"):
+        v.err(f"ROOT_FILES が限定的な公開ファイル3件でない: {getattr(mod, 'ROOT_FILES', None)!r}")
+    if tuple(getattr(mod, "ALLOWED_SUBDIRS", ())) != ("css", "js", "assets"):
+        v.err(f"ALLOWED_SUBDIRS が css/js/assets でない: {getattr(mod, 'ALLOWED_SUBDIRS', None)!r}")
+    items = mod.collect_files(ROOT)
+    rels = [rel for _, rel in items]
+    allowed_roots = {"index.html", "guide.html", "LICENSE"}
+    forbidden_segments = {"data", "scripts", "原文", "和訳", "解説", ".git", "node_modules"}
+    for rel in rels:
+        parts = rel.split("/")
+        if len(parts) == 1:
+            if rel not in allowed_roots:
+                v.err(f"FTP対象にルート直下の許可外ファイル: {rel}")
+        elif parts[0] not in ("css", "js", "assets"):
+            v.err(f"FTP対象が許可サブディレクトリ外: {rel}")
+        if any(seg in forbidden_segments for seg in parts):
+            v.err(f"FTP対象に禁止パスが含まれる: {rel}")
+        if any(part.startswith(("preview_", "hero_demo_")) for part in parts) or parts[-1].startswith("."):
+            v.err(f"FTP対象にスキップ対象ファイルが含まれる: {rel}")
+    required = {
+        "index.html", "guide.html", "LICENSE",
+        "css/style.css", "css/guide.css",
+        "js/app.js", "js/search_norm.js",
+        "js/public_data/fang.json", "js/public_data/areas.json", "js/public_data/places.json",
+        "js/public_data/streets.json", "js/public_data/water.json",
+        "assets/favicon.svg", "assets/ogp.png", "assets/screenshots/phase3_overview.png",
+    }
+    missing = sorted(required - set(rels))
+    if missing:
+        v.err(f"FTP対象に必須の公開ファイルが欠落: {missing}")
+    if len(rels) != len(set(rels)):
+        v.err("FTP対象一覧に重複がある")
+    for rel in rels:
+        if not (ROOT / rel).is_file():
+            v.err(f"FTP対象のローカルファイルが存在しない: {rel}")
+
+    proc = subprocess.run(
+        [sys.executable, "-X", "utf8", str(ftp_path), "--dry-run"],
+        cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    if proc.returncode != 0:
+        v.err(f"ftp_upload.py --dry-run が失敗（終了コード {proc.returncode}）: {proc.stderr[:300]}")
+    out = proc.stdout
+    if "[DRY-RUN]" not in out or "Would upload" not in out:
+        v.err("ftp_upload.py --dry-run の出力に DRY-RUN サマリーがない")
+    listed = re.findall(r"^\s*\[UPLOAD\]\s+(\S+)\s+\(", out, re.M)
+    if set(listed) != set(rels) or len(listed) != len(rels):
+        v.err(f"dry-run の一覧が collect_files と一致しない: listed={len(listed)} expected={len(rels)}")
+    for rel in listed:
+        if rel.startswith(("data/", "scripts/", "../")) or rel in ("README.md", "TASKS.md", "DESIGN.md", "AGENTS.md"):
+            v.err(f"dry-run 一覧に公開禁止ファイルが含まれる: {rel}")
+    for token in ("[UPLOAD] data/", "[UPLOAD] scripts/", "[UPLOAD] ../", "[UPLOAD] README.md", "[UPLOAD] TASKS.md"):
+        if token in out:
+            v.err(f"dry-run 出力に禁止トークン: {token}")
+    v.end()
+
+
 def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    print("=== scripts/validate.py — 唐長安ミクロGIS Phase 2 (T1-4 + T2-1〜T2-4) ===")
+    print("=== scripts/validate.py — 唐長安ミクロGIS Phase 3 (T1-4 + T2-1〜T2-4 + T3-1〜T3-3) ===")
     v = Validator()
-    for path in (FANG_JSON, FANG_SOURCE_JSON, AREAS_JSON, PLACES_JSON):
+    for path in (FANG_JSON, FANG_SOURCE_JSON, AREAS_JSON, PLACES_JSON, STREETS_JSON, WATER_JSON):
         if not path.exists():
             print(f"ERROR: 必要なファイルがない: {path}")
             return 1
     fang = load_json(FANG_JSON)
     areas_doc = load_json(AREAS_JSON)
     places_doc = load_json(PLACES_JSON)
+    streets_doc = load_json(STREETS_JSON)
+    water_doc = load_json(WATER_JSON)
 
     check_areas(v, areas_doc)
     check_fang(v, fang, areas_doc)
     check_fang_area(v, fang, areas_doc)
     check_places(v, places_doc, fang, areas_doc)
+    check_linear(v, streets_doc, water_doc, fang)
+    check_public_data(v)
     check_ui_wiring(v)
+    check_pages(v)
+    check_license(v)
+    check_displayed_counts(v, fang, areas_doc, places_doc, streets_doc, water_doc)
+    check_ftp_whitelist(v)
 
     print()
     print(f"確認したチェック: {len(v.checks)} 項目")
@@ -654,6 +1231,10 @@ def main() -> int:
     print(f"区域: {len(areas_doc.get('areas', []))}")
     pc = places_doc.get("counts", {})
     print(f"施設: {pc.get('total')}（坊内 {pc.get('fang_places')}・区域 {pc.get('area_places')}）／未配置 {pc.get('unplaced')}")
+    sc = streets_doc.get("counts", {})
+    wc = water_doc.get("counts", {})
+    print(f"街路: {sc.get('total')}（{sc.get('by_confidence')}）")
+    print(f"水系: {wc.get('total')}（{wc.get('by_confidence')}）")
     if v.errors:
         print(f"RESULT: NG — エラー {len(v.errors)} 件")
         return 1

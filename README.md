@@ -7,8 +7,18 @@
 - 設計方針: [DESIGN.md](DESIGN.md)
 - 段階タスク: [TASKS.md](TASKS.md)
 - 作業ルール: [AGENTS.md](AGENTS.md)
-- 現在の状態: **Phase 2（T2-1〜T2-4）のローカル実装・検証まで完了**。Phase 3 は未着手。
-- Git: Phase 0（`1187702`）と Phase 1（`c2038a0`）は commit・push 済み。**Phase 2 の変更はローカルにのみ存在し、commit・push は所有者の指示待ち。**
+- 現在の状態: **Phase 3（T3-1〜T3-3）のローカル実装・検証まで完了**。T3-4（Muse監査 → 修正 → 所有者指示で公開）は未着手。
+- Git: Phase 0（`1187702`）・Phase 1（`c2038a0`）・Phase 2（`bc2ef03`）は commit・push 済み。**Phase 3 の変更はローカルにのみ存在し、commit・push は所有者の指示待ち。**
+- 公開範囲: ルートの `index.html`・`guide.html`・`LICENSE` と `css/`・`js/`（`js/public_data/` を含む）・`assets/` のみ。`data/`・`scripts/`・親フォルダ（原文・和訳・解説・參考圖）は公開しない。
+
+## 確定値（2026-12-29 時点）
+
+- 坊109（東54・西55）
+- 区域10
+- 施設690（坊内540・区域150）／確度 高132・中172・低386
+- 未配置14
+- 主要街路5（確度 高2・中3）／採用幅 155m・176m・69.05m・155m・441m
+- 水系7（確度 中4・低3）／全線が推定経路の破線
 
 ## フォルダ構成
 
@@ -20,13 +30,23 @@
 | `data/areas.json` | 外郭・宮城・皇城・大明宮・興慶宮・東西市・入苑・曲江・芙蓉園の10区域（T1-2） |
 | `data/places.json` | 坊内・区域内施設（T2-1/T2-2）。`scripts/generate_places.py` による**自動生成・手編集禁止**。690施設＋未配置14件 |
 | `data/places_specs/` | `places.json` の抽出仕様（`vol7.json`〜`vol10.json`・`areas.json`・`unplaced.json`）。原文句・位置表現・校注の編集元 |
+| `data/streets_spec.json` | 主要街路の編集元仕様（T3-1）。中心線・採用幅・原文句・確度・校注 |
+| `data/water_spec.json` | 水系の編集元仕様（T3-1）。推定経路の折れ線・原文句・確度・校注 |
+| `data/streets.json` / `data/water.json` | `scripts/generate_linear.py` による**自動生成・手編集禁止**（T3-1）。街路5・水系7 |
 | `scripts/generate_fang.py` | `fang_source.json` と採用格子から `data/fang.json` を生成（T1-3） |
 | `scripts/generate_places.py` | `data/places_specs/` と原文（巻6〜10）を照合して `data/places.json` を生成（T2-1/T2-2） |
-| `scripts/validate.py` | 検証スクリプト（T1-4 初版、T2 で拡張）。坊・区域・施設レコード・原文照合・UI/検索配線など |
-| `index.html` / `css/style.css` / `js/app.js` | 地図表示（T1-5、T2-3/T2-4 拡張）。SVG、パン・ズーム、スケールバー、施設マーカー、坊/区域/施設カード、検索 |
+| `scripts/generate_linear.py` | `streets_spec.json`・`water_spec.json` と `data/fang.json` の格子から `streets.json`・`water.json` を生成（T3-1）。全 `source_text` を原文と照合 |
+| `scripts/build_public.py` | 公開用ランタイム JSON を `js/public_data/` へバイト単位で複製。`--check` で一致確認（T3-3） |
+| `scripts/ftp_upload.py` | FTPアップロード（T3-3）。ホワイトリスト方式、`--dry-run` は接続せず一覧表示のみ |
+| `scripts/validate.py` | 検証スクリプト（T1-4 初版、T2・T3 で拡張）。坊・区域・施設・街路・水系・公開データ・表示件数・FTP範囲など |
+| `index.html` / `css/style.css` / `js/app.js` | 地図表示（T1-5、T2-3/T2-4、T3-1 拡張）。SVG、パン・ズーム、スケールバー、施設マーカー、街路・水系レイヤー、カード、検索 |
+| `guide.html` / `css/guide.css` | はじめに・使い方ガイド（T3-2）。概要・確定値・使い方・画面の見方・確度・109坊校注・出典と注意 |
 | `js/search_norm.js` | 検索用の字形正規化（T2-4）。太平寰宇記プロジェクトの方式を参考・出典明記 |
+| `js/public_data/` | 公開用ランタイム JSON（`fang`・`areas`・`places`・`streets`・`water` の5ファイル）。`data/` からの自動複製で手編集禁止 |
+| `LICENSE` / `assets/ogp.png` / `assets/favicon.svg` | MITライセンス＋出典表記、OGP画像（1200×630）、favicon（T3-2） |
 | `assets/screenshots/phase1_t1-5.png` | T1-5 のスクリーンショット（全体表示） |
 | `assets/screenshots/phase2_*.png` | Phase 2 のスクリーンショット（全体・坊カード・施設カード・検索・中倍率） |
+| `assets/screenshots/phase3_*.png` | Phase 3 のスクリーンショット（全体・ガイド・街路カード・水系カード） |
 
 ## 座標系
 
@@ -152,7 +172,7 @@
 
 ## Phase 2 施設データ（T2-1〜T2-4）
 
-Phase 2 は 2026-12-29 にローカル実装・検証まで完了しました（commit・push は所有者指示待ち）。巻ごとの中間報告と T2-2 報告は Issue #3 に投稿済みです。
+Phase 2 は 2026-12-29 に実装・検証まで完了し、commit `bc2ef03` として push 済みです。巻ごとの中間報告と T2-2 報告は Issue #3 に投稿済みです。
 
 ### T2-1 坊内施設（巻7〜10）
 
@@ -221,6 +241,55 @@ Phase 2 は 2026-12-29 にローカル実装・検証まで完了しました（
 - **同名施設の重複**: 太平公主宅（3件）・放生池（3件）・祅祠（3件）などは同一名でも巻/行が別なら別レコードとして保持しています。統合・同定は今後の校訂事項です。
 - **位置の性格**: 坊/区域の矩形は模式的な採用寸法で、施設の `rx`/`ry` は原文の位置表現または相対表現からの推定配置です。実測座標ではありません。
 
+## Phase 3 仕上げ（T3-1〜T3-3 ローカル完了）
+
+### T3-1 主要街路・水系レイヤー
+
+- 生成: `data/streets_spec.json`・`data/water_spec.json`（編集元）を `scripts/generate_linear.py` が `data/fang.json` の採用格子と照合して `data/streets.json`・`data/water.json` に書き出します。全レコードの `source_text` と `additional_sources` は `../原文/巻N.txt` の該当行に部分文字列として実在することを生成時・検証時に確認します。
+- 描画: 街路は中心線に沿う**採用幅の帯**（幅はメートル、SVG座標そのまま）、水系は**破線**（`stroke_style=dashed`）。地図右上から順に 外郭→坊→区域→街路→水系→区域ラベル→施設→外郭壁。右下凡例の「レイヤー」チェックで街路・水系の表示を切り替えられます。
+- 表示・検索: 街路の帯または水系の破線をクリックすると情報カードに区間・幅・幅の根拠・経路・巻/行・原文句・関連原文・根拠・校注・描画・和訳リンクを表示します。検索対象は坊・施設・街路・水系・未配置で、結果に「街」「水」の印を付けます。
+
+| ID | 名称 | 採用幅／形状 | 確度 | 巻・行 |
+|---|---|---|---:|---|
+| `street-zhuque` | 朱雀門街（朱雀大街） | 155m（原文100歩＝147m、+8m） | 高 | 巻7 L50 |
+| `street-danfengmen` | 丹鳳門街 | 176m（原文120歩＝176.4m、-0.4m） | 高 | 巻6 L103 |
+| `street-imperial-south` | 皇城南面街（春明門大街） | 69.05m（格子の南帯幅） | 中 | 巻8 L106 |
+| `street-chengtianmen` | 承天門街 | 155m（皇城の南北軸・暫定採用） | 中 | 巻7 L12 |
+| `street-palace-south-ew` | 宮城南門外東西大街（横街） | 441m（原文300歩×1.47m） | 中 | 巻7 L11 |
+
+- 街路の確度は 高2・中3・低0。帯幅は**採用幅**であり考古実測値そのものではありません（`width_basis` に明記）。
+- 朱雀門街は原点 y=0 から明德門 y=5321 まで。丹鳳門街は東第三街列3の行1・2を西半423m＋176m＋東半423mに三分し、來庭坊南端で止まります。承天門街は皇城矩形（x=-1410〜1410）の東西軸 x=0、y=-1843.6〜0 です。
+
+| ID | 名称 | 確度 | 経路の性格（全線 `geometry_type=schematic` / 破線） |
+|---|---|---|---:|
+| `water-longshou` | 龍首渠（西渠・城内幹線） | 中 | 東から入城し興慶宮・勝業坊・崇仁坊を経て皇城へ、北へ転じて城外へ。別名 漉水渠。巻9 L12 |
+| `water-qingming` | 清明渠 | 中 | 安樂坊西南隅から九坊の西を北上し、皇城から宮城へ。巻10 L73 |
+| `water-yongan` | 永安渠 | 中 | 交水を引き、六坊の西・西市の東・四坊と興福寺の西を通り芳林園へ。巻10 L72 |
+| `water-cao-hanchao` | 漕渠（韓朝宗・西市西街潭） | 低 | 西市西街の潭と西からの流路。記載が断片的。巻7 L57 |
+| `water-cao-ligan` | 漕渠（黎幹・永泰二年） | 低 | 永泰二年開鑿の漕渠。経路順は断片的。巻7 L57 |
+| `water-huang` | 黄渠 | 低 | 南東から曲江方面へ至る断片的な記載。巻8 L76 |
+| `water-chan-branch` | 滻水渠支渠（東市放生池へ） | 中 | 滻水渠から分かれ東市の放生池へ至る支渠。巻8 L108 |
+
+- 水系の確度は 高0・中4・低3。原典に数値座標・曲折点がないため全線が推定経路です。取水部・城外の渭水・交水など描画範囲外は省略しています。
+- 未解決・要確認（T3-1）: 清明渠の「安樂坊西南隅」の起点と九坊の西を通る順序、永安渠の「六坊の西」の坊名対応は原文の列挙からの模式投影です。龍首渠の東渠・興慶宮龍池への支流は描画していません。いずれも `route_note` に模式化の根拠を明記し、原典の数値・地名は改変していません。
+
+### T3-2 ガイド・OGP・LICENSE・出典統一
+
+- `guide.html`（はじめに）を新設。地図ヘッダー右上の「はじめに」→ `guide.html`、「データ・出典」→ `guide.html#sources`。ガイドは概要・確定値・使い方（4ステップ）・画面の見方・確度の読み方・109坊説と補完3坊の校注・見どころ・出典と注意（`id="sources"`）を収録しています。
+- 109坊説の校注: 巻7 L51 の東54・西54＝108坊表記と、巻9〜10末尾見出しの西55坊（東54・西55＝109坊）の食い違いを明記。補完3坊は **善和坊・通化坊**（巻9西第一街の缺番を參考圖・類編長安志系で補完）と **昇道坊**（巻9東第五街の見出しなしを唐兩京城坊考・參考圖により新昌坊と立政坊の間に補完）で、いずれも確度 中です。
+- OGP/Twitter/canonical/favicon/noscript を `index.html`・`guide.html` の両方に設定。公開URLは `https://aki-asahi.com/hobby/史書/長安志/map/index.html`（ガイドは `.../guide.html`）、`og:image`／`twitter:image` は `assets/ogp.png`（1200×630、地図全体のスクリーンショットから作成）、favicon は `assets/favicon.svg` です。
+- `LICENSE` を新設（MIT License、Copyright 2026 akiasahi2008-hue）。出典表記を統一し、原文（Wikisource 四庫全書本『長安志』、CC BY-SA）、和訳（`../和訳/巻N.html`、読み取り専用・リンクのみ）、参考図（`../長安地図.pdf`、配置の参考のみ・座標根拠にしない・再配布しない）、検索正規化（太平寰宇記プロジェクトの `search_norm.js` の `CHAR_MAP`＋NFKC 方式を参考・移植、出典をソース冒頭に明記）を記載しています。
+- 加入したスクリーンショット: `assets/screenshots/phase3_overview.png`（全体）、`phase3_guide.png`（ガイド）、`phase3_street_card.png`（朱雀門街カード）、`phase3_water_card.png`（清明渠カード）。
+
+### T3-3 検証スクリプト完成・公開データ・FTPスクリプト
+
+- `js/public_data/` を新設。`data/` は編集・生成の正本として FTP 公開対象から除外し、実行時に地図が読む5ファイル（`fang.json`・`areas.json`・`places.json`・`streets.json`・`water.json`）だけを `scripts/build_public.py` がバイト単位で複製します。`js/app.js` は `js/public_data/*.json` を fetch します。
+- `scripts/validate.py` を Phase 3 対応に拡張（29チェック）。既存の Phase 1・2 チェック（区域10・坊109・施設690・未配置14・原文照合・UI配線）に加え、街路5・水系7の必須項目・原文照合・形状・幅・確度・格子整合・件数、`js/public_data/` のバイト一致、確定値と `index.html`/`guide.html`/`README.md` の表示件数一致・古い件数/表現の不在、両ページの canonical/OGP/Twitter/favicon/noscript、`LICENSE` の出典表記、FTPホワイトリストと `--dry-run` の一覧を検証します。
+- `scripts/ftp_upload.py` をホワイトリスト方式で新設。公開先は `/public_html/hobby/史書/長安志/map`、対象はルートの `index.html`・`guide.html`・`LICENSE` と `css/`・`js/`（`js/public_data/` を含む）・`assets/` のみで、`data/`・`scripts/`・`README.md`・`TASKS.md`・`DESIGN.md`・`AGENTS.md`・`../原文`・`../和訳`・`../解説`・`../長安地図.pdf` は走査対象外です。認証情報は環境変数 `FTP_HOST` / `FTP_USER` / `FTP_PASS`（`FTP_PORT` は任意）からのみ読み、**FTPの実実行は所有者指示待ち**です。
+- `--dry-run` 実行結果（2026-12-29、接続なし）: 24ファイル・8.84MB。内訳はルート3（`index.html`・`guide.html`・`LICENSE`）、`css/` 2、`js/` 7（`app.js`・`search_norm.js`・`public_data/` 5）、`assets/` 12（favicon・ogp・screenshots 10）。`data/`・`scripts/`・Markdown・親フォルダは一覧に含まれません。
+- 検証結果（2026-12-29 時点）: **29チェックすべて OK、エラー 0件**。坊109（東54・西55）、区域10、施設690（坊内540・区域150）／未配置14、街路5・水系7。
+- 未解決・要確認（T3-3）: FTPの実アップロード・公開（T3-4）・Phase 3 の commit/push は所有者指示待ちです。Muse監査の指摘があれば修正後に再検証します。
+
 ## 検証・表示
 
 ```powershell
@@ -230,16 +299,26 @@ python -X utf8 scripts/generate_fang.py
 # 施設データの再生成（data/places_specs/ を編集した場合のみ。原文と照合し不一致なら書き出さない）
 python -X utf8 scripts/generate_places.py
 
-# 検証（Phase 2 拡張: 18チェック）
+# 街路・水系データの再生成（data/streets_spec.json・data/water_spec.json を編集した場合のみ。原文と照合）
+python -X utf8 scripts/generate_linear.py
+
+# 公開用ランタイム JSON の複製と一致確認（data/ を更新したら必ず実行）
+python -X utf8 scripts/build_public.py
+python -X utf8 scripts/build_public.py --check
+
+# 検証（Phase 3 拡張: 29チェック）
 python -X utf8 scripts/validate.py
+
+# FTPアップロード一覧の確認（接続なし）
+python -X utf8 scripts/ftp_upload.py --dry-run
 ```
 
-- 検証結果（2026-12-29 時点）: **18チェックすべて OK、エラー 0件**。坊109（東54・西55）、区域10、施設690（坊内540・区域150）／未配置14。
-- 検証内容: 区域の必須フィールド・形状・外郭内包（大明宮・芙蓉園は設計上の例外）・区域相互の重なりなし／坊の必須フィールド・ID一意・件数・街別件数・格子位置の過不足・重複・`part`・`street=col`／坊どうしの全ペア重なりなし／全坊の外郭内包／代表矩形・丹鳳門街幅の格子整合／`fang_source.json` との対応／坊×区域の重なりが許容した「興慶坊×興慶宮」のみであること／`places.json` の生成スクリプト・抽出仕様・自動生成マーカー・スキーマ・選択基準／施設レコードの必須項目・ID連番・種別・確度・rx/ry・並び順／`source_text` の原文照合／fang・area 参照と矩形内包／未配置エントリの必須項目・原文照合／counts メタデータと実数の整合／T2-3・T2-4 の UI・検索配線。
+- 検証結果（2026-12-29 時点）: **29チェックすべて OK、エラー 0件**。坊109（東54・西55）、区域10、施設690（坊内540・区域150）／未配置14、主要街路5（高2・中3）、水系7（中4・低3）。
+- 検証内容: 区域の必須フィールド・形状・外郭内包（大明宮・芙蓉園は設計上の例外）・区域相互の重なりなし／坊の必須フィールド・ID一意・件数・街別件数・格子位置の過不足・重複・`part`・`street=col`／坊どうしの全ペア重なりなし／全坊の外郭内包／代表矩形・丹鳳門街幅の格子整合／`fang_source.json` との対応／坊×区域の重なりが許容した「興慶坊×興慶宮」のみであること／`places.json` の生成スクリプト・抽出仕様・自動生成マーカー・スキーマ・選択基準／施設レコードの必須項目・ID連番・種別・確度・rx/ry・並び順／`source_text` の原文照合／fang・area 参照と矩形内包／未配置エントリの必須項目・原文照合／counts メタデータと実数の整合／街路5・水系7の生成マーカー・スキーマ・必須項目・ID/名称/幅/確度・形状（全線破線の推定経路）・外郭±800m範囲・`source_text`/`additional_sources` の原文照合・仕様ID一致／`js/public_data/` 5ファイルのバイト一致と余分なし／UI・検索・レイヤー配線／両ページの canonical・OGP・Twitter・favicon・noscript・ガイド見出し／`LICENSE` の MIT と出典表記／確定値と index・guide・README の表示件数・古い表現の不在／FTPホワイトリスト・禁止パス除外・`--dry-run` 一覧。
 - 表示確認: `index.html` を HTTP サーバ経由で開きます。**和訳リンク（`../和訳/巻N.html`）も含めて確認する場合は、親フォルダ（`map` の1つ上）で `python -m http.server 8000` を実行し、`http://localhost:8000/map/index.html` を開きます**。`map` フォルダ単体をルートにすると、和訳リンクはサーバ外になります。`fetch` で JSON を読むため、`file://` 直開きでは表示できない場合があります。
-  - 操作: ドラッグでパン、ホイールでカーソル中心のズーム、左上の `＋` `－` `⤢` ボタン、坊/区域/施設マーカーのクリックで情報カード、上部検索枠（↑↓・Enter・Esc）、左下にズーム連動のスケールバー、右下に凡例・施設種別一覧・表示件数と北矢印。
-  - ブラウザ確認（2026-12-29、OpenCode 内蔵 Chromium）: コンソールエラー 0。初期表示 132/690 → 2段階ズームで 304/690 → 4段階ズームで 690/690 を確認。坊カード（修徳坊3件）・施設カード（興福寺）・未配置カード（章敬寺）・検索（「神策」→原文「神䇿」2件）・ドラッグパン・和訳リンク（巻6〜10が HTTP 200）を確認。
-  - スクリーンショット: `assets/screenshots/phase1_t1-5.png`（Phase 1 全体）、`assets/screenshots/phase2_*.png`（Phase 2 の全体・坊カード・施設カード・検索・中倍率）。
+  - 操作: ドラッグでパン、ホイールでカーソル中心のズーム、左上の `＋` `－` `⤢` ボタン、坊/区域/施設マーカー/街路の帯/水系の破線のクリックで情報カード、上部検索枠（↑↓・Enter・Esc）、左下にズーム連動のスケールバー、右下に凡例・施設種別一覧・表示件数・街路/水系レイヤー切替・北矢印。
+  - ブラウザ確認（2026-12-29、OpenCode 内蔵 Chromium）: 地図・ガイドともコンソールエラー 0。Phase 2 の確認（初期表示 132/690 → 304/690 → 690/690、坊・施設・未配置カード、検索「神策」等、和訳リンク HTTP 200）に加え、Phase 3 では街路5・水系7の描画、朱雀門街カード（幅155m・原文100歩＝147m、巻7和訳リンク）、清明渠カード（推定経路・巻10和訳リンク）、検索（「龍首」→龍首渠、「清明」→清明渠、「朱雀大」→朱雀門街）、レイヤーチェックの存在、ガイド全目次アンカー・ヒーロー画像・OGP画像寸法を確認しました。ヘッダー「はじめに」は `guide.html`、「データ・出典」は `guide.html#sources` にリンクしています。
+  - スクリーンショット: `assets/screenshots/phase1_t1-5.png`（Phase 1 全体）、`assets/screenshots/phase2_*.png`（Phase 2 の全体・坊カード・施設カード・検索・中倍率）、`assets/screenshots/phase3_*.png`（Phase 3 の全体・ガイド・街路カード・水系カード）。
 
 ## 出典・データの扱い
 
@@ -250,7 +329,7 @@ python -X utf8 scripts/validate.py
 - 各データレコードには必ず `vol`（巻数）と `source_text`（原文の該当句）を持たせます。区域・坊の推定位置には `confidence`・`basis`・`note` を付けます。
 - 原文の数値・地名は勝手に書き換えません。疑わしい場合は `note` に校注として記録します。
 - 親フォルダ（`../原文` `../和訳` `../解説`、既存スクリプト、`../長安地図.pdf`）と史書ポータル（`../../史書.html`）は読み取り専用です。
-- 出典表記: 原文は Wikisource（CC BY-SA）に基づく旨を、参考図の扱いとあわせて Phase 3 の LICENSE・guide.html で明記予定です。
+- 出典表記: 原文は Wikisource（四庫全書本『長安志』、CC BY-SA）に基づく旨を、参考図の扱い（配置の参考のみ・座標根拠にしない）、和訳リンク、検索正規化の出典とあわせて `LICENSE` と `guide.html` の「出典と注意」に明記しています。原文の数値・地名は改変せず、採用値との差は `note` に残します。
 
 ## 確定値・採用値の置き場所
 
@@ -261,15 +340,19 @@ python -X utf8 scripts/validate.py
 | 坊の一覧・出典・校注（矩形なし） | `data/fang_source.json` | T1-1 で作成済み・行番号訂正済み |
 | 坊の矩形・格子定義・原文寸法比較 | `data/fang.json`（自動生成） | T1-3 で作成済み |
 | 坊内・区域内の施設 | `data/places.json`（自動生成）／編集元 `data/places_specs/` | T2-1/T2-2 で作成済み |
-| 主要街路 | `data/streets.json` | T3-1 で作成予定 |
-| 水系 | `data/water.json` | T3-1 で作成予定 |
+| 主要街路 | `data/streets.json`（自動生成）／編集元 `data/streets_spec.json` | T3-1 で作成済み（5本） |
+| 水系 | `data/water.json`（自動生成）／編集元 `data/water_spec.json` | T3-1 で作成済み（7本） |
+| 公開用ランタイム JSON | `js/public_data/`（自動複製・手編集禁止） | T3-3 で作成済み（5ファイル） |
+| はじめに・出典・注意 | `guide.html`／`LICENSE` | T3-2 で作成済み |
 | 巻別目次・唐長安城関係巻の一覧 | `data/volumes.md` | T0-2 で作成済み |
-| 検証結果・確定値チェック | `scripts/validate.py` | T1-4 で初版作成済み、T2 で施設・UI/検索まで拡張済み、T3-3 で完成予定 |
+| 検証結果・確定値チェック | `scripts/validate.py` | T1-4 で初版、T2 で施設・UI/検索、T3 で街路・水系・公開データ・表示件数・FTP範囲まで拡張済み |
 
 ## データ生成・公開ルール
 
-- データは手書きの JS に埋め込まず、JSON を正として生成します。生成ファイルには「自動生成・手編集禁止」の注記を入れます（`data/fang.json`・`data/places.json`）。
-- `data/places.json` を更新するときは `data/places_specs/` を編集し、`python -X utf8 scripts/generate_places.py` で再生成します。生成時に全 `source_text` を原文と照合し、不一致があれば書き出しません。
-- FTP アップロード・git commit・push は、所有者の明示指示があるまで行いません。Phase 0（`1187702`）と Phase 1（`c2038a0`）は許可済みで push 済み、Phase 2 分はローカルにのみ存在します。
+- データは手書きの JS に埋め込まず、JSON を正として生成します。生成ファイルには「自動生成・手編集禁止」の注記を入れます（`data/fang.json`・`data/places.json`・`data/streets.json`・`data/water.json`）。
+- `data/places.json` を更新するときは `data/places_specs/` を編集し、`python -X utf8 scripts/generate_places.py` で再生成します。`data/streets.json`・`data/water.json` は `data/streets_spec.json`・`data/water_spec.json` を編集し、`python -X utf8 scripts/generate_linear.py` で再生成します。生成時に全 `source_text` を原文と照合し、不一致があれば書き出しません。
+- `data/` のランタイム JSON を更新したら `python -X utf8 scripts/build_public.py` で `js/public_data/` に複製し、`--check` と `scripts/validate.py` で一致を確認します。`js/public_data/` は手編集禁止です。
+- 公開ファイルはホワイトリスト方式（ルート `index.html`・`guide.html`・`LICENSE`、`css/`、`js/`［`js/public_data/` を含む］、`assets/`）のみです。`data/`・`scripts/`・Markdown・親フォルダ（`../原文`・`../和訳`・`../解説`・`../長安地図.pdf`）は公開対象に含めません。FTPスクリプトは `scripts/ftp_upload.py`、確認は `python -X utf8 scripts/ftp_upload.py --dry-run`（接続なし）。
+- FTP アップロード・git commit・push は、所有者の明示指示があるまで行いません。Phase 0（`1187702`）・Phase 1（`c2038a0`）・Phase 2（`bc2ef03`）は許可済みで push 済み、Phase 3 分はローカルにのみ存在します。**T3-4 公開・FTP実行・Phase 3 の commit/push は所有者指示待ちです。**
 - FTP 認証情報は環境変数 `FTP_HOST` / `FTP_USER` / `FTP_PASS` から読む既存方式のみを使い、ファイル・ログ・報告には書きません。
-- 公開予定 URL: https://aki-asahi.com/hobby/史書/長安志/map/index.html
+- 公開予定 URL: https://aki-asahi.com/hobby/史書/長安志/map/index.html（ガイド: https://aki-asahi.com/hobby/史書/長安志/map/guide.html）

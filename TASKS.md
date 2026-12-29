@@ -22,12 +22,15 @@
 - [x] T2-3. 施設マーカー描画（種別色/アイコン）、坊カード・施設カード（原文句・巻・確度・根拠、和訳HTMLへのリンク）。
 - [x] T2-4. 検索（坊名・施設名、新字体・異体字吸収は他サイト方式を参考）。
 
-※ Phase 2（T2-1〜T2-4）は 2026-12-29 にローカル実装・検証まで完了。件数・確度内訳・選定基準・未解決事項は README.md と Issue #3 を参照。**commit・push は所有者指示待ち。**
+※ Phase 2（T2-1〜T2-4）は 2026-12-29 に完了し、commit `bc2ef03` として push 済み。件数・確度内訳・選定基準・未解決事項は README.md と Issue #3 を参照。
 
 ## Phase 3: 仕上げ
-- [ ] T3-1. 主要街路・水系レイヤー（長安志記載分、確度付き）。
-- [ ] T3-2. guide.html（はじめに）、OGP/canonical/noscript、LICENSE・出典統一。
-- [ ] T3-3. validate.py 完成（確定値・表示件数・FTP範囲チェック）。FTPスクリプトはホワイトリスト方式で作成するが、**実行は所有者指示後**。
+- [x] T3-1. 主要街路・水系レイヤー（長安志記載分、確度付き）。`data/streets_spec.json`・`data/water_spec.json` → `scripts/generate_linear.py` → `data/streets.json`（5本・高2/中3）・`data/water.json`（7本・中4/低3、全線破線の推定経路）。生成時に原文照合。
+- [x] T3-2. guide.html（はじめに）、両ページの OGP/canonical/Twitter/favicon/noscript、`LICENSE`・出典統一、`assets/ogp.png`（1200×630）・`assets/favicon.svg`、Phase 3 スクリーンショット。
+- [x] T3-3. `scripts/validate.py` 完成（29チェック: 確定値・表示件数・古い表現なし・公開データのバイト一致・OGP・LICENSE・FTP範囲）。`scripts/build_public.py` で `data/` のランタイム JSON を `js/public_data/` に複製。`scripts/ftp_upload.py` はホワイトリスト方式で作成し、`--dry-run` のみ実行（24ファイル・8.84MB）。**FTP実行・公開は未実行（所有者指示待ち）。**
+
+※ Phase 3（T3-1〜T3-3）は 2026-12-29 にローカル実装・検証まで完了。**Phase 3 の commit・push、T3-4 公開、FTP の実実行は所有者指示待ち。** 詳細は README.md と Issue #4 を参照。
+
 - [ ] T3-4. Muse監査 → 修正 → 所有者指示で公開。ポータル掲載は所有者/Muse側。
 
 ## 決定事項

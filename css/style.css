@@ -62,6 +62,15 @@ html, body {
   text-overflow: ellipsis;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
 .stats {
   flex: 0 1 auto;
   font-size: 12px;
@@ -69,6 +78,32 @@ html, body {
   color: #f0e4d0;
   text-align: right;
 }
+
+.guide-link {
+  flex: 0 0 auto;
+  display: inline-block;
+  padding: 7px 12px;
+  border: 1px solid #a8957a;
+  border-radius: 6px;
+  background: #f7efe0;
+  color: #3a2d1e;
+  font-family: var(--cjk-serif);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+}
+.guide-link:hover { background: #fff; border-color: #d9b877; }
+.guide-link:focus-visible { outline: 2px solid #e1b05d; outline-offset: 2px; }
+.guide-link.sources-link {
+  background: transparent;
+  color: #ecdfc8;
+  border-color: #7a6a55;
+  font-weight: 600;
+}
+.guide-link.sources-link:hover { background: rgba(255, 255, 255, 0.1); border-color: #d9b877; }
 
 #stage {
   position: relative;
@@ -186,6 +221,80 @@ html, body {
   pointer-events: none;
   letter-spacing: 0.04em;
 }
+
+/* ---- Phase 3: streets & water layers (T3-1) ---- */
+.layer-streets, .layer-water { pointer-events: none; }
+
+.street-band {
+  fill: none;
+  stroke: #bfa984;
+  stroke-opacity: 0.72;
+  stroke-linecap: butt;
+  pointer-events: stroke;
+  cursor: pointer;
+  transition: stroke-opacity 0.12s ease;
+}
+.street:hover .street-band { stroke-opacity: 0.9; stroke: #c9ac74; }
+.street.selected .street-band { stroke: #b0562a; stroke-opacity: 0.9; }
+
+.street-label {
+  fill: #3d2f20;
+  font-family: var(--cjk-serif);
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: #fbf4e6;
+  stroke-width: 14px;
+  stroke-linejoin: round;
+  stroke-opacity: 0.9;
+  letter-spacing: 0.08em;
+}
+.street-label.vertical {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  letter-spacing: 0.12em;
+}
+
+.water-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 16px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+.water-line {
+  fill: none;
+  stroke: #2f6f8f;
+  stroke-width: 2.6px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.water.conf-mid .water-line { stroke-dasharray: 9 5; }
+.water.conf-low .water-line { stroke-dasharray: 3 5; stroke-opacity: 0.8; stroke-width: 2.2px; }
+.water.conf-high .water-line { stroke-dasharray: none; }
+.water:hover .water-line { stroke: #174f6b; stroke-width: 3.6px; }
+.water.selected .water-line { stroke: #b04a1c; stroke-width: 3.8px; stroke-dasharray: 10 4; }
+
+.water-label {
+  fill: #1f5873;
+  font-family: var(--cjk-serif);
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: #fbf4e6;
+  stroke-width: 16px;
+  stroke-linejoin: round;
+  stroke-opacity: 0.88;
+  letter-spacing: 0.04em;
+}
+.water.selected .water-label { fill: #8c3510; }
 
 /* ---- overlays ---- */
 .loading {
@@ -369,6 +478,27 @@ html, body {
 .sw-hall { background: #d3b892; border-color: #64482f; }
 .sw-market { background: #f2d59c; border-color: #9b6a2b; }
 .sw-garden { background: #c7dfe5; border-color: #4d7985; }
+.sw-street { background: #bfa984; border-color: #7a6a52; border-radius: 0; }
+.sw-water {
+  background: transparent;
+  border: 0;
+  border-top: 3px dashed #2f6f8f;
+  height: 0;
+  border-radius: 0;
+}
+
+.legend-layers {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin-top: 5px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(150, 130, 100, 0.3);
+  pointer-events: auto;
+}
+.legend-layers label { display: inline-flex; align-items: center; gap: 3px; cursor: pointer; user-select: none; }
+.legend-layers input { margin: 0; accent-color: var(--accent); cursor: pointer; }
 
 /* ---- Phase 2: search (T2-4) ---- */
 .search-wrap {
@@ -458,6 +588,8 @@ html, body {
 }
 .mark-fang { background: #7c6449; }
 .mark-unplaced { background: #8a3f38; }
+.mark-street { background: #8b6d3f; }
+.mark-water { background: #2f6f8f; }
 .search-empty, .search-more { margin: 0; padding: 10px; color: #6b5b47; font-size: 11px; line-height: 1.6; }
 
 /* ---- Phase 2: facility markers, kind chips, facility list (T2-3) ---- */
@@ -584,7 +716,9 @@ html, body {
   .brand { grid-column: 1; grid-row: 1; }
   .brand h1 { font-size: 17px; }
   .brand .subtitle { font-size: 10px; }
-  .stats { grid-column: 2; grid-row: 1; text-align: right; font-size: 11px; }
+  .header-actions { grid-column: 2; grid-row: 1; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .stats { text-align: right; font-size: 11px; }
+  .guide-link { padding: 4px 8px; font-size: 11px; }
   .search-wrap { grid-column: 1 / -1; grid-row: 2; flex: none; width: 100%; min-width: 0; max-width: none; }
   #search-input { padding: 6px 10px; font-size: 13px; }
   .search-results { width: 100%; min-width: 0; max-height: 52vh; }

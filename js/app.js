@@ -1,7 +1,8 @@
-/* 唐長安ミクロGIS — Phase 2 (T2-3/T2-4)
- * データは data/areas.json・data/fang.json・data/places.json を fetch して描画する。
+/* 唐長安ミクロGIS — Phase 3 (T2-3/T2-4 + T3-1 街路・水系レイヤー)
+ * データは data/areas.json・data/fang.json・data/places.json・data/streets.json・data/water.json を fetch して描画する。
  * 座標は朱雀門を原点とする城内ローカル座標（メートル、x東・y南）をそのまま SVG viewBox に使う。
  * 施設マーカーは坊/区域の矩形と rx/ry から絶対座標を計算し、拡大に応じて間引く。
+ * 街路は採用幅の帯、水系は全線が推定経路のため破線で描画する。
  * 検索の字形正規化は js/search_norm.js（太平寰宇記方式を参考）を使う。
  */
 (() => {
@@ -18,6 +19,8 @@
   const searchResults = document.getElementById("search-results");
   const zoomLegend = document.getElementById("zoom-legend");
   const kindLegend = document.getElementById("kind-legend");
+  const toggleStreets = document.getElementById("toggle-streets");
+  const toggleWater = document.getElementById("toggle-water");
 
   const MIN_VIEW_WIDTH = 260;
   const MAX_VIEW_WIDTH = 24000;
@@ -56,12 +59,18 @@
   let fangData = null;
   let areasData = null;
   let placesData = null;
+  let streetsData = null;
+  let waterData = null;
   let fangById = new Map();
   let areaById = new Map();
   let placeById = new Map();
+  let streetById = new Map();
+  let waterById = new Map();
   let placesByFang = new Map();
   let placesByArea = new Map();
   let markerNodes = new Map();
+  let streetNodes = new Map();
+  let waterNodes = new Map();
   let searchIndex = [];
   let currentSearchItems = [];
   let searchActive = -1;
@@ -180,6 +189,35 @@
     return a;
   }
 
+  function pathD(points) {
+    return points.map((p, i) => `${i === 0 ? "M" : "L"} ${p[0]} ${p[1]}`).join(" ");
+  }
+
+  function lineBBox(points) {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const [x, y] of points) {
+      if (x < minX) minX = x;
+      if (y < minY) minY = y;
+      if (x > maxX) maxX = x;
+      if (y > maxY) maxY = y;
+    }
+    return { minX, minY, maxX, maxY };
+  }
+
+  function additionalSourcesText(rec) {
+    const list = rec.additional_sources || [];
+    if (!list.length) return "";
+    return list.map((a) => `巻${a.vol} line${a.line}「${a.source_text}」`).join(" ／ ");
+  }
+
+  function focusOnLine(points) {
+    const bb = lineBBox(points);
+    const cx = (bb.minX + bb.maxX) / 2;
+    const cy = (bb.minY + bb.maxY) / 2;
+    const span = Math.max(bb.maxX - bb.minX, bb.maxY - bb.minY);
+    setViewCenter(cx, cy, clamp(span * 1.5 + 700, 1700, 6200));
+  }
+
   // ---------- rendering ----------
 
   function render() {
@@ -282,6 +320,82 @@
       gAreas.append(node);
     }
 
+    // 3b. 主要街路（T3-1）。採用幅の帯を中心線に沿って描く。
+    const gStreets = svgEl("g", { class: "layer-streets" });
+    streetNodes.clear();
+    for (const s of streetsData.streets) {
+      const g = svgEl("g", {
+        class: `street conf-${confClass(s.confidence)}`,
+        "data-street-id": s.id,
+        role: "button",
+        "aria-label": `${s.name}（${s.road_class}・採用幅 ${fmt(s.width_m)}m・確度: ${s.confidence}）`
+      });
+      const band = svgEl("path", {
+        class: "street-band",
+        d: pathD(s.points),
+        "stroke-width": s.width_m
+      });
+      const titles = `街路: ${s.name}（${s.road_class}）\n採用幅: ${fmt(s.width_m)}m・${s.from} → ${s.to}\n巻${s.vol}・line ${s.line}／確度: ${s.confidence}`;
+      g.append(svgEl("title", {}, titles), band);
+      const lab = s.label;
+      if (lab) {
+        const text = svgEl(
+          "text",
+          {
+            class: "street-label" + (lab.orientation === "vertical" ? " vertical" : ""),
+            x: lab.x,
+            y: lab.y,
+            "font-size": lab.size
+          },
+          s.name
+        );
+        g.append(text);
+      }
+      g.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        showStreetInfo(s);
+      });
+      streetNodes.set(s.id, g);
+      gStreets.append(g);
+    }
+
+    // 3c. 水系（T3-1）。原典に座標がなく全線が推定経路のため破線で描く。
+    const gWater = svgEl("g", { class: "layer-water" });
+    waterNodes.clear();
+    for (const w of waterData.waterways) {
+      const g = svgEl("g", {
+        class: `water conf-${confClass(w.confidence)}`,
+        "data-water-id": w.id,
+        role: "button",
+        "aria-label": `${w.name}（水路・推定経路・確度: ${w.confidence}）`
+      });
+      const hit = svgEl("path", { class: "water-hit", d: pathD(w.points) });
+      const line = svgEl("path", { class: "water-line", d: pathD(w.points) });
+      const titles = `水路: ${w.name}（推定経路・破線）\n巻${w.vol}・line ${w.line}／確度: ${w.confidence}`;
+      g.append(svgEl("title", {}, titles), hit, line);
+      const lab = w.label;
+      if (lab) {
+        g.append(
+          svgEl(
+            "text",
+            {
+              class: "water-label",
+              x: lab.x,
+              y: lab.y,
+              "font-size": lab.size
+            },
+            w.name
+          )
+        );
+      }
+      g.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        showWaterInfo(w);
+      });
+      waterNodes.set(w.id, g);
+      gWater.append(g);
+    }
+
     // 4. 区域名
     const gAreaLabels = svgEl("g", { class: "layer-area-labels" });
     for (const a of areas) {
@@ -334,7 +448,7 @@
       height: outer.rect.h
     });
 
-    svg.append(outerBase, gFangs, gAreas, gAreaLabels, gPlaces, outerWall);
+    svg.append(outerBase, gFangs, gAreas, gStreets, gWater, gAreaLabels, gPlaces, outerWall);
   }
 
   function computeInitialView() {
@@ -356,6 +470,12 @@
       } else if (a.polygon) {
         for (const p of a.polygon) include(p[0], p[1]);
       }
+    }
+    for (const s of streetsData.streets) {
+      for (const p of s.points) include(p[0], p[1]);
+    }
+    for (const w of waterData.waterways) {
+      for (const p of w.points) include(p[0], p[1]);
     }
     const x = minX - PADDING;
     const y = minY - PADDING;
@@ -652,7 +772,7 @@
     const p = htmlEl(
       "p",
       "info-default",
-      "坊・区域・施設マーカーをクリックすると、『長安志』の原文・校注・確度を表示します。ドラッグで移動、ホイールで拡大・縮小できます。施設マーカーは拡大に応じて間引きます。"
+      "坊・区域・施設マーカー・主要街路・水系をクリックすると、『長安志』の原文・校注・確度を表示します。ドラッグで移動、ホイールで拡大・縮小できます。施設マーカーは拡大に応じて間引きます。街路は採用幅の帯、水系は推定経路の破線で描画します。"
     );
     info.replaceChildren(p);
   }
@@ -675,6 +795,12 @@
     } else if (type === "place") {
       const entry = markerNodes.get(id);
       if (entry) entry.g.classList.add("selected");
+    } else if (type === "street") {
+      const entry = streetNodes.get(id);
+      if (entry) entry.classList.add("selected");
+    } else if (type === "water") {
+      const entry = waterNodes.get(id);
+      if (entry) entry.classList.add("selected");
     }
     updateMarkerScaleAndVisibility();
   }
@@ -821,6 +947,59 @@
     info.scrollTop = 0;
   }
 
+  function showStreetInfo(s) {
+    select("street", s.id);
+    const frag = document.createDocumentFragment();
+    frag.append(
+      htmlEl("p", "info-title", s.name),
+      htmlEl("p", "info-subtitle", `${s.road_class} ／ ${s.id}`),
+      htmlEl("span", `info-badge conf-${confClass(s.confidence)}`, `確度: ${s.confidence}`)
+    );
+    const dl = document.createElement("dl");
+    addInfoRow(dl, "区間", `${s.from} → ${s.to}`);
+    let widthText = `${fmt(s.width_m)}m（採用幅）`;
+    if (s.source_width_steps && s.source_width_m) {
+      widthText += `／原文 ${s.source_width_steps}歩＝${fmt(s.source_width_m)}m（1歩=1.47m換算）`;
+    }
+    addInfoRow(dl, "幅", widthText);
+    addInfoRow(dl, "幅の根拠", s.width_basis);
+    addInfoRow(dl, "巻・行", `巻${s.vol}・line ${s.line}`);
+    addInfoRow(dl, "原文句", s.source_text, "source-text");
+    const add = additionalSourcesText(s);
+    if (add) addInfoRow(dl, "関連原文", add, "source-text");
+    addInfoRow(dl, "根拠", s.basis);
+    if (s.note) addInfoRow(dl, "校注", s.note);
+    addInfoRow(dl, "描画", "格子の街路帯に合わせた採用幅の帯（中心線＋幅）。幅は実測値ではなく採用値です。");
+    addInfoRowNode(dl, "和訳", translationLink(s.vol));
+    frag.append(dl);
+    info.replaceChildren(frag);
+    info.scrollTop = 0;
+  }
+
+  function showWaterInfo(w) {
+    select("water", w.id);
+    const frag = document.createDocumentFragment();
+    const sub = `${w.alias ? "別名 " + w.alias + " ／ " : ""}推定経路（破線） ／ ${w.id}`;
+    frag.append(
+      htmlEl("p", "info-title", w.name),
+      htmlEl("p", "info-subtitle", sub),
+      htmlEl("span", `info-badge conf-${confClass(w.confidence)}`, `確度: ${w.confidence}`)
+    );
+    const dl = document.createElement("dl");
+    addInfoRow(dl, "描画", "模式線（推定経路・破線）。原典に数値座標はありません。");
+    addInfoRow(dl, "経路", w.route_note);
+    addInfoRow(dl, "巻・行", `巻${w.vol}・line ${w.line}`);
+    addInfoRow(dl, "原文句", w.source_text, "source-text");
+    const add = additionalSourcesText(w);
+    if (add) addInfoRow(dl, "関連原文", add, "source-text");
+    addInfoRow(dl, "根拠", w.basis);
+    if (w.note) addInfoRow(dl, "校注", w.note);
+    addInfoRowNode(dl, "和訳", translationLink(w.vol));
+    frag.append(dl);
+    info.replaceChildren(frag);
+    info.scrollTop = 0;
+  }
+
   function showUnplacedInfo(u) {
     clearSelectedClasses();
     selected = { type: "unplaced", id: u.id };
@@ -884,6 +1063,28 @@
         order: searchIndex.length
       });
     }
+    for (const s of streetsData.streets) {
+      searchIndex.push({
+        type: "street",
+        ref: s,
+        label: s.name,
+        sub: `${s.road_class}・採用幅 ${fmt(s.width_m)}m・確度: ${s.confidence}`,
+        primary: normalizeSearchText(s.name),
+        hay: normalizeSearchText([s.name, s.road_class, s.from, s.to, s.id, "街路"].join(" ")),
+        order: searchIndex.length
+      });
+    }
+    for (const w of waterData.waterways) {
+      searchIndex.push({
+        type: "water",
+        ref: w,
+        label: w.name,
+        sub: `${w.alias ? "別名 " + w.alias + "・" : ""}水系（推定経路）・確度: ${w.confidence}`,
+        primary: normalizeSearchText(w.name),
+        hay: normalizeSearchText([w.name, w.alias || "", "水路 水系 渠 推定経路", w.id].join(" ")),
+        order: searchIndex.length
+      });
+    }
   }
 
   function runSearch(rawQuery) {
@@ -899,10 +1100,16 @@
       return 3;
     };
     matched.sort((a, b) => score(a) - score(b) || a.order - b.order);
-    const limits = { fang: 12, place: 24, unplaced: 8 };
+    const limits = { fang: 12, place: 24, street: 6, water: 8, unplaced: 8 };
     const groups = [];
     const items = [];
-    for (const [type, title] of [["fang", "坊"], ["place", "施設"], ["unplaced", "未配置（四坊別見・失坊名・城外）"]]) {
+    for (const [type, title] of [
+      ["fang", "坊"],
+      ["place", "施設"],
+      ["street", "街路"],
+      ["water", "水系"],
+      ["unplaced", "未配置（四坊別見・失坊名・城外）"]
+    ]) {
       const all = matched.filter((item) => item.type === type);
       if (!all.length) continue;
       const shown = all.slice(0, limits[type]);
@@ -944,6 +1151,12 @@
     } else if (item.type === "place") {
       focusOnPlace(item.ref);
       showPlaceInfo(item.ref, { focus: false });
+    } else if (item.type === "street") {
+      focusOnLine(item.ref.points);
+      showStreetInfo(item.ref);
+    } else if (item.type === "water") {
+      focusOnLine(item.ref.points);
+      showWaterInfo(item.ref);
     } else if (item.type === "unplaced") {
       showUnplacedInfo(item.ref);
     }
@@ -960,7 +1173,7 @@
     searchActive = -1;
     searchResults.replaceChildren();
     if (!items.length) {
-      searchResults.append(htmlEl("p", "search-empty", "該当する坊・施設はありません。新字体・異体字（観/觀、徳/德 など）も吸収して検索します。"));
+      searchResults.append(htmlEl("p", "search-empty", "該当する坊・施設・街路・水系はありません。新字体・異体字（観/觀、徳/德 など）も吸収して検索します。"));
       searchResults.hidden = false;
       return;
     }
@@ -976,8 +1189,14 @@
         if (item.type === "place") {
           btn.append(kindChip(item.ref.kind, "chip-search"));
         } else {
-          const badge = htmlEl("span", "search-mark " + (item.type === "fang" ? "mark-fang" : "mark-unplaced"), item.type === "fang" ? "坊" : "未");
-          btn.append(badge);
+          const marks = {
+            fang: ["mark-fang", "坊"],
+            unplaced: ["mark-unplaced", "未"],
+            street: ["mark-street", "街"],
+            water: ["mark-water", "水"]
+          };
+          const [cls, ch] = marks[item.type] || ["mark-unplaced", "未"];
+          btn.append(htmlEl("span", "search-mark " + cls, ch));
         }
         const text = htmlEl("span", "search-text");
         text.append(htmlEl("span", "search-name", item.label), htmlEl("span", "search-sub", item.sub));
@@ -994,6 +1213,18 @@
       searchResults.append(htmlEl("p", "search-more", "候補が多いため上位のみ表示しています。語を追加して絞り込んでください。"));
     }
     searchResults.hidden = false;
+  }
+
+  function setupLayerToggles() {
+    const apply = () => {
+      const gs = svg.querySelector(".layer-streets");
+      const gw = svg.querySelector(".layer-water");
+      if (gs) gs.style.display = toggleStreets && toggleStreets.checked ? "" : "none";
+      if (gw) gw.style.display = toggleWater && toggleWater.checked ? "" : "none";
+    };
+    if (toggleStreets) toggleStreets.addEventListener("change", apply);
+    if (toggleWater) toggleWater.addEventListener("change", apply);
+    apply();
   }
 
   function setupSearch() {
@@ -1042,21 +1273,29 @@
 
   async function boot() {
     try {
-      const [fangRes, areasRes, placesRes] = await Promise.all([
-        fetch("data/fang.json", { cache: "no-cache" }),
-        fetch("data/areas.json", { cache: "no-cache" }),
-        fetch("data/places.json", { cache: "no-cache" })
-      ]);
-      if (!fangRes.ok) throw new Error(`data/fang.json の読み込みに失敗（HTTP ${fangRes.status}）`);
-      if (!areasRes.ok) throw new Error(`data/areas.json の読み込みに失敗（HTTP ${areasRes.status}）`);
-      if (!placesRes.ok) throw new Error(`data/places.json の読み込みに失敗（HTTP ${placesRes.status}）`);
-      fangData = await fangRes.json();
-      areasData = await areasRes.json();
-      placesData = await placesRes.json();
+      // 公開用データは data/ ではなく js/public_data/（scripts/build_public.py が data/ から自動生成）を読む。
+      const files = [
+        ["fang", "js/public_data/fang.json"],
+        ["areas", "js/public_data/areas.json"],
+        ["places", "js/public_data/places.json"],
+        ["streets", "js/public_data/streets.json"],
+        ["water", "js/public_data/water.json"]
+      ];
+      const responses = await Promise.all(files.map(([, path]) => fetch(path, { cache: "no-cache" })));
+      for (let i = 0; i < files.length; i += 1) {
+        if (!responses[i].ok) throw new Error(`${files[i][1]} の読み込みに失敗（HTTP ${responses[i].status}）`);
+      }
+      fangData = await responses[0].json();
+      areasData = await responses[1].json();
+      placesData = await responses[2].json();
+      streetsData = await responses[3].json();
+      waterData = await responses[4].json();
 
       fangById = new Map(fangData.fangs.map((f) => [f.id, f]));
       areaById = new Map(areasData.areas.map((a) => [a.id, a]));
       placeById = new Map(placesData.places.map((p) => [p.id, p]));
+      streetById = new Map(streetsData.streets.map((s) => [s.id, s]));
+      waterById = new Map(waterData.waterways.map((w) => [w.id, w]));
       placesByFang = new Map();
       placesByArea = new Map();
       for (const p of placesData.places) {
@@ -1073,6 +1312,7 @@
       render();
       computeInitialView();
       setupInteractions();
+      setupLayerToggles();
       setupSearch();
       buildSearchIndex();
       renderKindLegend();
@@ -1080,11 +1320,14 @@
 
       const c = fangData.counts;
       const pc = placesData.counts;
+      const sc = streetsData.counts;
+      const wc = waterData.counts;
       stats.textContent =
-        `坊 ${c.total}（東 ${c.east}・西 ${c.west}）／施設 ${pc.total}（坊内 ${pc.fang_places}・区域 ${pc.area_places}）／未配置 ${pc.unplaced}`;
+        `坊 ${c.total}（東 ${c.east}・西 ${c.west}）／施設 ${pc.total}（坊内 ${pc.fang_places}・区域 ${pc.area_places}）／未配置 ${pc.unplaced}／街路 ${sc.total}・水系 ${wc.total}`;
       stats.title =
         `施設は T2-1/T2-2 抽出 ${pc.total}件（確度 高${pc.by_confidence.高}・中${pc.by_confidence.中}・低${pc.by_confidence.低}）。` +
-        "未配置は四坊別見・失坊名・城外の14件。区域は外郭・宮城・皇城・大明宮・興慶宮・東西市・入苑・曲江・芙蓉園の10区域。";
+        "未配置は四坊別見・失坊名・城外の14件。区域は外郭・宮城・皇城・大明宮・興慶宮・東西市・入苑・曲江・芙蓉園の10区域。" +
+        `主要街路は${sc.total}本（確度 高${sc.by_confidence.高}・中${sc.by_confidence.中}・低${sc.by_confidence.低}）、水系は${wc.total}本（すべて推定経路の破線）。`;
       loading.hidden = true;
       document.body.dataset.ready = "true";
     } catch (err) {
@@ -1092,7 +1335,7 @@
       loading.hidden = false;
       loading.textContent =
         `地図データを読み込めませんでした（${err.message}）。` +
-        "HTTP サーバ経由で開くか、data/fang.json・data/areas.json・data/places.json の配置を確認してください。";
+        "HTTP サーバ経由で開くか、js/public_data/ 配下の JSON 配置を確認してください。";
     }
   }
 

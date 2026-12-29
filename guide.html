@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>はじめに・使い方ガイド｜唐長安ミクロGIS（『長安志』）</title>
+  <meta name="description" content="宋・宋敏求『長安志』をもとに唐長安城を描く「唐長安ミクロGIS」の使い方ガイド。確定値（坊109・施設690・未配置14・区域10）、基本操作、画面の見方、確度の読み方、109坊説と補完3坊の校注、街路・水系の見方、出典と注意をまとめています。">
+  <link rel="canonical" href="https://aki-asahi.com/hobby/史書/長安志/map/guide.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:site_name" content="唐長安ミクロGIS">
+  <meta property="og:title" content="はじめに・使い方ガイド｜唐長安ミクロGIS（『長安志』）">
+  <meta property="og:description" content="坊109・施設690・未配置14・区域10・主要街路5・水系7を『長安志』の原文と確度付きで読む唐長安城ミクロGISの使い方ガイド。">
+  <meta property="og:url" content="https://aki-asahi.com/hobby/史書/長安志/map/guide.html">
+  <meta property="og:image" content="https://aki-asahi.com/hobby/史書/長安志/map/assets/ogp.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="唐長安ミクロGISの地図画面。坊・皇城・宮城・主要街路・水系を描いた全体図">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="はじめに・使い方ガイド｜唐長安ミクロGIS（『長安志』）">
+  <meta name="twitter:description" content="坊109・施設690・未配置14・区域10・主要街路5・水系7を『長安志』の原文と確度付きで読む唐長安城ミクロGISの使い方ガイド。">
+  <meta name="twitter:image" content="https://aki-asahi.com/hobby/史書/長安志/map/assets/ogp.png">
+  <meta name="theme-color" content="#2c261f">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/guide.css">
+</head>
+<body>
+  <noscript>
+    <p class="noscript-banner">このガイドは JavaScript なしでも読めますが、地図画面（index.html）の表示・検索・レイヤー切替には JavaScript が必要です。</p>
+  </noscript>
+
+  <header class="guide-header">
+    <div class="guide-header-inner">
+      <a class="guide-brand" href="index.html" aria-label="唐長安ミクロGISの地図を開く">
+        <span class="seal-mark">長安志</span>
+        <span class="brand-text">
+          <span class="brand-title">唐長安ミクロGIS</span>
+          <span class="brand-sub">使い方ガイド</span>
+        </span>
+      </a>
+      <nav class="guide-nav" aria-label="ページ内目次">
+        <a href="#about">概要</a>
+        <a href="#values">確定値</a>
+        <a href="#quickstart">まず使う</a>
+        <a href="#screen">画面の見方</a>
+        <a href="#reading">確度の読み方</a>
+        <a href="#fang109">109坊と校注</a>
+        <a href="#highlights">見どころ</a>
+        <a href="#sources">出典・注意</a>
+      </nav>
+      <a class="open-map-btn" href="index.html">地図を開く <span aria-hidden="true">→</span></a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="hero-badge">はじめての方へ</span>
+        <h1>唐の都・長安の内部を、<br class="sp-br" />坊の一格から読み解く。</h1>
+        <p class="hero-lead">
+          『長安志』は、北宋の宋敏求（そう びんきゅう）が唐長安城の官衙・坊・寺観・邸宅・街路・水系を丹念に書き留めた<strong>全20巻の地誌</strong>です。本サイトはその記述を、朱雀門を原点とする<strong>城内ローカル座標（メートル）</strong>に構造化し、坊・区域・施設・主要街路・水系を確度付きでたどれる<strong>唐長安城のミクロGIS</strong>です。
+        </p>
+        <p class="hero-lead hero-note">
+          ※ 表示する地図は考古実測値と『長安志』の記述を突き合わせた<strong>模式図</strong>です。原文の数値・地名は書き換えず、採用値との差は各データの校注（<code>note</code>）と <code>source_comparison</code> に残しています。
+        </p>
+        <div class="hero-actions">
+          <a class="open-map-btn large" href="index.html">地図を開いてみる <span aria-hidden="true">→</span></a>
+          <a class="ghost-btn" href="#quickstart">まずは使い方を見る</a>
+        </div>
+        <div class="hero-stats" aria-label="収録データ確定数値">
+          <div class="hero-stat"><strong>109</strong><span>坊（東54・西55）</span></div>
+          <div class="hero-stat"><strong>690</strong><span>施設（坊内540・区域150）</span></div>
+          <div class="hero-stat"><strong>14</strong><span>未配置（四坊別見・失坊名・城外）</span></div>
+          <div class="hero-stat"><strong>10</strong><span>区域（外郭・宮城・皇城ほか）</span></div>
+          <div class="hero-stat"><strong>5</strong><span>主要街路（採用幅つき）</span></div>
+          <div class="hero-stat"><strong>7</strong><span>水系（すべて推定経路の破線）</span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <img src="assets/screenshots/phase3_overview.png" alt="唐長安ミクロGISの全体表示。外郭の内側に坊・宮城・皇城・東西市・主要街路の帯・水系の破線・施設マーカーが描かれている。">
+        <div class="hero-float-card" aria-hidden="true">
+          <div class="float-kicker">街路カード（例）</div>
+          <div class="float-title">朱雀門街（朱雀大街）</div>
+          <div class="float-text">巻7・line 50「當皇城南靣朱雀門有南北大街，曰朱雀門街，東西廣百歩」。採用幅155m（半幅77.5m×2）、原文100歩＝147mとの差も表示します。</div>
+          <div class="float-tags"><span>南北大街</span><span>採用幅 155m</span><span>確度 高</span></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="band">
+      <section id="about" class="section">
+        <div class="section-head">
+          <span class="eyebrow">概要</span>
+          <h2>『長安志』の記述を、城の内側の座標に置き直す</h2>
+          <p>マクロな歴代地理書の地図とは逆に、本サイトは唐長安城の内部——どの坊に誰の宅があり、どの寺がどの隅に建ち、どの街路がどれだけ広いか——を一枚の平面図で読むための「ミクロGIS」です。</p>
+        </div>
+
+        <div class="about-grid">
+          <article class="about-card">
+            <span class="about-kicker">対象範囲</span>
+            <h3>第1期で扱う範囲</h3>
+            <p>外郭城、宮城（太極宮）、皇城、大明宮、興慶宮、曲江・芙蓉園、東市・西市、坊109、坊内・区域内の施設690、未配置14、主要街路5、水系7を収録しています。郊外の陵墓・離宮や漢長安城、現代西安の地図重ね合わせは第2期以降の課題です。</p>
+          </article>
+          <article class="about-card">
+            <span class="about-kicker">座標系</span>
+            <h3>原点は朱雀門、単位はメートル</h3>
+            <p>緯度経度は使わず、朱雀門（皇城南門・朱雀大街北端）を原点 <code>(0, 0)</code> とする城内ローカル座標です。<code>x</code> は東、<code>y</code> は南向き。唐制の換算は <strong>1里＝300歩、1歩＝1.47m</strong> を採用し、SVG の viewBox にそのまま座標を使っています。</p>
+          </article>
+          <article class="about-card">
+            <span class="about-kicker">採用値の考え方</span>
+            <h3>原文を残し、採用寸法は別に記録</h3>
+            <p>『長安志』の歩数換算値と考古実測系の採用格子が食い違う場合は、<strong>採用格子を正</strong>として描画し、差は <code>data/fang.json</code> の <code>source_comparison</code> と各レコードの <code>note</code> に記録します。参考図『長安地図.pdf』は坊配置の参考にとどめ、座標の根拠にはしません。</p>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <section id="values" class="section">
+      <div class="section-head">
+        <span class="eyebrow">確定値</span>
+        <h2>この地図に収録した件数</h2>
+        <p>件数は <code>scripts/validate.py</code> がデータ実数と照合しています。以下は本サイトの確定値です。</p>
+      </div>
+
+      <div class="value-grid">
+        <article class="value-card">
+          <strong>109</strong>
+          <h3>坊</h3>
+          <p>朱雀大街の東54坊・西55坊（計109坊）。東 [9, 9, 15, 11, 10]／西 [9, 9, 13, 11, 13]。入苑・興慶宮・曲江・芙蓉園・東西市は坊に含めません。</p>
+        </article>
+        <article class="value-card">
+          <strong>690</strong>
+          <h3>施設</h3>
+          <p>坊内540＋区域150。確度は 高132・中172・低386。種別は 宮殿38・官署95・寺113・観41・邸宅273・市場1・祠廟43・池園26・門42・その他18。</p>
+        </article>
+        <article class="value-card">
+          <strong>14</strong>
+          <h3>未配置</h3>
+          <p>四坊別見の昌化・延平・修仁・正平にまつわる9件、失坊名の2件、城外の3件（章敬寺・定昆池・振旅亭）。地図には置かず、検索から未配置カードを開けます。</p>
+        </article>
+        <article class="value-card">
+          <strong>10</strong>
+          <h3>区域</h3>
+          <p>外郭・宮城・皇城・大明宮・興慶宮・東市・西市・入苑（十王宅）・曲江・芙蓉園。外郭・宮城・皇城は実測系の採用矩形、興慶宮・曲江などは模式矩形です。</p>
+        </article>
+        <article class="value-card">
+          <strong>5</strong>
+          <h3>主要街路</h3>
+          <p>朱雀門街・丹鳳門街・皇城南面街（春明門大街）・承天門街・宮城南門外東西大街（横街）。採用幅は 155m・176m・69.05m・155m・441m。確度は 高2・中3。</p>
+        </article>
+        <article class="value-card">
+          <strong>7</strong>
+          <h3>水系</h3>
+          <p>龍首渠（西渠）・清明渠・永安渠・漕渠（韓朝宗）・漕渠（黎幹・永泰二年）・黄渠・滻水渠支渠。原典に数値座標がないため全線が推定経路（破線）で、確度は 中4・低3。</p>
+        </article>
+      </div>
+
+      <div class="callout">
+        <span class="callout-mark">※</span>
+        <p><strong>「確度」は原文の真偽ではなく、配置の確からしさです。</strong>原文に位置表現が明示されている施設は「高」、方位や経路から推定したものは「中」、位置表現がない・記載が欠けるものは「低」としています。詳しくは<a href="#reading">確度の読み方</a>をご覧ください。</p>
+      </div>
+    </section>
+
+    <div class="band">
+      <section id="quickstart" class="section">
+        <div class="section-head">
+          <span class="eyebrow">まず使う</span>
+          <h2>基本操作は、この4つだけです</h2>
+          <p>漢文の知識がなくても大丈夫です。地図を動かして、探して、クリックするだけで原文と校注を読み始められます。</p>
+        </div>
+
+        <div class="step-grid">
+          <article class="step-card">
+            <span class="step-num">1</span>
+            <h3>地図を動かす・拡大する</h3>
+            <p>ドラッグで移動、ホイールでカーソル中心に拡大縮小できます。左上の<strong>＋・－・⤢</strong>ボタンでも操作でき、⤢で全体表示に戻ります。拡大すると中・低確度の施設マーカーが段階的に現れます。</p>
+            <div class="step-hint">ドラッグ ／ ホイール ／ ＋ － ⤢ ／ ダブルクリック拡大</div>
+          </article>
+          <article class="step-card">
+            <span class="step-num">2</span>
+            <h3>検索して見つける</h3>
+            <p>ヘッダーの検索枠から、<strong>坊・施設・街路・水系・未配置</strong>をまとめて検索できます。原文は旧字体・異体字で表記していますが、日本語の新字体でもヒットします。</p>
+            <div class="step-hint">例：観 → 唐昌觀 ／ 徳 → 崇徳坊 ／ 広 → 廣化坊（安興坊の別名） ／ 龍首 → 龍首渠</div>
+          </article>
+          <article class="step-card">
+            <span class="step-num">3</span>
+            <h3>クリックして情報カードを読む</h3>
+            <p>地図上の坊・区域・施設マーカー・街路の帯・水系の破線をクリックすると、右上に情報カードが開きます。原文句・巻と行・根拠・校注・確度に加え、<strong>巻N 和訳（HTML）</strong>へのリンクを表示します。</p>
+            <div class="step-hint">坊カードからは坊内施設一覧、施設カードからは坊・区域カードへ戻れます</div>
+          </article>
+          <article class="step-card">
+            <span class="step-num">4</span>
+            <h3>凡例とレイヤーを切り替える</h3>
+            <p>右下の凡例で色と記号を確認できます。凡例下の「レイヤー」チェックで<strong>街路</strong>と<strong>水系</strong>の表示を切り替えられます。施設マーカーの表示件数も「表示: 高のみ — 132 / 690」のように確認できます。</p>
+            <div class="step-hint">街路は採用幅の帯 ／ 水系は破線 ／ 施設は確度別に実線・破線・点線</div>
+          </article>
+        </div>
+
+        <div class="callout">
+          <span class="callout-mark">💡</span>
+          <p><strong>迷ったら：</strong>地図画面のヘッダーにある「はじめに」ボタンから、いつでもこのガイドに戻れます。「データ・出典」ボタンはこのページの<a href="#sources">出典と注意</a>へ直接ジャンプします。</p>
+        </div>
+      </section>
+    </div>
+
+    <section id="screen" class="section">
+      <div class="section-head">
+        <span class="eyebrow">画面の見方</span>
+        <h2>地図画面は、4つのエリアで構成されています</h2>
+        <p>上からヘッダー、中央に地図ステージ、右上に情報カード、右下に凡例があります。情報量は多いですが、配置はシンプルです。</p>
+      </div>
+
+      <div class="screen-map-layout">
+        <div class="screen-mock" aria-hidden="true">
+          <div class="sm-header">
+            <span class="sm-brand">唐長安ミクロGIS</span>
+            <span class="sm-search">坊・施設・街路・水系名を検索</span>
+            <span class="sm-spacer"></span>
+            <span class="sm-pill">データ・出典</span>
+            <span class="sm-pill sm-guide">はじめに</span>
+          </div>
+          <div class="sm-main">
+            <div class="sm-map">
+              <div class="sm-map-canvas">
+                <div class="sm-palace">宮城</div>
+                <div class="sm-imperial">皇城</div>
+                <div class="sm-fang f1">修徳坊</div>
+                <div class="sm-fang f2">興道坊</div>
+                <div class="sm-fang f3">開化坊</div>
+                <div class="sm-fang f4">安仁坊</div>
+                <div class="sm-fang f5">光福坊</div>
+                <div class="sm-fang f6">靖善坊</div>
+                <div class="sm-street-ns"></div>
+                <div class="sm-street-ew"></div>
+                <div class="sm-water"></div>
+                <span class="sm-dot" style="left:34%;top:66%">寺</span>
+                <span class="sm-dot" style="left:58%;top:58%">宅</span>
+                <span class="sm-dot" style="left:21%;top:44%">官</span>
+                <span class="sm-map-label">ドラッグ・ホイール拡大縮小</span>
+                <span class="sm-scale">├──┤ 2 km</span>
+              </div>
+            </div>
+            <div class="sm-panel">
+              <div class="sm-panel-title">朱雀門街（朱雀大街）</div>
+              <div class="sm-badge">確度: 高</div>
+              <div class="sm-line"></div>
+              <div class="sm-line short"></div>
+              <div class="sm-panel-title">凡例・レイヤー</div>
+              <div class="sm-check-row"><span class="sm-swatch street"></span>主要街路（採用幅）</div>
+              <div class="sm-check-row"><span class="sm-swatch water"></span>水系（破線＝推定経路）</div>
+              <div class="sm-panel-title">施設マーカー</div>
+              <div class="sm-chips"><span>宮 38</span><span>官 95</span><span>寺 113</span><span>宅 273</span></div>
+            </div>
+          </div>
+        </div>
+
+        <ol class="screen-notes">
+          <li>
+            <span class="num">①</span>
+            <div>
+              <strong>ヘッダー（上部）</strong>
+              <p>左にタイトル、中央に検索枠、右に件数（坊109・施設690・未配置14・街路5・水系7）、「データ・出典」と「はじめに」ボタンが並びます。</p>
+            </div>
+          </li>
+          <li>
+            <span class="num">②</span>
+            <div>
+              <strong>地図ステージ（中央）</strong>
+              <p>外郭・区域・坊・主要街路の帯・水系の破線・施設マーカーを SVG で描画します。左上に拡大・縮小・全体表示、左下にスケールバー、右下に北矢印があります。</p>
+            </div>
+          </li>
+          <li>
+            <span class="num">③</span>
+            <div>
+              <strong>情報カード（右上）</strong>
+              <p>何も選んでいないときは操作説明を表示します。坊・区域・施設・街路・水系を選ぶと、その項目の名前・確度・原文句・巻と行・根拠・校注・和訳リンクに切り替わります。</p>
+            </div>
+          </li>
+          <li>
+            <span class="num">④</span>
+            <div>
+              <strong>凡例とレイヤー（右下）</strong>
+              <p>坊・宮城・皇城・宮殿・市場・苑池・主要街路・水系の色見本、施設種別ごとの件数、街路／水系の表示チェック、現在の施設表示件数をまとめています。</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <div class="band">
+      <section id="reading" class="section">
+        <div class="section-head">
+          <span class="eyebrow">確度の読み方</span>
+          <h2>「高・中・低」は、配置の確からしさの目安です</h2>
+          <p>地図の線や点が何を根拠に置かれているかを知っておくと、誤読を防いで深く楽しめます。確度は原文の価値や真偽を表すものではありません。</p>
+        </div>
+
+        <div class="conf-grid">
+          <article class="conf-card conf-high">
+            <span class="conf-tag">高</span>
+            <h3>実線 — 原文に明示的な手がかりがある</h3>
+            <p>坊見出しや「東北隅」「南門の東」などの位置表現が原文にあり、採用格子・区域矩形へ直接対応させられるもの。施設132件。街路では朱雀門街と丹鳳門街（幅・区間が原文と格子で整合）。</p>
+            <div class="conf-meter"><span style="width:19.1%"></span></div>
+            <div class="conf-note">施設132 / 690（19.1%）・街路2 / 5</div>
+          </article>
+          <article class="conf-card conf-mid">
+            <span class="conf-tag">中</span>
+            <h3>破線 — 原文の方位・経路から合理的に配置できる</h3>
+            <p>「寺西」「宅東」などの相対表現や、坊名と方位から位置を推定できるもの。区域は模式矩形に対する配置。施設172件。街路3本、水系4本（経路順が原文に明記）。</p>
+            <div class="conf-meter"><span style="width:24.9%"></span></div>
+            <div class="conf-note">施設172 / 690（24.9%）・街路3 / 5・水系4 / 7</div>
+          </article>
+          <article class="conf-card conf-low">
+            <span class="conf-tag">低</span>
+            <h3>点線・半透明 — 位置表現がない、または記載が断片的</h3>
+            <p>原文に位置表現がなく坊中心付近に仮配置したもの（施設264件を含む）、記載の欠けた坊の周辺、城外・未配置。施設386件。水系3本（漕渠2本・黄渠）は経路順も断片的です。</p>
+            <div class="conf-meter"><span style="width:55.9%"></span></div>
+            <div class="conf-note">施設386 / 690（55.9%）・水系3 / 7</div>
+          </article>
+        </div>
+
+        <div class="reading-grid">
+          <article class="reading-card is-place">
+            <span class="reading-kicker">施設マーカー</span>
+            <h3>690件の内訳と間引き</h3>
+            <p>施設は坊内540件・区域150件。原典に数値座標はないため、坊・区域の矩形に対する相対位置 <code>rx</code>/<code>ry</code>（0〜1）で保持しています。</p>
+            <ul class="reading-list">
+              <li><strong>種別</strong>：宮殿38・官署95・寺113・観41・邸宅273・市場1・祠廟43・池園26・門42・その他18（橋は該当なし）</li>
+              <li><strong>位置表現あり</strong>：276件（高115・中124・低37を含む）。「隅」「門」「街」「半」などの定型表現から算出</li>
+              <li><strong>位置表現なし</strong>：264件は坊中心付近に仮配置し、確度「低」・根拠に推定と明記</li>
+              <li><strong>間引き</strong>：全体表示では高のみ（132 / 690）、中倍率で高＋中（304 / 690）、拡大で全件（690 / 690）</li>
+            </ul>
+            <div class="reading-metric-box">
+              <strong>マーカーの見分け方</strong>：高＝実線の縁取り／中＝破線の縁取り／低＝点線＋半透明。坊や施設を選ぶと、その坊の施設は表示されます。
+            </div>
+          </article>
+
+          <article class="reading-card is-street">
+            <span class="reading-kicker">主要街路（5本）</span>
+            <h3>採用幅の帯と中心線</h3>
+            <p>街路は <code>data/fang.json</code> の採用格子から生成し、中心線に採用幅を持たせた帯で描きます。原典の歩数は 1歩＝1.47m で換算し、採用幅との差を各カードに表示します。</p>
+            <ul class="reading-list">
+              <li><strong>朱雀門街（朱雀大街）</strong>：x=0、全幅155m（原文100歩＝147m、+8m）。確度 高</li>
+              <li><strong>丹鳳門街</strong>：幅176m（原文120歩＝176.4m、-0.4m）。東第三街列3の行1・2を二分し、来庭坊の南端で止まる。確度 高</li>
+              <li><strong>皇城南面街（春明門大街）</strong>：y=0〜69.05m、全幅69.05m。原文に幅の記載なし。確度 中</li>
+              <li><strong>承天門街</strong>：皇城の南北軸、全幅155mを暫定採用（原文100歩＝147m）。確度 中</li>
+              <li><strong>宮城南門外東西大街（横街）</strong>：全幅441m（原文の南北300歩×1.47m）。確度 中</li>
+            </ul>
+            <div class="reading-metric-box">
+              <strong>注意</strong>：帯の幅は<strong>採用幅</strong>であり、考古実測値そのものではありません。皇城南面街の69.05mは格子の街路帯幅です。
+            </div>
+          </article>
+
+          <article class="reading-card is-water">
+            <span class="reading-kicker">水系（7本）</span>
+            <h3>全線が推定経路の破線</h3>
+            <p>『長安志』には水路の経路順は書かれますが、数値座標や曲折点はありません。そこで坊・区域・市場の採用位置に経路順を投影した<strong>模式線</strong>として描き、すべて破線で区別しています。</p>
+            <ul class="reading-list">
+              <li><strong>中（破線）</strong>：龍首渠（西渠）・清明渠・永安渠・滻水渠支渠。経路順が原文に明記</li>
+              <li><strong>低（点線）</strong>：漕渠（韓朝宗・西市西街潭）・漕渠（黎幹・永泰二年）・黄渠。記載が断片的、または経路の一部のみ</li>
+              <li><strong>清明渠</strong>：安樂坊西南隅から安樂・昌明・豐安・宣義・懐眞・崇徳・興化・通義・太平の九坊の西を北上し、皇城から宮城へ</li>
+              <li><strong>永安渠</strong>：交水を引き、六坊の西・西市の東・四坊と興福寺の西を通って芳林園・苑へ</li>
+            </ul>
+            <div class="reading-metric-box">
+              <strong>注意</strong>：龍首渠の東渠・興慶宮龍池への支流、城外の渭水・交水の取水部は描画範囲外のため省略しています。
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <section id="fang109" class="section">
+      <div class="section-head">
+        <span class="eyebrow">109坊説と補完3坊の校注</span>
+        <h2>なぜ109坊なのか、どの3坊を補ったのか</h2>
+        <p>『長安志』の巻7と巻9〜10の末尾見出し・坊数列挙には食い違いがあります。原文を改変せず、採用した109坊説と補完した3坊をここに明記します。</p>
+      </div>
+
+      <div class="fang-grid">
+        <article class="fang-card">
+          <span class="reading-kicker">109坊説</span>
+          <h3>108坊（54＋54）と55坊の差</h3>
+          <p>巻7 line 51 には「萬年領街東五十四坊及東市、長安領街西五十四坊及西市」とあり、東54・西54＝<strong>108坊</strong>と読み取れます。一方、巻9〜10の西側末尾見出しは 西第一街9・西第二街9・西第三街13・西第四街11・西第五街13＝<strong>55坊</strong>。本プロジェクトは末尾見出しの実数と、參考圖・唐兩京城坊考の109坊説を採用し、<strong>東54・西55＝109坊</strong>としました。</p>
+        </article>
+        <article class="fang-card">
+          <span class="reading-kicker">補完3坊</span>
+          <h3>善和坊・通化坊・昇道坊（いずれも確度 中）</h3>
+          <ul class="reading-list">
+            <li><strong>善和坊・通化坊</strong>：巻9では西第一街の街見出しがなく「次南豐樂坊」から始まり、列挙は7坊（豐樂・安業・崇業・永達・道德・光行・延祚）なのに末尾は「右朱雀街西第一街九坊」。缺けた從北第1・2坊を、參考圖・類編長安志系の<strong>善和坊・通化坊</strong>で補いました。唐兩京城坊考の光祿坊・□□坊説も校注に併記しています。</li>
+            <li><strong>昇道坊</strong>：巻9の東第五街には末尾の「右…」がなく、昇道坊の見出しがありません。唐兩京城坊考・參考圖により、新昌坊と立政坊の間（行10）に<strong>昇道坊</strong>を補いました。</li>
+          </ul>
+        </article>
+        <article class="fang-card">
+          <span class="reading-kicker">その他の主な校注</span>
+          <h3>坊名・配置の揺れ</h3>
+          <ul class="reading-list">
+            <li><strong>進昌坊／晉昌坊</strong>：原文見出しは「進昌坊」、自注に「唐人多云晉昌坊」。表示名は原文のまま、別名に晉昌坊を保持。</li>
+            <li><strong>安興坊／廣化坊</strong>：本文の「次東廣化坊」を東第四街行3の安興坊への旁注混入と解釈し、別名を廣化坊として統合。</li>
+            <li><strong>興慶坊</strong>：興慶宮に取り込まれたため坊内施設は0とし、興慶宮施設は区域に計上。興慶坊の矩形は興慶宮と重畳させています。</li>
+            <li><strong>未配置14件</strong>：四坊別見（昌化・延平・修仁・正平）9件、失坊名2件（李義琰宅・報聖寺）、城外3件（章敬寺・定昆池・振旅亭）は地図に置かず <code>unplaced_entries</code> に分離しています。</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <div class="band">
+      <section id="highlights" class="section">
+        <div class="section-head">
+          <span class="eyebrow">見どころ・楽しみ方</span>
+          <h2>『長安志』ならではの探索アイデア</h2>
+          <p>地図上の線と点が、原文の何にあたるかを確かめながら巡ると、唐長安城の構造が見えてきます。</p>
+        </div>
+
+        <div class="highlight-grid">
+          <article class="highlight-card">
+            <span class="hl-kicker">たどる</span>
+            <h3>朱雀門街を南へ</h3>
+            <p>皇城南門の朱雀門から明德門までまっすぐ南へ。東西の坊が朱雀大街を挟んで対になり、東市・西市がほぼ同じ緯度に置かれていることを確かめられます。</p>
+            <div class="hl-foot">採用幅155m ／ 原文「東西廣百歩」 ／ 巻7 line 50</div>
+          </article>
+          <article class="highlight-card">
+            <span class="hl-kicker">追う</span>
+            <h3>龍首渠の屈曲をたどる</h3>
+            <p>東から入城し、興慶宮・勝業坊・崇仁坊を経て皇城へ入り、少府監の南で北へ向きを変えて城外へ出る——という長い経路を、破線と確度「中」で確認できます。</p>
+            <div class="hl-foot">西渠 ／ 巻9 line 12 ／ 推定経路</div>
+          </article>
+          <article class="highlight-card">
+            <span class="hl-kicker">比べる</span>
+            <h3>東市と西市、東西の対称</h3>
+            <p>東市・西市はともに第四街行5・6の区画に収まり、西市の西には漕渠（韓朝宗）の潭、東市の北西寄りには滻水渠支渠の放生池が描かれます。市を挟む坊の密度も見比べてください。</p>
+            <div class="hl-foot">東市・西市 ／ 区域150施設のうち7件</div>
+          </article>
+          <article class="highlight-card">
+            <span class="hl-kicker">確かめる</span>
+            <h3>補完3坊と未配置14件</h3>
+            <p>北西の善和坊・通化坊と、南東寄りの昇道坊は原文に見出しがない補完坊です。検索で「善和」「通化」「昇道」「章敬寺」と入力し、カードの校注を読み比べてみてください。</p>
+            <div class="hl-foot">確度 中 ／ 未配置は検索からカード表示</div>
+          </article>
+          <article class="highlight-card">
+            <span class="hl-kicker">探す</span>
+            <h3>新字体・異体字で検索する</h3>
+            <p>検索語と対象の両方を同じ字形へ畳み込むため、表示は原文の旧字体のまま、日本語 IME で入力した新字体でも探せます。観/觀、徳/德、来/來、広/廣、神策/右神䇿軍などを試してみてください。</p>
+            <div class="hl-foot">太平寰宇記方式を参考 ／ 出典は下記</div>
+          </article>
+          <article class="highlight-card">
+            <span class="hl-kicker">読む</span>
+            <h3>原文と和訳を行き来する</h3>
+            <p>情報カードには巻・行と原文句を表示し、「巻N 和訳（HTML）」リンクから親フォルダの和訳ページを開けます。原文の数値と採用値が違う場合は、校注に理由が書かれています。</p>
+            <div class="hl-foot">原文句は部分文字列そのまま ／ 全件を検証スクリプトで照合</div>
+          </article>
+        </div>
+
+        <div class="try-box">
+          <div>
+            <span class="eyebrow">検索のヒント</span>
+            <h3>まずはこの言葉で検索してみてください</h3>
+            <p>原文は旧字体・異体字で表記していますが、日本の新字体でも検索できます。</p>
+          </div>
+          <div class="try-chips" aria-label="おすすめ検索ワード">
+            <span>朱雀門街</span>
+            <span>龍首渠</span>
+            <span>清明渠</span>
+            <span>修徳坊</span>
+            <span>興福寺</span>
+            <span>観</span>
+            <span>廣化</span>
+            <span>薦福寺</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section id="notes" class="section">
+      <div class="section-head">
+        <span class="eyebrow">出典・注意・ライセンス</span>
+        <h2>ご利用にあたって知っておいていただきたいこと</h2>
+        <p>模式図であること、原文と採用値の差、データの出典をわかりやすく明記しています。</p>
+      </div>
+
+      <div class="note-grid">
+        <article class="note-card warn">
+          <h3>現代の正確な測量図ではありません</h3>
+          <p>本図は『長安志』の記述と考古実測の通説値・参考図の配置を突き合わせた<strong>歴史GISの模式図</strong>です。外郭・宮城・皇城は採用矩形、興慶宮・東西市・曲江などは模式矩形、施設の <code>rx</code>/<code>ry</code> は原文の位置表現に基づく推定配置です。測量・行政・防災などの用途には使用しないでください。</p>
+        </article>
+        <article class="note-card">
+          <h3>原典の寸法と採用格子の差</h3>
+          <p>『長安志』の里歩換算値（1歩＝1.47m）より、考古実測系の採用格子のほうが大きく、原文の総寸法と坊寸法の積算も相互に矛盾します。原文は改変せず、<strong>採用格子を正</strong>として差を <code>data/fang.json</code> の <code>source_comparison</code>（全23項目）と各カードの校注に記録しています。例：外郭 東西 原文8,107.05m → 採用9,721m、朱雀門街幅 原文147m → 採用155m。</p>
+        </article>
+        <article class="note-card">
+          <h3>推定経路と未配置の扱い</h3>
+          <p>主要街路の幅は<strong>採用幅</strong>で、帯は実測ではありません。水系7本は原典に数値座標がないため<strong>全線が推定経路（破線）</strong>です。位置を決められない施設14件は地図に置かず未配置として検索・カード表示のみ行います。施設の重複（同名・同一寺の別坊記載など）は統合せず原典の記載単位で保持しています。</p>
+        </article>
+        <article class="note-card">
+          <h3>和訳リンクと公開ファイル</h3>
+          <p>情報カードの「巻N 和訳（HTML）」は親フォルダの <code>../和訳/巻N.html</code> への相対リンクです。地図の公開ファイルは <code>index.html</code>・<code>guide.html</code>・<code>css/</code>・<code>js/</code>・<code>assets/</code>・<code>LICENSE</code> に限り、編集用の <code>data/</code>・<code>scripts/</code>・原文・和訳・解説・參考圖はアップロード対象に含めません。地図が実行時に読む JSON は <code>js/public_data/</code> に自動生成した公開用複製です。</p>
+        </article>
+      </div>
+
+      <div class="sources" id="sources">
+        <h3>出典・ライセンス</h3>
+        <div class="source-chips">
+          <span>原典テキスト：<a href="https://zh.wikisource.org/wiki/長安志" target="_blank" rel="noopener noreferrer">Wikisource『長安志』</a>（四庫全書本・宋・宋敏求撰）— <strong>CC BY-SA</strong></span>
+          <span>原文：<code>../原文/巻N.txt</code>（読み取り専用・公開対象外）</span>
+          <span>和訳：<code>../和訳/巻N.html</code>（読み取り専用・リンクのみ）</span>
+          <span>参考図：<code>../長安地図.pdf</code>（坊配置の参考としてのみ使用し、座標の根拠にはしない）</span>
+          <span>検索正規化：<strong>太平寰宇記プロジェクト</strong>の <code>js/search_norm.js</code>（<code>CHAR_MAP</code>＋NFKC 方式）を参考・移植し、出典をファイル冒頭に明記</span>
+          <span>コード・データ：<strong>MIT License</strong>（<a href="LICENSE">LICENSE</a>）</span>
+          <span>スクリーンショット：<code>assets/screenshots/phase3_*.png</code>／OGP：<code>assets/ogp.png</code></span>
+        </div>
+        <p>
+          出典表記の全文とライセンスは <a href="LICENSE">LICENSE</a>、データ構造と検証方法は
+          <a href="https://github.com/akiasahi2008-hue/changanzhi-changan-map" target="_blank" rel="noopener noreferrer">GitHub リポジトリ（changanzhi-changan-map）</a>
+          を参照してください。原典の原文・地名・数値は勝手に書き換えず、疑わしい箇所は <code>note</code> に校注として残しています。
+        </p>
+      </div>
+    </section>
+
+    <section class="final-cta-wrap">
+      <div class="final-cta">
+        <span class="eyebrow">さあ、始めましょう</span>
+        <h2>地図を開いて、唐の都・長安の内部を巡る。</h2>
+        <p>まずは「朱雀門街」「龍首渠」「修徳坊」などを検索して情報カードを開くところから。凡例の「街路」「水系」チェックを切り替えると、格子と水路の重なりが見えてきます。</p>
+        <a class="open-map-btn large" href="index.html">唐長安ミクロGISを開く <span aria-hidden="true">→</span></a>
+        <p class="final-note">地図画面ヘッダーの「はじめに」ボタンから、いつでもこのガイドに戻れます。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="guide-footer">
+    <div class="guide-footer-inner">
+      <div class="footer-brand">
+        <span class="seal-mark small">長安志</span>
+        <span>唐長安ミクロGIS</span>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">地図を開く</a>
+        <a href="#quickstart">まず使う</a>
+        <a href="#reading">確度の読み方</a>
+        <a href="#sources">出典・注意</a>
+      </div>
+      <p class="footer-note">宋・宋敏求撰『長安志』全二十巻 唐長安城ミクロGIS — akiasahi2008-hue</p>
+    </div>
+  </footer>
+</body>
+</html>
