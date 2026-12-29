@@ -27,11 +27,11 @@
 ## Phase 3: 仕上げ
 - [x] T3-1. 主要街路・水系レイヤー（長安志記載分、確度付き）。`data/streets_spec.json`・`data/water_spec.json` → `scripts/generate_linear.py` → `data/streets.json`（5本・高2/中3）・`data/water.json`（7本・中4/低3、全線破線の推定経路）。生成時に原文照合。
 - [x] T3-2. guide.html（はじめに）、両ページの OGP/canonical/Twitter/favicon/noscript、`LICENSE`・出典統一、`assets/ogp.png`（1200×630）・`assets/favicon.svg`、Phase 3 スクリーンショット。
-- [x] T3-3. `scripts/validate.py` 完成（29チェック: 確定値・表示件数・古い表現なし・公開データのバイト一致・OGP・LICENSE・FTP範囲）。`scripts/build_public.py` で `data/` のランタイム JSON を `js/public_data/` に複製。`scripts/ftp_upload.py` はホワイトリスト方式で作成し、`--dry-run` のみ実行（24ファイル・8.84MB）。**FTP実行・公開は未実行（所有者指示待ち）。**
+- [x] T3-3. `scripts/validate.py` 完成（29チェック: 確定値・表示件数・古い表現なし・公開データのバイト一致・OGP・LICENSE・FTP範囲）。`scripts/build_public.py` で `data/` のランタイム JSON を `js/public_data/` に複製。`scripts/ftp_upload.py` はホワイトリスト方式で作成し、`--dry-run` を確認（24ファイル・8.84MB）。**2026-12-29 に所有者の公開指示で実実行し、24ファイル・9,265,327 bytes を `/public_html/hobby/史書/長安志/map` へアップロード、リモートサイズ 24/24 一致。**
 
-※ Phase 3（T3-1〜T3-3）は 2026-12-29 にローカル実装・検証まで完了。**Phase 3 の commit・push、T3-4 公開、FTP の実実行は所有者指示待ち。** 詳細は README.md と Issue #4 を参照。
+※ Phase 3（T3-1〜T3-4）は 2026-12-29 に実装・検証・公開まで完了。Phase 3 は commit `f71b13b` として push 済み、FTP公開・公開URL確認済み。詳細は README.md と Issue #4 を参照。
 
-- [ ] T3-4. Muse監査 → 修正 → 所有者指示で公開。ポータル掲載は所有者/Muse側。
+- [x] T3-4. Muse監査（受け入れ基準を満たすと判断）→ 所有者の公開指示（2026-12-29）→ Phase 3 の commit/push（`f71b13b`）・FTP公開・公開URL（`index.html`・`guide.html`）と和訳リンク（巻6〜巻10）の HTTP 200 を確認。ポータル掲載は所有者/Muse側。
 
 ## 決定事項
 - GitHubリポジトリ: `akiasahi2008-hue/changanzhi-changan-map`（Issue連携）

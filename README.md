@@ -7,8 +7,8 @@
 - 設計方針: [DESIGN.md](DESIGN.md)
 - 段階タスク: [TASKS.md](TASKS.md)
 - 作業ルール: [AGENTS.md](AGENTS.md)
-- 現在の状態: **Phase 3（T3-1〜T3-3）のローカル実装・検証まで完了**。T3-4（Muse監査 → 修正 → 所有者指示で公開）は未着手。
-- Git: Phase 0（`1187702`）・Phase 1（`c2038a0`）・Phase 2（`bc2ef03`）は commit・push 済み。**Phase 3 の変更はローカルにのみ存在し、commit・push は所有者の指示待ち。**
+- 現在の状態: **Phase 3（T3-1〜T3-4）の実装・検証・公開まで完了**。Muse検証済み、2026-12-29 に所有者の公開指示で Phase 3 を commit・push し、ホワイトリスト方式の24ファイルを FTP 公開しました（リモートサイズ 24/24 一致）。ポータル掲載は所有者/Muse側です。
+- Git: Phase 0（`1187702`）・Phase 1（`c2038a0`）・Phase 2（`bc2ef03`）・Phase 3（`f71b13b`）は commit・push 済み。
 - 公開範囲: ルートの `index.html`・`guide.html`・`LICENSE` と `css/`・`js/`（`js/public_data/` を含む）・`assets/` のみ。`data/`・`scripts/`・親フォルダ（原文・和訳・解説・參考圖）は公開しない。
 
 ## 確定値（2026-12-29 時点）
@@ -285,10 +285,12 @@ Phase 2 は 2026-12-29 に実装・検証まで完了し、commit `bc2ef03` と�
 
 - `js/public_data/` を新設。`data/` は編集・生成の正本として FTP 公開対象から除外し、実行時に地図が読む5ファイル（`fang.json`・`areas.json`・`places.json`・`streets.json`・`water.json`）だけを `scripts/build_public.py` がバイト単位で複製します。`js/app.js` は `js/public_data/*.json` を fetch します。
 - `scripts/validate.py` を Phase 3 対応に拡張（29チェック）。既存の Phase 1・2 チェック（区域10・坊109・施設690・未配置14・原文照合・UI配線）に加え、街路5・水系7の必須項目・原文照合・形状・幅・確度・格子整合・件数、`js/public_data/` のバイト一致、確定値と `index.html`/`guide.html`/`README.md` の表示件数一致・古い件数/表現の不在、両ページの canonical/OGP/Twitter/favicon/noscript、`LICENSE` の出典表記、FTPホワイトリストと `--dry-run` の一覧を検証します。
-- `scripts/ftp_upload.py` をホワイトリスト方式で新設。公開先は `/public_html/hobby/史書/長安志/map`、対象はルートの `index.html`・`guide.html`・`LICENSE` と `css/`・`js/`（`js/public_data/` を含む）・`assets/` のみで、`data/`・`scripts/`・`README.md`・`TASKS.md`・`DESIGN.md`・`AGENTS.md`・`../原文`・`../和訳`・`../解説`・`../長安地図.pdf` は走査対象外です。認証情報は環境変数 `FTP_HOST` / `FTP_USER` / `FTP_PASS`（`FTP_PORT` は任意）からのみ読み、**FTPの実実行は所有者指示待ち**です。
+- `scripts/ftp_upload.py` をホワイトリスト方式で新設。公開先は `/public_html/hobby/史書/長安志/map`、対象はルートの `index.html`・`guide.html`・`LICENSE` と `css/`・`js/`（`js/public_data/` を含む）・`assets/` のみで、`data/`・`scripts/`・`README.md`・`TASKS.md`・`DESIGN.md`・`AGENTS.md`・`../原文`・`../和訳`・`../解説`・`../長安地図.pdf` は走査対象外です。認証情報は環境変数 `FTP_HOST` / `FTP_USER` / `FTP_PASS`（`FTP_PORT` は任意）からのみ読みます。`--dry-run` は接続せず対象一覧のみ表示します。
 - `--dry-run` 実行結果（2026-12-29、接続なし）: 24ファイル・8.84MB。内訳はルート3（`index.html`・`guide.html`・`LICENSE`）、`css/` 2、`js/` 7（`app.js`・`search_norm.js`・`public_data/` 5）、`assets/` 12（favicon・ogp・screenshots 10）。`data/`・`scripts/`・Markdown・親フォルダは一覧に含まれません。
+- 実アップロード結果（2026-12-29、所有者の公開指示）: Phase 3 を commit `f71b13b` として push 後、`scripts/ftp_upload.py` を実実行して24ファイル・9,265,327 bytes を `/public_html/hobby/史書/長安志/map` へアップロードしました。リモートサイズ照合は **24/24 一致**です。
 - 検証結果（2026-12-29 時点）: **29チェックすべて OK、エラー 0件**。坊109（東54・西55）、区域10、施設690（坊内540・区域150）／未配置14、街路5・水系7。
-- 未解決・要確認（T3-3）: FTPの実アップロード・公開（T3-4）・Phase 3 の commit/push は所有者指示待ちです。Muse監査の指摘があれば修正後に再検証します。
+- 公開確認（2026-12-29）: 公開URL `https://aki-asahi.com/hobby/史書/長安志/map/index.html` は ready・坊109／施設690／未配置14／街路5・水系7を表示し、街路5本・水系7本を描画、清明渠カードも開けました。`guide.html` は確定値カード・目次・ヒーロー画像が表示されました。両ページともコンソールエラー0です。相対リンク `../和訳/巻6.html`〜`../和訳/巻10.html` はすべて HTTP 200、`LICENSE`・`assets/ogp.png`・`assets/favicon.svg`・`js/public_data/*.json` も HTTP 200 を確認しました。
+- 未解決・要確認（T3-3/T3-4）: コンテンツ上の未確定事項（T3-1 の模式化の範囲、109坊説・補完3坊、Phase 1 からの坊配置・入苑/曲江の扱い）は従来どおりで、公開をブロックしません。ポータル掲載は所有者/Muse側です。
 
 ## 検証・表示
 
@@ -353,6 +355,6 @@ python -X utf8 scripts/ftp_upload.py --dry-run
 - `data/places.json` を更新するときは `data/places_specs/` を編集し、`python -X utf8 scripts/generate_places.py` で再生成します。`data/streets.json`・`data/water.json` は `data/streets_spec.json`・`data/water_spec.json` を編集し、`python -X utf8 scripts/generate_linear.py` で再生成します。生成時に全 `source_text` を原文と照合し、不一致があれば書き出しません。
 - `data/` のランタイム JSON を更新したら `python -X utf8 scripts/build_public.py` で `js/public_data/` に複製し、`--check` と `scripts/validate.py` で一致を確認します。`js/public_data/` は手編集禁止です。
 - 公開ファイルはホワイトリスト方式（ルート `index.html`・`guide.html`・`LICENSE`、`css/`、`js/`［`js/public_data/` を含む］、`assets/`）のみです。`data/`・`scripts/`・Markdown・親フォルダ（`../原文`・`../和訳`・`../解説`・`../長安地図.pdf`）は公開対象に含めません。FTPスクリプトは `scripts/ftp_upload.py`、確認は `python -X utf8 scripts/ftp_upload.py --dry-run`（接続なし）。
-- FTP アップロード・git commit・push は、所有者の明示指示があるまで行いません。Phase 0（`1187702`）・Phase 1（`c2038a0`）・Phase 2（`bc2ef03`）は許可済みで push 済み、Phase 3 分はローカルにのみ存在します。**T3-4 公開・FTP実行・Phase 3 の commit/push は所有者指示待ちです。**
+- FTP アップロード・git commit・push は、所有者の明示指示があるまで行いません。Phase 0（`1187702`）・Phase 1（`c2038a0`）・Phase 2（`bc2ef03`）・Phase 3（`f71b13b`）は許可済みで push 済み、Phase 3 は 2026-12-29 に所有者の公開指示で FTP 公開済みです。今後の更新・再アップロードは所有者の明示指示に従います。
 - FTP 認証情報は環境変数 `FTP_HOST` / `FTP_USER` / `FTP_PASS` から読む既存方式のみを使い、ファイル・ログ・報告には書きません。
-- 公開予定 URL: https://aki-asahi.com/hobby/史書/長安志/map/index.html（ガイド: https://aki-asahi.com/hobby/史書/長安志/map/guide.html）
+- 公開URL: https://aki-asahi.com/hobby/史書/長安志/map/index.html（ガイド: https://aki-asahi.com/hobby/史書/長安志/map/guide.html）
