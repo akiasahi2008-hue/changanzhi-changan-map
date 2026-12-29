@@ -211,8 +211,11 @@ code {
 .hero-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 9px;
+  gap: 8px;
 }
+.hero-stats .hero-stat { padding: 8px 6px; }
+.hero-stats .hero-stat strong { font-size: 19px; }
+.hero-stats .hero-stat span { font-size: 10.5px; }
 
 .hero-stat {
   background: rgba(255, 253, 248, 0.8);
@@ -341,6 +344,33 @@ code {
   background: linear-gradient(180deg, rgba(123, 63, 107, 0.06), transparent 100px), var(--card);
 }
 .value-card.is-beili strong { color: #6b355f; }
+.value-card.is-ext {
+  border-color: rgba(47, 111, 106, 0.35);
+  background: linear-gradient(180deg, rgba(47, 111, 106, 0.06), transparent 100px), var(--card);
+}
+.value-card.is-ext strong { color: #1f4f4b; }
+.callout.callout-ext {
+  border-color: rgba(47, 111, 106, 0.3);
+  background: rgba(47, 111, 106, 0.055);
+}
+.callout.callout-ext .callout-mark { background: #2f6f6a; color: #fff; }
+.highlight-card.highlight-ext { border-top-color: #2f6f6a; }
+.hero-stat.hero-stat-ext strong { color: #1f4f4b; }
+.hero-stat.hero-stat-ext { border-color: rgba(47, 111, 106, 0.35); background: rgba(237, 246, 244, 0.92); }
+.reading-card.is-ext {
+  border: 1px solid var(--line);
+  border-top: 3px solid #2f6f6a;
+  grid-column: 1 / -1;
+  background: linear-gradient(180deg, rgba(47, 111, 106, 0.06), transparent 140px), var(--card);
+  border-radius: 14px;
+  padding: 18px 20px 16px;
+  box-shadow: var(--shadow-sm);
+}
+.reading-card.is-ext h3 { margin: 4px 0 8px; font-family: var(--serif); font-size: 17px; }
+.reading-card.is-ext p { margin: 0 0 8px; font-size: 13px; color: var(--ink-2); line-height: 1.88; }
+.reading-card.is-ext .reading-kicker { font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; color: #1f4f4b; }
+.reading-card.is-ext .reading-list { columns: 2; column-gap: 28px; margin: 0 0 8px; padding-left: 1.2em; font-size: 12.5px; color: var(--ink-2); line-height: 1.8; }
+.reading-card.is-ext .reading-list li { break-inside: avoid; margin-bottom: 6px; }
 .callout.callout-beili {
   border-color: rgba(123, 63, 107, 0.3);
   background: rgba(123, 63, 107, 0.055);
@@ -750,7 +780,8 @@ code {
   .hero-float-card { position: static; width: 100%; margin-top: 10px; }
   .about-grid, .value-grid, .step-grid, .reading-grid, .fang-grid, .conf-grid,
   .highlight-grid, .note-grid, .screen-notes { grid-template-columns: 1fr; }
-  .reading-card.is-beili .reading-list { columns: 1; }
+  .reading-card.is-beili .reading-list,
+  .reading-card.is-ext .reading-list { columns: 1; }
   .sm-main { grid-template-columns: 1fr; }
   .sm-panel { display: none; }
   .section { padding-top: 42px; padding-bottom: 42px; }

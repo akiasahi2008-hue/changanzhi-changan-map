@@ -346,7 +346,7 @@ html, body {
   right: 14px;
   top: 14px;
   width: min(350px, calc(100vw - 90px));
-  max-height: calc(100% - 364px);
+  max-height: calc(100% - 486px);
   overflow: auto;
   padding: 13px 15px;
   background: var(--panel-bg);
@@ -437,7 +437,7 @@ html, body {
 .north {
   position: absolute;
   right: 24px;
-  bottom: 360px;
+  bottom: 470px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -881,6 +881,123 @@ html, body {
   color: #2e2419;
 }
 .beili-link { color: #7a2a6c; font-weight: 600; }
+
+/* ---- Issue #7: 既存施設カードへの『寺塔記』『両京新記』出典 ---- */
+.source-tag.ext-source-tag {
+  margin: 0 0 8px;
+  padding: 4px 8px;
+  border-left: 3px solid #2f6f6a;
+  border-radius: 3px;
+  background: #e6f2f0;
+  color: #1f4f4b;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.source-tag.ext-source-tag.ext-ryokyo {
+  border-left-color: #8a5a1f;
+  background: #f6eedd;
+  color: #5c3d12;
+}
+.beili-section.ext-section {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed #c9b4a0;
+}
+.ext-section.ext-ryokyo .beili-section-heading { color: #6a4414; }
+.ext-section .beili-section-heading { color: #1f4f4b; }
+.ext-ident {
+  display: inline-block;
+  margin: 0 0 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #e2f0ee;
+  border: 1px solid #9cc6c1;
+  color: #1f4f4b;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.ext-ryokyo .ext-ident { background: #f6eedd; border-color: #d2b588; color: #6a4414; }
+.ext-ident.is-uncertain {
+  background: #fbe9e2;
+  border-color: #d9a48f;
+  color: #8a3216;
+}
+.ext-ident.is-uncertain::before { content: "※ "; }
+.ext-relation { margin: 0 0 6px; font-size: 11.5px; line-height: 1.65; color: #453b47; }
+.ext-art {
+  margin: 0 0 7px;
+  padding: 6px 8px;
+  border: 1px solid #c9dedb;
+  border-radius: 6px;
+  background: #f4faf9;
+}
+.ext-art-head { margin-bottom: 2px; font-size: 10.5px; font-weight: 700; color: #1f4f4b; }
+.ext-art-text { margin: 0; font-family: var(--cjk-serif); font-size: 12px; line-height: 1.7; color: #2e2419; }
+.ext-cite {
+  padding: 6px 8px;
+  border: 1px solid #c9d8d5;
+  border-radius: 6px;
+  background: #f7fbfa;
+}
+.ext-cite.ext-ryokyo { border-color: #dccbb0; background: #fdf8ee; }
+.ext-cite-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 3px 8px;
+  margin-bottom: 3px;
+  font-size: 10.5px;
+  color: #5d5a52;
+}
+.ext-cite-loc { font-weight: 600; }
+.ext-cite-quote {
+  margin: 0;
+  padding: 2px 0 2px 8px;
+  border-left: 2px solid #6aa39d;
+  font-family: var(--cjk-serif);
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #2e2419;
+}
+.ext-cite.ext-ryokyo .ext-cite-quote { border-left-color: #c39a5c; }
+.ext-link { color: #1f5f5a; font-weight: 600; }
+.ext-ryokyo .ext-link { color: #7a4f12; }
+/* 検索結果の出典タグ */
+.search-ext-tag {
+  flex: 0 0 auto;
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #e2f0ee;
+  border: 1px solid #9cc6c1;
+  color: #1f4f4b;
+  font-size: 9.5px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+/* 凡例（Issue #7 出典追加） */
+.legend-ext {
+  margin-top: 5px;
+  padding: 4px 0 0 0;
+  border-top: 1px solid rgba(150, 130, 100, 0.3);
+  max-width: 420px;
+  font-size: 10px;
+  line-height: 1.5;
+  color: #5b4c3b;
+}
+.legend-ext .legend-heading { font-size: 10.5px; color: #1f4f4b; }
+.legend-ext-row { display: flex; align-items: center; gap: 5px; }
+.legend-ext-swatch {
+  display: inline-block;
+  width: 13px;
+  height: 11px;
+  border-radius: 2px;
+  border: 1px solid #2f6f6a;
+  background: #cfe7e4;
+  flex: 0 0 auto;
+}
+.legend-ext-swatch.ext-ryokyo { border-color: #8a5a1f; background: #f0dfb9; }
+.legend-ext-note { color: #6b5b47; font-size: 9.5px; }
 .beili-relation { margin: 0 0 6px; font-size: 11.5px; line-height: 1.65; color: #453b47; }
 .beili-bio { margin: 0; font-size: 12px; line-height: 1.7; }
 .beili-episode {

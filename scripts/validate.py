@@ -52,7 +52,7 @@ PLACES_GENERATOR = ROOT / "scripts" / "generate_places.py"
 PLACES_SPEC_FILES = ["vol7.json", "vol8.json", "vol9.json", "vol10.json", "areas.json", "unplaced.json"]
 SOURCE_DIR = ROOT.parent / "原文"
 ALLOWED_KINDS = ["宮殿", "官署", "寺", "観", "邸宅", "市場", "祠廟", "池園", "門", "橋", "その他"]
-RUNTIME_FILES = ["fang.json", "areas.json", "places.json", "streets.json", "water.json", "beili.json"]
+RUNTIME_FILES = ["fang.json", "areas.json", "places.json", "streets.json", "water.json", "beili.json", "external_sources.json"]
 # Issue #6: 北里（三曲）レイヤー（『北里志』由来・別レイヤー）
 EXPECTED_BEILI_ZONES = [
     # (id, name, grade, confidence)
@@ -100,6 +100,81 @@ EXPECTED_BEILI_EPISODES = 60
 EXPECTED_BEILI_PLACE_CITATIONS = 1
 BEILI_PLACE_ID = "place-0242"
 BEILI_FANG_ID = "fang-025"
+# Issue #7: 既存施設カードへの『寺塔記』『両京新記』出典追加（新規マーカーなし）
+EXTERNAL_JSON = ROOT / "data" / "external_sources.json"
+EXTERNAL_SPEC = ROOT / "data" / "external_sources_spec.json"
+EXTERNAL_GENERATOR = ROOT / "scripts" / "generate_external_sources.py"
+EXTERNAL_SOURCES = {
+    "sitaji": {
+        "name": "寺塔記",
+        "translation_base": "../../寺塔記/index.html",
+        "source_table": ROOT.parent.parent / "寺塔記" / "原文" / "行対応表.json",
+        "translation_json": ROOT.parent.parent / "寺塔記" / "和訳" / "寺塔記_和訳.json",
+        "gis_table": ROOT.parent.parent / "寺塔記" / "解説" / "GIS対応表.json",
+    },
+    "ryokyo": {
+        "name": "両京新記",
+        "translation_base": "../../両京新記/index.html",
+        "source_table": ROOT.parent.parent / "両京新記" / "原文" / "行対応表.json",
+        "translation_json": ROOT.parent.parent / "両京新記" / "和訳" / "兩京新記_和訳.json",
+        "gis_table": ROOT.parent.parent / "両京新記" / "解説" / "GIS対応表.json",
+    },
+}
+# 寺塔記11寺（place_id, 寺条ID, 寺条見出し, 同定区分）
+EXPECTED_SITAJI = {
+    "place-0149": ("T01", "靖恭坊大興善寺", "坊名の食い違い（要確認）"),
+    "place-0340": ("T02", "長樂坊安國寺", "推定同定（要確認）"),
+    "place-0154": ("T03", "光明寺", "対応（位置未確認）"),
+    "place-0452": ("T04", "常樂坊趙景公寺", "対応"),
+    "place-0451": ("T05", "道政坊寶應寺", "対応"),
+    "place-0242": ("T06", "平康坊菩薩寺", "推定同定（要確認）"),
+    "place-0223": ("T07", "光宅坊光宅寺", "対応"),
+    "place-0257": ("T08", "宣陽坊靜域寺", "対応"),
+    "place-0315": ("T09", "招國坊崇濟寺", "対応"),
+    "place-0236": ("T10", "崇聖坊資聖寺", "坊名の食い違い（要確認）"),
+    "place-0321": ("T11", "慈恩寺", "対応（位置未確認）"),
+}
+# 両京新記: 同定区分ごとの件数と、対応表の推定同定・関連記載の place_id
+EXPECTED_RYOKYO_PLACES = 71
+EXPECTED_RYOKYO_IDENT = {
+    "対応": 46,
+    "対応（表記の揺れ）": 8,
+    "対応（部分名）": 1,
+    "対応（同名別坊）": 2,
+    "推定同定（要確認）": 13,
+    "関連記載（推定）": 1,
+}
+EXPECTED_SITAJI_IDENT = {
+    "坊名の食い違い（要確認）": 2,
+    "推定同定（要確認）": 2,
+    "対応（位置未確認）": 2,
+    "対応": 5,
+}
+EXPECTED_EXTERNAL_PLACES = 82
+EXPECTED_EXTERNAL_CITATIONS = 172
+EXPECTED_EXTERNAL_ART_PLACES = 11
+EXPECTED_RYOKYO_PLACE_IDS = [
+    "place-0543", "place-0544", "place-0545", "place-0546", "place-0547", "place-0554", "place-0555", "place-0556",
+    "place-0558", "place-0566", "place-0571", "place-0572", "place-0578", "place-0580", "place-0585", "place-0586",
+    "place-0591", "place-0607", "place-0608", "place-0609", "place-0614", "place-0615", "place-0616", "place-0622",
+    "place-0624", "place-0625", "place-0627", "place-0628", "place-0629", "place-0630", "place-0631", "place-0639",
+    "place-0641", "place-0505", "place-0506", "place-0514", "place-0519", "place-0524", "place-0525", "place-0541",
+    "place-0665", "place-0666", "place-0670", "place-0671", "place-0672", "place-0675", "place-0676", "place-0677",
+    "place-0643", "place-0644", "place-0645", "place-0650", "place-0651", "place-0653", "place-0682", "place-0698",
+    "place-0699", "place-0683", "place-0684", "place-0687", "place-0688", "place-0689", "place-0557", "place-0570",
+    "place-0579", "place-0089", "place-0507", "place-0521", "place-0659", "place-0642", "place-0681",
+]
+# 両京新記: 推定同定（要確認）13件と関連記載（推定）1件（relation に「と見られる」「要確認」を必須）
+EXPECTED_RYOKYO_UNCERTAIN = [
+    "place-0625", "place-0541", "place-0675", "place-0676", "place-0643", "place-0644", "place-0645", "place-0698",
+    "place-0699", "place-0683", "place-0684", "place-0642", "place-0681",
+]
+EXPECTED_RYOKYO_RELATED = ["place-0089"]
+# 坊名の食い違い（寺塔記）: place_id -> relation に必ず含める語
+EXPECTED_FANG_MISMATCH = {
+    "place-0149": ("靖恭坊", "靖善坊", "fang-005"),
+    "place-0236": ("崇聖坊", "崇仁坊", "fang-024"),
+}
 
 EPS = 1e-6
 OUTER_MARGIN = 800.0
@@ -188,6 +263,11 @@ class Validator:
         self.checks: list[tuple[str, int, int]] = []  # (label, error_count_before, before_total)
         self._before = 0
         self._before_errors = 0
+        self._check_issues: list[int | None] = []  # 各チェックが属する Issue 番号（Issue #7 のチェック数報告用）
+        self._issue: int | None = None
+
+    def set_issue(self, issue: int | None) -> None:
+        self._issue = issue
 
     def begin(self, label: str) -> None:
         self._label = label
@@ -196,6 +276,7 @@ class Validator:
     def end(self) -> None:
         n = len(self.errors) - self._before_errors
         self.checks.append((self._label, n, len(self.errors)))
+        self._check_issues.append(self._issue)
         mark = "OK" if n == 0 else f"NG ({n})"
         print(f"[{mark}] {self._label}")
 
@@ -824,6 +905,9 @@ def check_ui_wiring(v: Validator) -> None:
             'id="toggle-beili"', 'id="beili-zoom-btn"', 'id="beili-zoom-legend"',
             "legend-beili", "北里（三曲）", "『北里志』", "三曲3区画", "人物31名", "エピソード60件",
             "菩提寺＝保唐寺",
+            # Issue #7 既存施設カードへの『寺塔記』『両京新記』出典
+            'id="ext-zoom-legend"', "legend-ext", "『寺塔記』", "『両京新記』", "82施設", "新規マーカーなし",
+            "壁画・塑像", "推定同定", "要確認",
         ):
             if needle not in html:
                 v.err(f"index.html に {needle} がない")
@@ -846,6 +930,11 @@ def check_ui_wiring(v: Validator) -> None:
             "beili-person-item", "beili-zone-item", "beili-episodes",
             "translation_url", "beili-source-tag", "北里（三曲）の人物（『北里志』由来）",
             "北里（三曲）の区画（『北里志』由来）",
+            # Issue #7 既存施設カードへの『寺塔記』『両京新記』出典
+            "js/public_data/external_sources.json", "externalSourcesData", "externalSourcesByPlace",
+            "ext-source-tag", "ext-section", "ext-ident", "ext-relation", "ext-art", "ext-citations", "ext-link",
+            "出典追加", "search-ext-tag", "ext-zoom-legend", "ext-ryokyo", "ext-sitaji",
+            "extSourceSection", "EXT_SOURCE_META",
         ):
             if needle not in js:
                 v.err(f"js/app.js に {needle} がない")
@@ -866,7 +955,9 @@ def check_ui_wiring(v: Validator) -> None:
         for needle in (".layer-gates", ".outer-gate", ".gate-label", "paint-order: stroke",
                        ".layer-beili", ".beili-frame", ".beili-zone", ".beili-person", ".beili-dot",
                        ".beili-person-label", ".beili-cite", ".beili-episodes", ".beili-source-tag",
-                       ".beili-place-citations", ".legend-beili", ".mark-beili", ".mark-beili-zone"):
+                       ".beili-place-citations", ".legend-beili", ".mark-beili", ".mark-beili-zone",
+                       ".ext-section", ".ext-source-tag", ".ext-ident.is-uncertain", ".ext-relation", ".ext-art",
+                       ".ext-cite", ".ext-link", ".search-ext-tag", ".legend-ext", ".legend-ext-swatch"):
             if needle not in css:
                 v.err(f"css/style.css に {needle} がない")
     v.end()
@@ -1596,8 +1687,313 @@ def check_beili(v: Validator, fang: dict, places_doc: dict) -> None:
     v.end()
 
 
+def check_external_sources(v: Validator, places_doc: dict) -> None:
+    """Issue #7: 既存施設カードへの『寺塔記』『両京新記』出典追加（新規マーカーなし）。"""
+    for path in (EXTERNAL_JSON, EXTERNAL_SPEC, EXTERNAL_GENERATOR):
+        if not path.exists():
+            v.err(f"必要なファイルがない: {path.relative_to(ROOT)}")
+    for sid, meta in EXTERNAL_SOURCES.items():
+        for key in ("source_table", "translation_json", "gis_table"):
+            if not Path(meta[key]).exists():
+                v.err(f"参照元がない: {sid} {key} = {meta[key]}")
+    doc = load_json(EXTERNAL_JSON) if EXTERNAL_JSON.exists() else None
+    spec = load_json(EXTERNAL_SPEC) if EXTERNAL_SPEC.exists() else None
+    if not isinstance(doc, dict) or not isinstance(spec, dict):
+        v.begin("Issue #7 『寺塔記』『両京新記』出典: 生成・スキーマ・件数")
+        v.err("external_sources.json または external_sources_spec.json が読み込めない")
+        v.end()
+        return
+    place_by_id = {p["id"]: p for p in places_doc.get("places", [])}
+    src_data = {}
+    for sid, meta in EXTERNAL_SOURCES.items():
+        if Path(meta["source_table"]).exists() and Path(meta["translation_json"]).exists():
+            src_rows = load_json(Path(meta["source_table"]))["rows"]
+            trans_rows = load_json(Path(meta["translation_json"]))["rows"]
+            src_data[sid] = {
+                "source_by_id": {r["line_id"]: r for r in src_rows},
+                "trans_by_id": {r["line_id"]: r for r in trans_rows},
+            }
+        else:
+            src_data[sid] = {"source_by_id": {}, "trans_by_id": {}}
+
+    # 1) 生成・スキーマ・件数・新規マーカーなし
+    v.begin("Issue #7 『寺塔記』『両京新記』出典: 生成スクリプト・スキーマ・件数（82施設）・新規マーカーなし")
+    if EXTERNAL_GENERATOR.exists():
+        gen_src = EXTERNAL_GENERATOR.read_text(encoding="utf-8")
+        for needle in ("external_sources_spec.json", "external_sources.json", "自動生成・手編集禁止",
+                       "寺塔記", "両京新記", "translation_base", "行対応表.json", "和訳"):
+            if needle not in gen_src:
+                v.err(f"scripts/generate_external_sources.py に {needle!r} がない")
+    if not str(doc.get("_generated", "")).startswith("自動生成・手編集禁止"):
+        v.err("external_sources.json に自動生成・手編集禁止の注記がない")
+    if not isinstance(doc.get("_note"), str) or "新規マーカー" not in doc.get("_note", ""):
+        v.err("external_sources.json の _note に新規マーカーなしの説明がない")
+    if doc.get("generated_at") != "2026-12-29":
+        v.err(f"external_sources.json の generated_at が 2026-12-29 でない: {doc.get('generated_at')!r}")
+    srcs = doc.get("sources", {})
+    for sid, meta in EXTERNAL_SOURCES.items():
+        s = srcs.get(sid, {})
+        if s.get("name") != meta["name"] or s.get("translation_base") != meta["translation_base"]:
+            v.err(f"external_sources.json sources.{sid} が {meta['name']} / {meta['translation_base']} でない: {s!r}")
+    pcs = doc.get("place_citations")
+    if not isinstance(pcs, list):
+        v.err("external_sources.json place_citations がリストでない")
+        pcs = []
+    by_id = {}
+    for pc in pcs:
+        pid = pc.get("place_id") if isinstance(pc, dict) else None
+        if pid in by_id:
+            v.err(f"place_citations の place_id 重複: {pid}")
+        by_id[pid] = pc
+    counts = doc.get("counts", {})
+    if counts.get("places_total") != EXPECTED_EXTERNAL_PLACES or counts.get("places_total") != len(pcs):
+        v.err(f"外部出典 places_total が {EXPECTED_EXTERNAL_PLACES} / 実数 {len(pcs)} でない: {counts.get('places_total')!r}")
+    if counts.get("by_source") != {"sitaji": len(EXPECTED_SITAJI), "ryokyo": EXPECTED_RYOKYO_PLACES}:
+        v.err(f"外部出典 by_source が不一致: {counts.get('by_source')!r}")
+    if counts.get("citations") != EXPECTED_EXTERNAL_CITATIONS:
+        v.err(f"外部出典 citations が {EXPECTED_EXTERNAL_CITATIONS} でない: {counts.get('citations')!r}")
+    if counts.get("art_places") != EXPECTED_EXTERNAL_ART_PLACES:
+        v.err(f"外部出典 art_places が {EXPECTED_EXTERNAL_ART_PLACES} でない: {counts.get('art_places')!r}")
+    cite_total = sum(len(pc.get("citations", [])) for pc in pcs if isinstance(pc, dict))
+    if cite_total != EXPECTED_EXTERNAL_CITATIONS:
+        v.err(f"外部出典の原文句実数 {cite_total} != {EXPECTED_EXTERNAL_CITATIONS}")
+    # 新規マーカーなし: places 700件・beili 31名の不変、外部出典の place_id がすべて既存の places に存在
+    if len(places_doc.get("places", [])) != EXPECTED_PLACES_TOTAL:
+        v.err(f"places.json の施設数が {EXPECTED_PLACES_TOTAL} でない（新規マーカー禁止）: {len(places_doc.get('places', []))}")
+    for pid in by_id:
+        if pid not in place_by_id:
+            v.err(f"外部出典の place_id {pid!r} が places.json に存在しない")
+    if BEILI_JSON.exists():
+        bc = load_json(BEILI_JSON).get("counts", {})
+        if bc.get("persons") != 31 or bc.get("zones") != 3:
+            v.err(f"beili.json の人物/区画数が変わっている（新規マーカー禁止）: {bc.get('persons')}/{bc.get('zones')}")
+    v.end()
+
+    # 2) 寺塔記: 11寺の寺条・行ID・同定区分・坊名の食い違い・壁画・塑像の記載
+    v.begin("Issue #7 『寺塔記』出典: 11寺の寺条・行ID・同定区分・坊名の食い違い（要確認）・壁画／塑像の記載")
+    sj_pcs = [pc for pc in pcs if isinstance(pc, dict) and pc.get("source_id") == "sitaji"]
+    if {pc.get("place_id") for pc in sj_pcs} != set(EXPECTED_SITAJI):
+        v.err(f"『寺塔記』の対象 place_id が11寺と不一致: {sorted(set(pc.get('place_id') for pc in sj_pcs) ^ set(EXPECTED_SITAJI))!r}")
+    for pid, (temple_id, section, ident) in EXPECTED_SITAJI.items():
+        pc = by_id.get(pid)
+        if not pc:
+            continue
+        if pc.get("source_id") != "sitaji" or pc.get("source_name") != "寺塔記":
+            v.err(f"『寺塔記』{pid}: source_id/source_name が不正: {pc.get('source_id')!r}/{pc.get('source_name')!r}")
+        if pc.get("temple_id") != temple_id:
+            v.err(f"『寺塔記』{pid}: temple_id が {temple_id} でない: {pc.get('temple_id')!r}")
+        if pc.get("section") != section:
+            v.err(f"『寺塔記』{pid}: section（寺条見出し）が {section!r} でない: {pc.get('section')!r}")
+        if pc.get("ident_kind") != ident:
+            v.err(f"『寺塔記』{pid}: ident_kind が {ident!r} でない: {pc.get('ident_kind')!r}")
+        if not str(pc.get("lines", "")).startswith("L") or "–" not in str(pc.get("lines", "")):
+            v.err(f"『寺塔記』{pid}: lines（行ID範囲）が不正: {pc.get('lines')!r}")
+        art_ids = pc.get("art_line_ids") or []
+        cite_ids = {c.get("line_id") for c in pc.get("citations", []) if isinstance(c, dict)}
+        if not art_ids:
+            v.err(f"『寺塔記』{pid}: 壁画／塑像の記載（art_line_ids）がない")
+        for lid in art_ids:
+            if lid not in cite_ids:
+                v.err(f"『寺塔記』{pid}: art_line_ids {lid} が citations にない")
+        if not str(pc.get("art_desc", "")).strip():
+            v.err(f"『寺塔記』{pid}: art_desc が空")
+        # 壁画・塑像を含む寺塔記の原文句が最低1つ citations にあること
+        art_n = sum(1 for c in pc.get("citations", []) if isinstance(c, dict) and c.get("line_id") in art_ids)
+        if art_n == 0:
+            v.err(f"『寺塔記』{pid}: 壁画・塑像の記載の原文句が citations にない")
+        rel = pc.get("relation", "")
+        if "『寺塔記』" not in rel or section not in rel or temple_id not in rel:
+            v.err(f"『寺塔記』{pid}: relation に寺条・寺条IDの記載がない")
+        if ident in ("推定同定（要確認）", "坊名の食い違い（要確認）", "対応（位置未確認）"):
+            if "要確認" not in rel and "未確認" not in rel:
+                v.err(f"『寺塔記』{pid}: 推定・食い違いの注記に「要確認」「未確認」がない")
+    for pid, keys in EXPECTED_FANG_MISMATCH.items():
+        pc = by_id.get(pid, {})
+        rel = pc.get("relation", "") + " " + pc.get("note", "")
+        miss = [k for k in keys if k not in rel]
+        if miss:
+            v.err(f"『寺塔記』坊名の食い違い {pid}: relation/note に {miss!r} がない")
+        if "要確認" not in rel:
+            v.err(f"『寺塔記』坊名の食い違い {pid}: 「要確認」の明記がない")
+    v.end()
+
+    # 3) 両京新記: 71施設の同定区分・推定同定の「と見られる／要確認」・新規マーカーなし
+    v.begin("Issue #7 『両京新記』出典: 寺観62件・邸宅官署9件の同定区分・推定同定は「と見られる／要確認」と明記")
+    rk_pcs = [pc for pc in pcs if isinstance(pc, dict) and pc.get("source_id") == "ryokyo"]
+    rk_ids = {pc.get("place_id") for pc in rk_pcs}
+    if rk_ids != set(EXPECTED_RYOKYO_PLACE_IDS):
+        missing = sorted(set(EXPECTED_RYOKYO_PLACE_IDS) - rk_ids)
+        extra = sorted(rk_ids - set(EXPECTED_RYOKYO_PLACE_IDS))
+        v.err(f"『両京新記』の対象 place_id が71施設と不一致: missing={missing} extra={extra}")
+    # GIS対応表の matched（寺観・邸宅官署）と一致すること（対応表が読める場合）
+    gis_path = Path(EXTERNAL_SOURCES["ryokyo"]["gis_table"])
+    if gis_path.exists():
+        gis_rows = load_json(gis_path).get("rows", [])
+        gis_matched = {r["place_id"] for r in gis_rows if r.get("status") == "matched" and r.get("category") in ("寺観", "邸宅・官署")}
+        if gis_matched != rk_ids:
+            v.err(f"『両京新記』の対象が GIS対応表の matched と不一致: missing={sorted(gis_matched - rk_ids)} extra={sorted(rk_ids - gis_matched)}")
+    ident_counts = {}
+    for pc in rk_pcs:
+        ik = pc.get("ident_kind")
+        ident_counts[ik] = ident_counts.get(ik, 0) + 1
+        if pc.get("source_name") != "両京新記":
+            v.err(f"『両京新記』{pc.get('place_id')}: source_name が 両京新記 でない")
+        if not str(pc.get("section", "")).strip() or not str(pc.get("lines", "")).startswith("L"):
+            v.err(f"『両京新記』{pc.get('place_id')}: section/lines が空または不正")
+        rel = pc.get("relation", "")
+        if "『両京新記』" not in rel:
+            v.err(f"『両京新記』{pc.get('place_id')}: relation に『両京新記』の記載がない")
+        if ik in ("推定同定（要確認）", "関連記載（推定）"):
+            if "要確認" not in rel and "推定" not in rel:
+                v.err(f"『両京新記』{pc.get('place_id')}: 推定の記載に「要確認」「推定」がない")
+            if ik == "推定同定（要確認）" and "と見られる" not in rel and "要確認" not in rel:
+                v.err(f"『両京新記』{pc.get('place_id')}: 推定同定に「と見られる」「要確認」がない")
+    if ident_counts != EXPECTED_RYOKYO_IDENT:
+        v.err(f"『両京新記』ident_kind 内訳が不一致: {ident_counts!r} != {EXPECTED_RYOKYO_IDENT!r}")
+    if counts.get("by_ident") != {**EXPECTED_SITAJI_IDENT, **EXPECTED_RYOKYO_IDENT} and counts.get("by_ident") != {
+        k: EXPECTED_SITAJI_IDENT.get(k, 0) + EXPECTED_RYOKYO_IDENT.get(k, 0)
+        for k in set(EXPECTED_SITAJI_IDENT) | set(EXPECTED_RYOKYO_IDENT)
+    }:
+        v.err(f"外部出典 by_ident 内訳が不一致: {counts.get('by_ident')!r}")
+    unc_ids = {pc.get("place_id") for pc in rk_pcs if pc.get("ident_kind") == "推定同定（要確認）"}
+    if unc_ids != set(EXPECTED_RYOKYO_UNCERTAIN):
+        v.err(f"『両京新記』推定同定の place_id が確定リストと不一致: missing={sorted(set(EXPECTED_RYOKYO_UNCERTAIN) - unc_ids)} extra={sorted(unc_ids - set(EXPECTED_RYOKYO_UNCERTAIN))}")
+    rel_ids = {pc.get("place_id") for pc in rk_pcs if pc.get("ident_kind") == "関連記載（推定）"}
+    if rel_ids != set(EXPECTED_RYOKYO_RELATED):
+        v.err(f"『両京新記』関連記載（推定）の place_id が確定リストと不一致: {sorted(rel_ids)!r}")
+    if by_id.get("place-0089", {}).get("ident_kind") != "関連記載（推定）":
+        v.err("『両京新記』太府寺（place-0089）が「関連記載（推定）」でない")
+    # 推定同定13件・関連記載1件は relation に「と見られる」または「要確認」を含むこと
+    for pid in EXPECTED_RYOKYO_UNCERTAIN:
+        rel = by_id.get(pid, {}).get("relation", "")
+        if "と見られる" not in rel and "要確認" not in rel:
+            v.err(f"『両京新記』推定同定 {pid}: relation に「と見られる」「要確認」がない")
+    for pid in EXPECTED_RYOKYO_RELATED:
+        rel = by_id.get(pid, {}).get("relation", "")
+        if "推定" not in rel and "要確認" not in rel:
+            v.err(f"『両京新記』関連記載 {pid}: relation に「推定」「要確認」がない")
+    # 推定同定・関連記載以外の対応は、断定できる対応（対応・表記の揺れ・同名別坊・部分名）のみ
+    for pc in rk_pcs:
+        if pc.get("ident_kind") not in EXPECTED_RYOKYO_IDENT:
+            v.err(f"『両京新記』{pc.get('place_id')}: 未知の ident_kind {pc.get('ident_kind')!r}")
+    # 同定区分に推定・要確認を含むものは、区分自体か relation に「推定」「要確認」「と見られる」「未確認」が必須
+    for pc in pcs:
+        ik = pc.get("ident_kind", "")
+        rel = pc.get("relation", "") + " " + pc.get("note", "")
+        if any(k in ik for k in ("推定", "要確認", "食い違い", "未確認", "関連記載")):
+            if not any(k in rel for k in ("要確認", "と見られる", "未確認", "推定")):
+                v.err(f"{pc.get('place_id')}: 推定・要確認の区分 {ik!r} なのに relation に明記がない")
+        if "食い違い" in rel:
+            if "要確認" not in rel:
+                v.err(f"{pc.get('place_id')}: 坊の歸屬の食い違いに「要確認」がない")
+            if "と見られる" not in rel and "食い違い" not in ik:
+                v.err(f"{pc.get('place_id')}: 坊の歸屬の食い違いが断定調（「と見られる」がない）")
+    v.end()
+
+    # 4) 原文句の照合・和訳行アンカー・壁画/塑像の原文一致
+    v.begin("Issue #7 『寺塔記』『両京新記』出典: 全原文句の原文・和訳JSON照合と和訳行アンカー #L###")
+    by_section_head = {}
+    for sid in ("sitaji", "ryokyo"):
+        for row in src_data[sid]["source_by_id"].values():
+            if row.get("kind") == "heading" and (row.get("section") or "").strip():
+                by_section_head.setdefault((sid, row.get("section")), row.get("line_id"))
+    cite_ok = cit_total = 0
+    for pc in pcs:
+        pid = pc.get("place_id")
+        sid = pc.get("source_id")
+        if sid not in src_data:
+            v.err(f"{pid}: source_id {sid!r} が不正")
+            continue
+        sd = src_data[sid]
+        base = EXTERNAL_SOURCES[sid]["translation_base"]
+        cites = pc.get("citations") or []
+        if not cites:
+            v.err(f"{pid}: citations が空")
+        for i, c in enumerate(cites):
+            cit_total += 1
+            lid = c.get("line_id")
+            q = c.get("source_text") or ""
+            src = sd["source_by_id"].get(lid)
+            trans = sd["trans_by_id"].get(lid)
+            if src is None or trans is None:
+                v.err(f"{pid}:{i + 1}: 行ID {lid!r} が {sid} の行対応表/和訳JSONにない")
+                continue
+            ok = True
+            if not q or q not in src["text"]:
+                v.err(f"{pid}:{i + 1}: source_text が {sid} {lid} の原文に含まれない: {q!r}")
+                ok = False
+            if not q or q not in (trans.get("original") or ""):
+                v.err(f"{pid}:{i + 1}: source_text が {sid} 和訳JSONの {lid} 原文に含まれない: {q!r}")
+                ok = False
+            if c.get("translation_url") != f"{base}#{lid}":
+                v.err(f"{pid}:{i + 1}: translation_url が {base}#{lid} でない: {c.get('translation_url')!r}")
+                ok = False
+            if not (isinstance(lid, str) and re.fullmatch(r"L\d{3}", lid)) or c.get("line") != int(lid[1:]):
+                v.err(f"{pid}:{i + 1}: line が行IDと不一致: {c.get('line')!r} != {lid}")
+                ok = False
+            if c.get("section") != (src.get("section") or "") or c.get("kind") != (src.get("kind") or ""):
+                v.err(f"{pid}:{i + 1}: section/kind が行対応表と不一致")
+                ok = False
+            if ok:
+                cite_ok += 1
+        # 行ID範囲の整合（lines の両端が citations の最小・最大と一致）
+        lines_txt = pc.get("lines", "")
+        m = re.match(r"^(L\d{3})(?:〜|–|-)?(L\d{3})?$", lines_txt)
+        ids = sorted(c.get("line_id") for c in cites if c.get("line_id"))
+        if not m or not ids:
+            v.err(f"{pid}: lines {lines_txt!r} が不正")
+        elif sid == "ryokyo":
+            # 両京新記: lines は収録原文句の行ID範囲と一致すること
+            if m.group(1) != ids[0] or (m.group(2) or m.group(1)) != ids[-1]:
+                v.err(f"{pid}: lines {lines_txt!r} が citations の範囲 {ids[0]}〜{ids[-1]} と不一致")
+        else:
+            # 寺塔記: lines は寺条全体の行ID範囲（GIS対応表の refs_compact）。収録原文句がその範囲内にあること
+            lo, hi = m.group(1), (m.group(2) or m.group(1))
+            if not (lo <= ids[0] and ids[-1] <= hi):
+                v.err(f"{pid}: citations の行が寺条範囲 {lines_txt!r} の外: {ids[0]}〜{ids[-1]}")
+            section_head = by_section_head.get((sid, pc.get("section")))
+            if section_head and not (lo <= section_head <= hi):
+                v.err(f"{pid}: 寺条見出し行 {section_head} が lines {lines_txt!r} の外")
+        # 壁画・塑像の記載（寺塔記）: art_line_ids が citations の行IDに含まれること
+        for lid in pc.get("art_line_ids") or []:
+            if lid not in {c.get("line_id") for c in cites}:
+                v.err(f"{pid}: art_line_ids {lid} が citations にない")
+    if cite_total == 0 or cite_ok != cite_total:
+        v.err(f"外部出典の原文句照合が全件 OK でない: {cite_ok}/{cite_total}")
+    if cite_total != EXPECTED_EXTERNAL_CITATIONS:
+        v.err(f"外部出典の照合対象 citation 数 {cite_total} != {EXPECTED_EXTERNAL_CITATIONS}")
+    v.end()
+
+    # 5) 仕様と生成物の一致
+    v.begin("Issue #7 data/external_sources_spec.json と data/external_sources.json の一致（仕様・生成物）")
+    spcs = spec.get("places")
+    if not isinstance(spcs, list):
+        v.err("external_sources_spec.json の places がリストでない")
+        spcs = []
+    if len(spcs) != len(pcs):
+        v.err(f"places 件数が仕様 {len(spcs)} / 生成 {len(pcs)} で不一致")
+    else:
+        for i, (sp, gp) in enumerate(zip(spcs, pcs)):
+            for key in ("place_id", "place_name", "source_id", "entry_name", "section", "lines", "ident_kind", "note"):
+                if sp.get(key) != gp.get(key):
+                    v.err(f"places[{i}] {sp.get('place_id')}: {key} が仕様と不一致")
+            if (sp.get("art_line_ids") or []) != (gp.get("art_line_ids") or []):
+                v.err(f"places[{i}] {sp.get('place_id')}: art_line_ids が仕様と不一致")
+            if (sp.get("art_desc") or "") != (gp.get("art_desc") or ""):
+                v.err(f"places[{i}] {sp.get('place_id')}: art_desc が仕様と不一致")
+            scites = sp.get("citations") or []
+            gcites = gp.get("citations") or []
+            if len(scites) != len(gcites):
+                v.err(f"places[{i}] {sp.get('place_id')}: citation 件数が仕様 {len(scites)} / 生成 {len(gcites)} で不一致")
+            else:
+                for j, (sc, gc) in enumerate(zip(scites, gcites)):
+                    if sc.get("anchor") != gc.get("line_id") or sc.get("quote") != gc.get("source_text"):
+                        v.err(f"places[{i}] {sp.get('place_id')}: citation[{j}] が仕様と不一致（anchor/quote）")
+    v.end()
+
+
 def check_public_data(v: Validator) -> None:
-    v.begin("T3-3 公開用データ: js/public_data/ の6ファイルが data/ とバイト一致・余分なし")
+    v.begin("T3-3 公開用データ: js/public_data/ の7ファイルが data/ とバイト一致・余分なし")
     if not PUBLIC_DATA_DIR.is_dir():
         v.err("js/public_data/ がない（scripts/build_public.py を実行）")
         v.end()
@@ -1693,7 +2089,11 @@ def check_pages(v: Validator) -> None:
                        "外郭城門", "明徳門", "開逺門", "明德門", "開遠門", "進芳門", "芳林門",
                        "assets/screenshots/issue6_overview.png", "北里（三曲）", "『北里志』",
                        "菩提寺（保唐寺）", "../../北里志/index.html", "北里志プロジェクト",
-                       "三曲3区画", "人物31名", "エピソード60件"):
+                       "三曲3区画", "人物31名", "エピソード60件",
+                       # Issue #7 『寺塔記』『両京新記』出典
+                       "『寺塔記』", "『両京新記』", "寺塔記プロジェクト",
+                       "両京新記プロジェクト", "../../寺塔記/index.html", "../../両京新記/index.html",
+                       "82施設", "新規マーカーなし", "壁画", "推定同定", "要確認"):
             if needle not in html:
                 v.err(f"guide.html に {needle} がない")
         for needle in ("Wikisource", "CC BY-SA", "長安地図.pdf", "太平寰宇記", "LICENSE", "和訳", "北里志"):
@@ -1723,6 +2123,9 @@ def check_license(v: Validator) -> None:
         "MIT License", "Copyright (c) 2026 akiasahi2008-hue", "Wikisource", "CC BY-SA", "四庫全書本",
         "長安志", "北里志", "data/beili.json", "../../北里志/index.html#L###", "北里志_和訳.json",
         "長安地図.pdf", "太平寰宇記", "search_norm", "和訳", "data/", "scripts/", "js/public_data/",
+        # Issue #7 『寺塔記』『両京新記』出典
+        "寺塔記", "両京新記", "data/external_sources.json", "../../寺塔記/index.html#L###",
+        "../../両京新記/index.html#L###", "寺塔記_和訳.json", "兩京新記_和訳.json", "issue7_*.png",
     ):
         if needle not in text:
             v.err(f"LICENSE に {needle} がない")
@@ -1731,7 +2134,8 @@ def check_license(v: Validator) -> None:
 
 def check_displayed_counts(v: Validator, fang: dict, areas_doc: dict, places_doc: dict,
                            streets_doc: dict | None, water_doc: dict | None) -> None:
-    v.begin("T3-3 確定値と表示件数（data 実数・index/guide/README・古い件数なし）")
+    v.begin("T3-3 確定値と表示件数（data 実数・index/guide/README・古い件数なし）＋Issue #7 寺塔記・両京新記出典")
+    v.set_issue(7)
     fangs = fang.get("fangs", [])
     areas = areas_doc.get("areas", [])
     places = places_doc.get("places", [])
@@ -1759,18 +2163,21 @@ def check_displayed_counts(v: Validator, fang: dict, areas_doc: dict, places_doc
     guide_path = ROOT / "guide.html"
     if guide_path.exists():
         guide = guide_path.read_text(encoding="utf-8")
-        cards = re.findall(r'<article class="value-card(?: is-beili)?">\s*<strong>(\d+)</strong>\s*<h3>([^<]+)</h3>', guide)
+        cards = re.findall(r'<article class="value-card(?: is-beili| is-ext)?">\s*<strong>(\d+)</strong>\s*<h3>([^<]+)</h3>', guide)
         expected_cards = [
             (str(EXPECTED_TOTAL), "坊"), (str(EXPECTED_PLACES_TOTAL), "施設"), (str(EXPECTED_UNPLACED), "未配置"),
             (str(EXPECTED_AREA_COUNT), "区域"), (str(len(EXPECTED_STREETS)), "主要街路"), (str(len(EXPECTED_WATER)), "水系"),
             ("3", "北里（三曲）区画（『北里志』由来）"),
             ("31", "北里（三曲）人物（『北里志』由来）"),
             ("60", "北里（三曲）エピソード（『北里志』由来）"),
+            ("11", "寺塔記 出典（既存の寺・寺条11件）"),
+            ("71", "両京新記 出典（寺観62件・邸宅官署9件）"),
+            ("82", "寺塔記・両京新記 出典の既存施設（新規マーカーなし）"),
         ]
         if cards != expected_cards:
             v.err(f"guide.html の確定値カードが data/確定値と不一致: {cards!r} != {expected_cards!r}")
-        hero = re.findall(r'<div class="hero-stat(?: hero-stat-beili)?"><strong>(\d+)</strong>', guide)
-        if hero != [str(x) for x in (109, 700, 14, 10, 5, 7, 3, 31, 60)]:
+        hero = re.findall(r'<div class="hero-stat(?: hero-stat-beili| hero-stat-ext)?"><strong>(\d+)</strong>', guide)
+        if hero != [str(x) for x in (109, 700, 14, 10, 5, 7, 3, 31, 60, 11, 71, 82)]:
             v.err(f"guide.html のヒーロー件数が確定値と不一致: {hero!r}")
         conf = pc.get("by_confidence", {})
         kinds = pc.get("by_kind", {})
@@ -1788,6 +2195,11 @@ def check_displayed_counts(v: Validator, fang: dict, areas_doc: dict, places_doc
             "三曲3区画", "人物31名", "エピソード60件", "妓女19名・假母2名・客／官人／文人10名",
             "確度は 中6（南曲4・北曲2）・低25", "確度 中〜低", "菩提寺＝保唐寺",
             "『長安志』の施設700件とは", "『北里志』", "北里志プロジェクト",
+            # Issue #7 『寺塔記』『両京新記』出典（既存施設カードへの出典追加・新規マーカーなし）
+            "寺塔記 出典（既存の寺・寺条11件）", "両京新記 出典（寺観62件・邸宅官署9件）",
+            "82施設", "新規マーカーなし", "坊名の食い違い", "推定同定（要確認）", "関連記載（推定）", "壁画・塑像",
+            "../../寺塔記/index.html#L###", "../../両京新記/index.html#L###", "寺塔記プロジェクト", "両京新記プロジェクト",
+            "寺観62件・邸宅官署9件", "寺条11件", "原文句172件",
         ]
         for needle in needles:
             if needle not in guide:
@@ -1799,6 +2211,8 @@ def check_displayed_counts(v: Validator, fang: dict, areas_doc: dict, places_doc
             "坊109", "区域10", "施設700", "未配置14", "外郭城門",
             "北里（三曲）", "『北里志』", "三曲3区画", "人物31名", "エピソード60件",
             "妓女19", "假母2", "客・官人・文人10", "菩提寺＝保唐寺", "別レイヤー",
+            # Issue #7
+            "『寺塔記』", "『両京新記』", "82施設", "新規マーカーなし", "壁画", "推定同定", "要確認",
         ):
             if needle not in html:
                 v.err(f"index.html の説明に確定値 {needle!r} がない")
@@ -1806,7 +2220,8 @@ def check_displayed_counts(v: Validator, fang: dict, areas_doc: dict, places_doc
         app_path = ROOT / "js" / "app.js"
         if app_path.exists():
             js = app_path.read_text(encoding="utf-8")
-            for needle in ("北里", "三曲", "人物", "エピソード", "beiliData.counts"):
+            for needle in ("北里", "三曲", "人物", "エピソード", "beiliData.counts",
+                           "externalSourcesData.counts", "『寺塔記』『両京新記』出典"):
                 if needle not in js:
                     v.err(f"js/app.js のヘッダー/件数表示に {needle!r} がない")
     # 北里（三曲）の確定値（data/beili.json 実数）
@@ -1822,6 +2237,37 @@ def check_displayed_counts(v: Validator, fang: dict, areas_doc: dict, places_doc
             v.err(f"data 実数: 北里 曲別配置が確定値と不一致: {bc.get('by_zone')!r}")
         if bc.get("zones_by_confidence") != EXPECTED_BEILI_ZONES_BY_CONFIDENCE:
             v.err(f"data 実数: 北里 区画確度内訳が確定値と不一致: {bc.get('zones_by_confidence')!r}")
+    # Issue #7 既存施設への『寺塔記』『両京新記』出典の確定値（data/external_sources.json 実数）
+    if EXTERNAL_JSON.exists():
+        xc = load_json(EXTERNAL_JSON).get("counts", {})
+        if xc.get("places_total") != EXPECTED_EXTERNAL_PLACES or xc.get("by_source") != {"sitaji": len(EXPECTED_SITAJI), "ryokyo": EXPECTED_RYOKYO_PLACES}:
+            v.err(f"data 実数: 外部出典 (places_total, by_source) が確定値 (82, 11/71) でない: {xc!r}")
+        if xc.get("citations") != EXPECTED_EXTERNAL_CITATIONS or xc.get("art_places") != EXPECTED_EXTERNAL_ART_PLACES:
+            v.err(f"data 実数: 外部出典 citations/art_places が確定値 {EXPECTED_EXTERNAL_CITATIONS}/{EXPECTED_EXTERNAL_ART_PLACES} でない: {xc!r}")
+        want_ident = {k: EXPECTED_SITAJI_IDENT.get(k, 0) + EXPECTED_RYOKYO_IDENT.get(k, 0)
+                      for k in set(EXPECTED_SITAJI_IDENT) | set(EXPECTED_RYOKYO_IDENT)}
+        if xc.get("by_ident") != want_ident:
+            v.err(f"data 実数: 外部出典 by_ident が確定値と不一致: {xc.get('by_ident')!r} != {want_ident!r}")
+        # 内訳表示の整合（推定同定は 寺塔記2＋両京新記13＝15、関連記載は 両京新記1）
+        _xdoc = load_json(EXTERNAL_JSON).get("place_citations", [])
+        sj_unc = {pc.get("place_id") for pc in _xdoc if pc.get("source_id") == "sitaji" and pc.get("ident_kind") == "推定同定（要確認）"}
+        if sj_unc != {"place-0340", "place-0242"}:
+            v.err(f"『寺塔記』の推定同定（要確認）が大安國寺・菩提寺の2件でない: {sorted(sj_unc)!r}")
+        for label, got, expected in (
+            ("推定同定（要確認）", xc.get("by_ident", {}).get("推定同定（要確認）"), 15),
+            ("関連記載（推定）", xc.get("by_ident", {}).get("関連記載（推定）"), 1),
+            ("坊名の食い違い（要確認）", xc.get("by_ident", {}).get("坊名の食い違い（要確認）"), 2),
+            ("対応（位置未確認）", xc.get("by_ident", {}).get("対応（位置未確認）"), 2),
+        ):
+            if got != expected:
+                v.err(f"data 実数: 外部出典 {label} が確定値 {expected} でない: {got!r}")
+        # guide/README の表示件数が内訳（15件）と一致すること
+        guide_text = (ROOT / "guide.html").read_text(encoding="utf-8") if (ROOT / "guide.html").exists() else ""
+        readme_text = (ROOT / "README.md").read_text(encoding="utf-8") if (ROOT / "README.md").exists() else ""
+        if "推定同定13件" not in guide_text:
+            v.err("guide.html に『両京新記』の推定同定（要確認）13の内訳表示がない")
+        if "推定同定13件" not in readme_text or "推定同定（要確認）13" not in readme_text:
+            v.err("README.md に『両京新記』の推定同定（要確認）13の内訳表示がない")
     readme_path = ROOT / "README.md"
     if readme_path.exists():
         readme = readme_path.read_text(encoding="utf-8")
@@ -1838,6 +2284,22 @@ def check_displayed_counts(v: Validator, fang: dict, areas_doc: dict, places_doc
             "assets/screenshots/issue6_overview.png", "assets/screenshots/issue6_beili_zoom.png",
             "assets/screenshots/issue6_person_card.png", "assets/screenshots/issue6_search.png",
             "行対応表.json", "北里志_和訳.json", "../../北里志/index.html#L###", "同名の別人",
+            # Issue #7 『寺塔記』『両京新記』出典
+            "Issue #7", "『寺塔記』", "『両京新記』", "data/external_sources_spec.json", "data/external_sources.json",
+            "scripts/generate_external_sources.py", "js/public_data/external_sources.json", "82施設",
+            "新規マーカーなし", "寺塔記 寺11件", "寺観62件", "邸宅官署9件", "寺条11件", "原文句172件",
+            "壁画", "塑像", "推定同定（要確認）", "関連記載（推定）", "と見られる", "要確認",
+            "坊名の食い違い", "靖恭坊", "靖善坊", "崇聖坊", "崇仁坊", "../../寺塔記/index.html#L###",
+            "../../両京新記/index.html#L###", "寺塔記_和訳.json", "兩京新記_和訳.json", "両京新記プロジェクト",
+            "寺塔記プロジェクト", "assets/screenshots/issue7_overview.png", "assets/screenshots/issue7_sitaji_card.png",
+            "assets/screenshots/issue7_ryokyo_card.png", "assets/screenshots/issue7_search.png",
+            "assets/screenshots/issue7_guide_values.png", "41チェック", "7ファイル",
+            "GIS未収録", "慧雲寺", "大崇福觀", "新都寺", "澄虚觀", "淨土院", "天堂", "福先寺", "凝觀寺", "寶昌寺",
+            "妙象寺", "□心尼寺", "真化經寺", "淨虚觀", "會聖觀", "竇誕宅", "楊士宅", "賀秡華宅", "裴藴宅",
+            "燕榮宅", "萬春公主宅", "郯王府", "章懷太子宅", "楊恭仁宅", "通義宫", "邠王府", "樂思晦宅",
+            "王君廓宅", "賀拔氏別第", "尉遲樂宅", "尉遲剛宅", "鄭鳳熾宅", "鄭孝王亮宅", "張通宅", "屈突蓋宅",
+            "不空三藏塔", "行香院", "曼殊堂", "素和尚院", "天王閣", "左顧蛤像", "于闐玉像", "紅樓", "東禪院",
+            "山庭院", "上座璘公院", "三階院", "華嚴院", "普賢堂", "袈裟堂", "鐘樓",
         ):
             if needle not in readme:
                 v.err(f"README.md に {needle!r} がない")
@@ -1869,7 +2331,9 @@ def check_displayed_counts(v: Validator, fang: dict, areas_doc: dict, places_doc
     ]
     stale_counts = re.compile(
         r"施設[ \t]*690|690[ \t]*(?:件|/|／|（|）|\))|区域[ \t]*150|門[ \t]*42|高[ \t]*132|中[ \t]*172|"
-        r"施設[ \t]*(?:132|172)|19\.1%|24\.9%|55\.9%|132[ \t]*/|172[ \t]*/|304[ \t]*/|高のみ"
+        r"施設[ \t]*(?:132|172)|19\.1%|24\.9%|55\.9%|132[ \t]*/|172[ \t]*/|304[ \t]*/|高のみ|"
+        # Issue #7 以前の件数・表現（最新は 41チェック・7ファイル）
+        r"35[ \t]*チェック|Issue #6 適用後"
     )
     for path in (index_path, guide_path, readme_path):
         if not path.exists():
@@ -1938,11 +2402,15 @@ def check_ftp_whitelist(v: Validator) -> None:
         "js/app.js", "js/search_norm.js",
         "js/public_data/fang.json", "js/public_data/areas.json", "js/public_data/places.json",
         "js/public_data/streets.json", "js/public_data/water.json", "js/public_data/beili.json",
+        "js/public_data/external_sources.json",
         "assets/favicon.svg", "assets/ogp.png", "assets/screenshots/phase3_overview.png",
         "assets/screenshots/issue5_overview.png", "assets/screenshots/issue5_gate_card.png",
         "assets/screenshots/issue5_search.png",
         "assets/screenshots/issue6_overview.png", "assets/screenshots/issue6_beili_zoom.png",
         "assets/screenshots/issue6_person_card.png", "assets/screenshots/issue6_search.png",
+        "assets/screenshots/issue7_overview.png", "assets/screenshots/issue7_sitaji_card.png",
+        "assets/screenshots/issue7_ryokyo_card.png", "assets/screenshots/issue7_search.png",
+        "assets/screenshots/issue7_guide_values.png",
     }
     missing = sorted(required - set(rels))
     if missing:
@@ -1977,9 +2445,9 @@ def check_ftp_whitelist(v: Validator) -> None:
 def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    print("=== scripts/validate.py — 唐長安ミクロGIS Phase 3 + Issue #5 外郭城門 + Issue #6 北里（三曲） ===")
+    print("=== scripts/validate.py — 唐長安ミクロGIS Phase 3 + Issue #5 外郭城門 + Issue #6 北里（三曲） + Issue #7 寺塔記・両京新記出典 ===")
     v = Validator()
-    for path in (FANG_JSON, FANG_SOURCE_JSON, AREAS_JSON, PLACES_JSON, STREETS_JSON, WATER_JSON, BEILI_JSON):
+    for path in (FANG_JSON, FANG_SOURCE_JSON, AREAS_JSON, PLACES_JSON, STREETS_JSON, WATER_JSON, BEILI_JSON, EXTERNAL_JSON):
         if not path.exists():
             print(f"ERROR: 必要なファイルがない: {path}")
             return 1
@@ -1996,6 +2464,7 @@ def main() -> int:
     check_outer_gates(v, places_doc, areas_doc)
     check_linear(v, streets_doc, water_doc, fang)
     check_beili(v, fang, places_doc)
+    check_external_sources(v, places_doc)
     check_public_data(v)
     check_ui_wiring(v)
     check_pages(v)
@@ -2018,6 +2487,10 @@ def main() -> int:
         bc = load_json(BEILI_JSON).get("counts", {})
         print(f"北里（三曲）: 区画 {bc.get('zones')}（{bc.get('zones_by_confidence')}）／人物 {bc.get('persons')}（{bc.get('by_role')}・確度 {bc.get('by_confidence')}）")
         print(f"北里 エピソード: {bc.get('episodes')}／既存施設への出典追加: {bc.get('place_citations')}（菩提寺＝保唐寺）")
+    if EXTERNAL_JSON.exists():
+        ec = load_json(EXTERNAL_JSON).get("counts", {})
+        print(f"『寺塔記』『両京新記』出典（既存施設カードへの出典追加・新規マーカーなし）: {ec.get('places_total')}施設（{ec.get('by_source')}）／原文句 {ec.get('citations')}／壁画・塑像の記載 {ec.get('art_places')}施設")
+        print(f"同定区分: {ec.get('by_ident')}")
     if v.errors:
         print(f"RESULT: NG — エラー {len(v.errors)} 件")
         return 1

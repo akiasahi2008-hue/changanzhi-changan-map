@@ -1,0 +1,3316 @@
+{
+  "_generated": "自動生成・手編集禁止: このファイルは scripts/generate_external_sources.py が data/external_sources_spec.json と ../../寺塔記・../../両京新記 の行対応表から生成した。直接編集しない。",
+  "_note": "Issue #7 既存施設への『寺塔記』『両京新記』出典追加。対応する既存施設カード（『長安志』由来の施設700件）に出典節を追加するもので、新規マーカーは置かない。原文句は両書の行対応表・和訳JSONに照合済みで原文表記のまま。推定同定・坊歸屬の食い違いは ident_kind と note に「と見られる」「要確認」等で明記し、断定しない。",
+  "schema_version": "1.0",
+  "generated_at": "2026-12-29",
+  "sources": {
+    "sitaji": {
+      "id": "sitaji",
+      "name": "寺塔記",
+      "title": "寺塔記",
+      "author": "唐・段成式",
+      "translation_base": "../../寺塔記/index.html",
+      "anchor_scheme": "和訳ページの各行アンカー #L###（例: #L057）"
+    },
+    "ryokyo": {
+      "id": "ryokyo",
+      "name": "両京新記",
+      "title": "両京新記",
+      "author": "唐・韋述",
+      "translation_base": "../../両京新記/index.html",
+      "anchor_scheme": "和訳ページの各行アンカー #L###（例: #L057）"
+    }
+  },
+  "counts": {
+    "places_total": 82,
+    "by_source": {
+      "sitaji": 11,
+      "ryokyo": 71
+    },
+    "by_ident": {
+      "坊名の食い違い（要確認）": 2,
+      "対応": 51,
+      "対応（位置未確認）": 2,
+      "対応（同名別坊）": 2,
+      "対応（表記の揺れ）": 8,
+      "対応（部分名）": 1,
+      "推定同定（要確認）": 15,
+      "関連記載（推定）": 1
+    },
+    "citations": 172,
+    "art_places": 11
+  },
+  "place_citations": [
+    {
+      "place_id": "place-0149",
+      "place_name": "大興善寺",
+      "kind": "寺",
+      "fang_id": "fang-005",
+      "source_id": "sitaji",
+      "source_name": "寺塔記",
+      "entry_name": "大興善寺",
+      "temple_id": "T01",
+      "section": "靖恭坊大興善寺",
+      "lines": "L016–L086",
+      "ident_kind": "坊名の食い違い（要確認）",
+      "note": "本伝は「靖恭坊大興善寺」と靖恭坊に置くが、GIS（『長安志』）は大興善寺を靖善坊（fang-005）に配置する。坊の歸屬に食い違いがある（要確認）。原典の坊名は「靖恭坊」のまま記載する。",
+      "relation": "『寺塔記』靖恭坊大興善寺（寺条 T01、行ID L016–L086）。GIS「大興善寺」に対応。本伝は「靖恭坊大興善寺」と靖恭坊に置くが、GIS（『長安志』）は大興善寺を靖善坊（fang-005）に配置する。坊の歸屬に食い違いがある（要確認）。原典の坊名は「靖恭坊」のまま記載する。",
+      "description": "寺は「大興」の二字を取った。",
+      "art_line_ids": [
+        "L017",
+        "L027",
+        "L035",
+        "L058",
+        "L071",
+        "L077",
+        "L086"
+      ],
+      "art_desc": "寺取大興兩字。／不空三藏塔前多老松。／曼殊堂工塑極精妙。／左顧蛤像。／於闐玉像。／天王閣。／唯天王不損。",
+      "citations": [
+        {
+          "line_id": "L017",
+          "line": 17,
+          "section": "靖恭坊大興善寺",
+          "subsection": "靖恭坊大興善寺",
+          "kind": "prose",
+          "source_text": "寺取大興兩字。",
+          "translation_url": "../../寺塔記/index.html#L017"
+        },
+        {
+          "line_id": "L027",
+          "line": 27,
+          "section": "靖恭坊大興善寺",
+          "subsection": "靖恭坊大興善寺",
+          "kind": "prose",
+          "source_text": "不空三藏塔前多老松。",
+          "translation_url": "../../寺塔記/index.html#L027"
+        },
+        {
+          "line_id": "L035",
+          "line": 35,
+          "section": "靖恭坊大興善寺",
+          "subsection": "靖恭坊大興善寺",
+          "kind": "prose",
+          "source_text": "曼殊堂工塑極精妙。",
+          "translation_url": "../../寺塔記/index.html#L035"
+        },
+        {
+          "line_id": "L058",
+          "line": 58,
+          "section": "靖恭坊大興善寺",
+          "subsection": "靖恭坊大興善寺",
+          "kind": "prose",
+          "source_text": "左顧蛤像。",
+          "translation_url": "../../寺塔記/index.html#L058"
+        },
+        {
+          "line_id": "L071",
+          "line": 71,
+          "section": "靖恭坊大興善寺",
+          "subsection": "靖恭坊大興善寺",
+          "kind": "prose",
+          "source_text": "於闐玉像。",
+          "translation_url": "../../寺塔記/index.html#L071"
+        },
+        {
+          "line_id": "L077",
+          "line": 77,
+          "section": "靖恭坊大興善寺",
+          "subsection": "靖恭坊大興善寺",
+          "kind": "prose",
+          "source_text": "天王閣。",
+          "translation_url": "../../寺塔記/index.html#L077"
+        },
+        {
+          "line_id": "L086",
+          "line": 86,
+          "section": "靖恭坊大興善寺",
+          "subsection": "靖恭坊大興善寺",
+          "kind": "prose",
+          "source_text": "唯天王不損。",
+          "translation_url": "../../寺塔記/index.html#L086"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0340",
+      "place_name": "大安國寺",
+      "kind": "寺",
+      "fang_id": "fang-034",
+      "source_id": "sitaji",
+      "source_name": "寺塔記",
+      "entry_name": "安國寺",
+      "temple_id": "T02",
+      "section": "長樂坊安國寺",
+      "lines": "L087–L094",
+      "ident_kind": "推定同定（要確認）",
+      "note": "GIS名は「大安國寺」、本伝は「安國寺」。同寺と見られる（要確認）。GIS・本伝とも長樂坊で一致。",
+      "relation": "『寺塔記』長樂坊安國寺（寺条 T02、行ID L087–L094）。GIS「大安國寺」に対応。GIS名は「大安國寺」、本伝は「安國寺」。同寺と見られる（要確認）。GIS・本伝とも長樂坊で一致。",
+      "description": "睿宗が藩邸にいたときの舞の楼である。",
+      "art_line_ids": [
+        "L088",
+        "L089",
+        "L090",
+        "L091",
+        "L093",
+        "L094"
+      ],
+      "art_desc": "紅樓。／睿宗在藩時舞榭。／東禪院。／亦曰木塔院。／吳道玄弟子釋思道畫釋梵八部。／不施彩□I杏械湫獺？",
+      "citations": [
+        {
+          "line_id": "L088",
+          "line": 88,
+          "section": "長樂坊安國寺",
+          "subsection": "長樂坊安國寺",
+          "kind": "prose",
+          "source_text": "紅樓。",
+          "translation_url": "../../寺塔記/index.html#L088"
+        },
+        {
+          "line_id": "L089",
+          "line": 89,
+          "section": "長樂坊安國寺",
+          "subsection": "長樂坊安國寺",
+          "kind": "prose",
+          "source_text": "睿宗在藩時舞榭。",
+          "translation_url": "../../寺塔記/index.html#L089"
+        },
+        {
+          "line_id": "L090",
+          "line": 90,
+          "section": "長樂坊安國寺",
+          "subsection": "長樂坊安國寺",
+          "kind": "prose",
+          "source_text": "東禪院。",
+          "translation_url": "../../寺塔記/index.html#L090"
+        },
+        {
+          "line_id": "L091",
+          "line": 91,
+          "section": "長樂坊安國寺",
+          "subsection": "長樂坊安國寺",
+          "kind": "prose",
+          "source_text": "亦曰木塔院。",
+          "translation_url": "../../寺塔記/index.html#L091"
+        },
+        {
+          "line_id": "L093",
+          "line": 93,
+          "section": "長樂坊安國寺",
+          "subsection": "長樂坊安國寺",
+          "kind": "prose",
+          "source_text": "吳道玄弟子釋思道畫釋梵八部。",
+          "translation_url": "../../寺塔記/index.html#L093"
+        },
+        {
+          "line_id": "L094",
+          "line": 94,
+          "section": "長樂坊安國寺",
+          "subsection": "長樂坊安國寺",
+          "kind": "prose",
+          "source_text": "不施彩□I杏械湫獺？",
+          "translation_url": "../../寺塔記/index.html#L094"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0154",
+      "place_name": "光明寺",
+      "kind": "寺",
+      "fang_id": "fang-007",
+      "source_id": "sitaji",
+      "source_name": "寺塔記",
+      "entry_name": "光明寺",
+      "temple_id": "T03",
+      "section": "光明寺",
+      "lines": "L095–L106",
+      "ident_kind": "対応（位置未確認）",
+      "note": "本伝に坊名の記載はなく、位置は未確認。GISは開明坊（fang-007）に配置（信頼度 低）。",
+      "relation": "『寺塔記』光明寺（寺条 T03、行ID L095–L106）。GIS「光明寺」に対応。本伝に坊名の記載はなく、位置は未確認。GISは開明坊（fang-007）に配置（信頼度 低）。",
+      "description": "の中に鬼子母、",
+      "art_line_ids": [
+        "L096",
+        "L097",
+        "L098",
+        "L099"
+      ],
+      "art_desc": "中鬼子母。／及文惠太子塑像。／舉止態度如生。／工名李岫。",
+      "citations": [
+        {
+          "line_id": "L096",
+          "line": 96,
+          "section": "光明寺",
+          "subsection": "光明寺",
+          "kind": "prose",
+          "source_text": "中鬼子母。",
+          "translation_url": "../../寺塔記/index.html#L096"
+        },
+        {
+          "line_id": "L097",
+          "line": 97,
+          "section": "光明寺",
+          "subsection": "光明寺",
+          "kind": "prose",
+          "source_text": "及文惠太子塑像。",
+          "translation_url": "../../寺塔記/index.html#L097"
+        },
+        {
+          "line_id": "L098",
+          "line": 98,
+          "section": "光明寺",
+          "subsection": "光明寺",
+          "kind": "prose",
+          "source_text": "舉止態度如生。",
+          "translation_url": "../../寺塔記/index.html#L098"
+        },
+        {
+          "line_id": "L099",
+          "line": 99,
+          "section": "光明寺",
+          "subsection": "光明寺",
+          "kind": "prose",
+          "source_text": "工名李岫。",
+          "translation_url": "../../寺塔記/index.html#L099"
+        },
+        {
+          "line_id": "L100",
+          "line": 100,
+          "section": "光明寺",
+          "subsection": "光明寺",
+          "kind": "prose",
+          "source_text": "山庭院。",
+          "translation_url": "../../寺塔記/index.html#L100"
+        },
+        {
+          "line_id": "L105",
+          "line": 105,
+          "section": "光明寺",
+          "subsection": "光明寺",
+          "kind": "prose",
+          "source_text": "衢柯偃覆。",
+          "translation_url": "../../寺塔記/index.html#L105"
+        },
+        {
+          "line_id": "L106",
+          "line": 106,
+          "section": "光明寺",
+          "subsection": "光明寺",
+          "kind": "prose",
+          "source_text": "下坐十余人。",
+          "translation_url": "../../寺塔記/index.html#L106"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0452",
+      "place_name": "趙景公寺",
+      "kind": "寺",
+      "fang_id": "fang-049",
+      "source_id": "sitaji",
+      "source_name": "寺塔記",
+      "entry_name": "趙景公寺",
+      "temple_id": "T04",
+      "section": "常樂坊趙景公寺",
+      "lines": "L107–L164",
+      "ident_kind": "対応",
+      "note": "GIS・本伝とも常樂坊で一致。",
+      "relation": "『寺塔記』常樂坊趙景公寺（寺条 T04、行ID L107–L164）。GIS「趙景公寺」に対応。GIS・本伝とも常樂坊で一致。",
+      "description": "隋の開皇三年（583）に置かれた。",
+      "art_line_ids": [
+        "L112",
+        "L113",
+        "L116",
+        "L118",
+        "L119",
+        "L128",
+        "L130",
+        "L133",
+        "L135",
+        "L146",
+        "L150"
+      ],
+      "art_desc": "吳道玄白畫地獄變。／筆力勁怒。／吳畫中得意處。／範長壽畫西方變及十六對事寶池。／池尤妙絕。／吳生畫龍。／筆跡如鐵。／華嚴院中□石盧舍立像高六尺。／塔下有舍利三鬥四升。／寺有小銀象六百余軀。／又有^2□七寶字多心經小屏風。",
+      "citations": [
+        {
+          "line_id": "L108",
+          "line": 108,
+          "section": "常樂坊趙景公寺",
+          "subsection": "常樂坊趙景公寺",
+          "kind": "prose",
+          "source_text": "隋開皇三年置。",
+          "translation_url": "../../寺塔記/index.html#L108"
+        },
+        {
+          "line_id": "L112",
+          "line": 112,
+          "section": "常樂坊趙景公寺",
+          "subsection": "常樂坊趙景公寺",
+          "kind": "prose",
+          "source_text": "吳道玄白畫地獄變。",
+          "translation_url": "../../寺塔記/index.html#L112"
+        },
+        {
+          "line_id": "L113",
+          "line": 113,
+          "section": "常樂坊趙景公寺",
+          "subsection": "常樂坊趙景公寺",
+          "kind": "prose",
+          "source_text": "筆力勁怒。",
+          "translation_url": "../../寺塔記/index.html#L113"
+        },
+        {
+          "line_id": "L116",
+          "line": 116,
+          "section": "常樂坊趙景公寺",
+          "subsection": "常樂坊趙景公寺",
+          "kind": "prose",
+          "source_text": "吳畫中得意處。",
+          "translation_url": "../../寺塔記/index.html#L116"
+        },
+        {
+          "line_id": "L118",
+          "line": 118,
+          "section": "常樂坊趙景公寺",
+          "subsection": "常樂坊趙景公寺",
+          "kind": "prose",
+          "source_text": "範長壽畫西方變及十六對事寶池。",
+          "translation_url": "../../寺塔記/index.html#L118"
+        },
+        {
+          "line_id": "L119",
+          "line": 119,
+          "section": "常樂坊趙景公寺",
+          "subsection": "常樂坊趙景公寺",
+          "kind": "prose",
+          "source_text": "池尤妙絕。",
+          "translation_url": "../../寺塔記/index.html#L119"
+        },
+        {
+          "line_id": "L128",
+          "line": 128,
+          "section": "常樂坊趙景公寺",
+          "subsection": "常樂坊趙景公寺",
+          "kind": "prose",
+          "source_text": "吳生畫龍。",
+          "translation_url": "../../寺塔記/index.html#L128"
+        },
+        {
+          "line_id": "L130",
+          "line": 130,
+          "section": "常樂坊趙景公寺",
+          "subsection": "常樂坊趙景公寺",
+          "kind": "prose",
+          "source_text": "筆跡如鐵。",
+          "translation_url": "../../寺塔記/index.html#L130"
+        },
+        {
+          "line_id": "L133",
+          "line": 133,
+          "section": "常樂坊趙景公寺",
+          "subsection": "常樂坊趙景公寺",
+          "kind": "prose",
+          "source_text": "華嚴院中□石盧舍立像高六尺。",
+          "translation_url": "../../寺塔記/index.html#L133"
+        },
+        {
+          "line_id": "L135",
+          "line": 135,
+          "section": "常樂坊趙景公寺",
+          "subsection": "常樂坊趙景公寺",
+          "kind": "prose",
+          "source_text": "塔下有舍利三鬥四升。",
+          "translation_url": "../../寺塔記/index.html#L135"
+        },
+        {
+          "line_id": "L146",
+          "line": 146,
+          "section": "常樂坊趙景公寺",
+          "subsection": "常樂坊趙景公寺",
+          "kind": "prose",
+          "source_text": "寺有小銀象六百余軀。",
+          "translation_url": "../../寺塔記/index.html#L146"
+        },
+        {
+          "line_id": "L150",
+          "line": 150,
+          "section": "常樂坊趙景公寺",
+          "subsection": "常樂坊趙景公寺",
+          "kind": "prose",
+          "source_text": "又有^2□七寶字多心經小屏風。",
+          "translation_url": "../../寺塔記/index.html#L150"
+        },
+        {
+          "line_id": "L153",
+          "line": 153,
+          "section": "常樂坊趙景公寺",
+          "subsection": "常樂坊趙景公寺",
+          "kind": "prose",
+          "source_text": "駢甃亂目。",
+          "translation_url": "../../寺塔記/index.html#L153"
+        },
+        {
+          "line_id": "L164",
+          "line": 164,
+          "section": "常樂坊趙景公寺",
+          "subsection": "常樂坊趙景公寺",
+          "kind": "prose",
+          "source_text": "太和中伐為殿材。",
+          "translation_url": "../../寺塔記/index.html#L164"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0451",
+      "place_name": "寳應寺",
+      "kind": "寺",
+      "fang_id": "fang-048",
+      "source_id": "sitaji",
+      "source_name": "寺塔記",
+      "entry_name": "寶應寺",
+      "temple_id": "T05",
+      "section": "道政坊寶應寺",
+      "lines": "L165–L185",
+      "ident_kind": "対応",
+      "note": "GIS名は「寳應寺」、本伝は「寶應寺」（表記の異体）。GIS・本伝とも道政坊で一致。",
+      "relation": "『寺塔記』道政坊寶應寺（寺条 T05、行ID L165–L185）。GIS「寳應寺」に対応。GIS名は「寳應寺」、本伝は「寶應寺」（表記の異体）。GIS・本伝とも道政坊で一致。",
+      "description": "みな齊公の妓・小小などの写実（肖像）である。",
+      "art_line_ids": [
+        "L177",
+        "L178",
+        "L179",
+        "L180",
+        "L184"
+      ],
+      "art_desc": "今寺中釋梵天女。／悉齊公妓小小等寫真也。／寺有韓幹畫下生幀。／彌勒衣紫袈裟。／有懷素書顏魯公序。",
+      "citations": [
+        {
+          "line_id": "L177",
+          "line": 177,
+          "section": "道政坊寶應寺",
+          "subsection": "道政坊寶應寺",
+          "kind": "prose",
+          "source_text": "今寺中釋梵天女。",
+          "translation_url": "../../寺塔記/index.html#L177"
+        },
+        {
+          "line_id": "L178",
+          "line": 178,
+          "section": "道政坊寶應寺",
+          "subsection": "道政坊寶應寺",
+          "kind": "prose",
+          "source_text": "悉齊公妓小小等寫真也。",
+          "translation_url": "../../寺塔記/index.html#L178"
+        },
+        {
+          "line_id": "L179",
+          "line": 179,
+          "section": "道政坊寶應寺",
+          "subsection": "道政坊寶應寺",
+          "kind": "prose",
+          "source_text": "寺有韓幹畫下生幀。",
+          "translation_url": "../../寺塔記/index.html#L179"
+        },
+        {
+          "line_id": "L180",
+          "line": 180,
+          "section": "道政坊寶應寺",
+          "subsection": "道政坊寶應寺",
+          "kind": "prose",
+          "source_text": "彌勒衣紫袈裟。",
+          "translation_url": "../../寺塔記/index.html#L180"
+        },
+        {
+          "line_id": "L184",
+          "line": 184,
+          "section": "道政坊寶應寺",
+          "subsection": "道政坊寶應寺",
+          "kind": "prose",
+          "source_text": "有懷素書顏魯公序。",
+          "translation_url": "../../寺塔記/index.html#L184"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0242",
+      "place_name": "菩提寺",
+      "kind": "寺",
+      "fang_id": "fang-025",
+      "source_id": "sitaji",
+      "source_name": "寺塔記",
+      "entry_name": "菩薩寺",
+      "temple_id": "T06",
+      "section": "平康坊菩薩寺",
+      "lines": "L186–L260",
+      "ident_kind": "推定同定（要確認）",
+      "note": "GIS名は「菩提寺」、本伝は「菩薩寺」。同寺と見られる（要確認）。GIS・本伝とも平康坊で一致。『長安志』は菩提寺を大中六年に保唐寺と改称したと記し、『北里志』の保唐寺とも同一施設（Issue #6 で出典追加済み）。",
+      "relation": "『寺塔記』平康坊菩薩寺（寺条 T06、行ID L186–L260）。GIS「菩提寺」に対応。GIS名は「菩提寺」、本伝は「菩薩寺」。同寺と見られる（要確認）。GIS・本伝とも平康坊で一致。『長安志』は菩提寺を大中六年に保唐寺と改称したと記し、『北里志』の保唐寺とも同一施設（Issue #6 で出典追加済み）。",
+      "description": "吳道玄が智度論の色偈變を描いた。",
+      "art_line_ids": [
+        "L188",
+        "L189",
+        "L190",
+        "L192",
+        "L196",
+        "L203",
+        "L204",
+        "L206",
+        "L211",
+        "L212",
+        "L258",
+        "L260"
+      ],
+      "art_desc": "吳道玄畫智度論色偈變。／偈是吳自題。／筆跡遒勁。／次堵畫禮骨仙人。／吳道玄畫消災經事。／維摩變。／舍利佛角而轉膝。／俗講僧文淑裝之。／寺內有郭令玳瑁鞭。／及郭令王夫人七寶帳。／遂塑灰為像。／世號束草師。",
+      "citations": [
+        {
+          "line_id": "L188",
+          "line": 188,
+          "section": "平康坊菩薩寺",
+          "subsection": "平康坊菩薩寺",
+          "kind": "prose",
+          "source_text": "吳道玄畫智度論色偈變。",
+          "translation_url": "../../寺塔記/index.html#L188"
+        },
+        {
+          "line_id": "L189",
+          "line": 189,
+          "section": "平康坊菩薩寺",
+          "subsection": "平康坊菩薩寺",
+          "kind": "prose",
+          "source_text": "偈是吳自題。",
+          "translation_url": "../../寺塔記/index.html#L189"
+        },
+        {
+          "line_id": "L190",
+          "line": 190,
+          "section": "平康坊菩薩寺",
+          "subsection": "平康坊菩薩寺",
+          "kind": "prose",
+          "source_text": "筆跡遒勁。",
+          "translation_url": "../../寺塔記/index.html#L190"
+        },
+        {
+          "line_id": "L192",
+          "line": 192,
+          "section": "平康坊菩薩寺",
+          "subsection": "平康坊菩薩寺",
+          "kind": "prose",
+          "source_text": "次堵畫禮骨仙人。",
+          "translation_url": "../../寺塔記/index.html#L192"
+        },
+        {
+          "line_id": "L196",
+          "line": 196,
+          "section": "平康坊菩薩寺",
+          "subsection": "平康坊菩薩寺",
+          "kind": "prose",
+          "source_text": "吳道玄畫消災經事。",
+          "translation_url": "../../寺塔記/index.html#L196"
+        },
+        {
+          "line_id": "L203",
+          "line": 203,
+          "section": "平康坊菩薩寺",
+          "subsection": "平康坊菩薩寺",
+          "kind": "prose",
+          "source_text": "維摩變。",
+          "translation_url": "../../寺塔記/index.html#L203"
+        },
+        {
+          "line_id": "L204",
+          "line": 204,
+          "section": "平康坊菩薩寺",
+          "subsection": "平康坊菩薩寺",
+          "kind": "prose",
+          "source_text": "舍利佛角而轉膝。",
+          "translation_url": "../../寺塔記/index.html#L204"
+        },
+        {
+          "line_id": "L206",
+          "line": 206,
+          "section": "平康坊菩薩寺",
+          "subsection": "平康坊菩薩寺",
+          "kind": "prose",
+          "source_text": "俗講僧文淑裝之。",
+          "translation_url": "../../寺塔記/index.html#L206"
+        },
+        {
+          "line_id": "L207",
+          "line": 207,
+          "section": "平康坊菩薩寺",
+          "subsection": "平康坊菩薩寺",
+          "kind": "prose",
+          "source_text": "筆跡盡矣。",
+          "translation_url": "../../寺塔記/index.html#L207"
+        },
+        {
+          "line_id": "L208",
+          "line": 208,
+          "section": "平康坊菩薩寺",
+          "subsection": "平康坊菩薩寺",
+          "kind": "prose",
+          "source_text": "寺之制度鐘樓在東。",
+          "translation_url": "../../寺塔記/index.html#L208"
+        },
+        {
+          "line_id": "L209",
+          "line": 209,
+          "section": "平康坊菩薩寺",
+          "subsection": "平康坊菩薩寺",
+          "kind": "prose",
+          "source_text": "唯此寺緣李右座林甫宅在東。",
+          "translation_url": "../../寺塔記/index.html#L209"
+        },
+        {
+          "line_id": "L210",
+          "line": 210,
+          "section": "平康坊菩薩寺",
+          "subsection": "平康坊菩薩寺",
+          "kind": "prose",
+          "source_text": "故建鐘樓於西。",
+          "translation_url": "../../寺塔記/index.html#L210"
+        },
+        {
+          "line_id": "L211",
+          "line": 211,
+          "section": "平康坊菩薩寺",
+          "subsection": "平康坊菩薩寺",
+          "kind": "prose",
+          "source_text": "寺內有郭令玳瑁鞭。",
+          "translation_url": "../../寺塔記/index.html#L211"
+        },
+        {
+          "line_id": "L212",
+          "line": 212,
+          "section": "平康坊菩薩寺",
+          "subsection": "平康坊菩薩寺",
+          "kind": "prose",
+          "source_text": "及郭令王夫人七寶帳。",
+          "translation_url": "../../寺塔記/index.html#L212"
+        },
+        {
+          "line_id": "L258",
+          "line": 258,
+          "section": "平康坊菩薩寺",
+          "subsection": "平康坊菩薩寺",
+          "kind": "prose",
+          "source_text": "遂塑灰為像。",
+          "translation_url": "../../寺塔記/index.html#L258"
+        },
+        {
+          "line_id": "L259",
+          "line": 259,
+          "section": "平康坊菩薩寺",
+          "subsection": "平康坊菩薩寺",
+          "kind": "prose",
+          "source_text": "今在佛殿上。",
+          "translation_url": "../../寺塔記/index.html#L259"
+        },
+        {
+          "line_id": "L260",
+          "line": 260,
+          "section": "平康坊菩薩寺",
+          "subsection": "平康坊菩薩寺",
+          "kind": "prose",
+          "source_text": "世號束草師。",
+          "translation_url": "../../寺塔記/index.html#L260"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0223",
+      "place_name": "光宅寺",
+      "kind": "寺",
+      "fang_id": "fang-019",
+      "source_id": "sitaji",
+      "source_name": "寺塔記",
+      "entry_name": "光宅寺",
+      "temple_id": "T07",
+      "section": "光宅坊光宅寺",
+      "lines": "L261–L271",
+      "ident_kind": "対応",
+      "note": "GIS・本伝とも光宅坊で一致。",
+      "relation": "『寺塔記』光宅坊光宅寺（寺条 T07、行ID L261–L271）。GIS「光宅寺」に対応。GIS・本伝とも光宅坊で一致。",
+      "description": "普賢堂は、もと天后（武則天）の梳洗堂であった（原文「天後」、大正藏T2093は「天后」に作る・校注候補）。",
+      "art_line_ids": [
+        "L262",
+        "L264",
+        "L265",
+        "L266",
+        "L267",
+        "L268"
+      ],
+      "art_desc": "普賢堂本天後梳洗堂。／今堂中尉遲畫頗有奇處。／四壁畫像及脫皮白骨。／匠意極崄。／又變形三魔女。／身若出壁。",
+      "citations": [
+        {
+          "line_id": "L262",
+          "line": 262,
+          "section": "光宅坊光宅寺",
+          "subsection": "光宅坊光宅寺",
+          "kind": "prose",
+          "source_text": "普賢堂本天後梳洗堂。",
+          "translation_url": "../../寺塔記/index.html#L262"
+        },
+        {
+          "line_id": "L264",
+          "line": 264,
+          "section": "光宅坊光宅寺",
+          "subsection": "光宅坊光宅寺",
+          "kind": "prose",
+          "source_text": "今堂中尉遲畫頗有奇處。",
+          "translation_url": "../../寺塔記/index.html#L264"
+        },
+        {
+          "line_id": "L265",
+          "line": 265,
+          "section": "光宅坊光宅寺",
+          "subsection": "光宅坊光宅寺",
+          "kind": "prose",
+          "source_text": "四壁畫像及脫皮白骨。",
+          "translation_url": "../../寺塔記/index.html#L265"
+        },
+        {
+          "line_id": "L266",
+          "line": 266,
+          "section": "光宅坊光宅寺",
+          "subsection": "光宅坊光宅寺",
+          "kind": "prose",
+          "source_text": "匠意極崄。",
+          "translation_url": "../../寺塔記/index.html#L266"
+        },
+        {
+          "line_id": "L267",
+          "line": 267,
+          "section": "光宅坊光宅寺",
+          "subsection": "光宅坊光宅寺",
+          "kind": "prose",
+          "source_text": "又變形三魔女。",
+          "translation_url": "../../寺塔記/index.html#L267"
+        },
+        {
+          "line_id": "L268",
+          "line": 268,
+          "section": "光宅坊光宅寺",
+          "subsection": "光宅坊光宅寺",
+          "kind": "prose",
+          "source_text": "身若出壁。",
+          "translation_url": "../../寺塔記/index.html#L268"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0257",
+      "place_name": "凈域寺",
+      "kind": "寺",
+      "fang_id": "fang-026",
+      "source_id": "sitaji",
+      "source_name": "寺塔記",
+      "entry_name": "靜域寺",
+      "temple_id": "T08",
+      "section": "宣陽坊靜域寺",
+      "lines": "L272–L278",
+      "ident_kind": "対応",
+      "note": "GIS名は「凈域寺」、本伝は「靜域寺」（表記の揺れ）。GIS・本伝とも宣陽坊で一致。",
+      "relation": "『寺塔記』宣陽坊靜域寺（寺条 T08、行ID L272–L278）。GIS「凈域寺」に対応。GIS名は「凈域寺」、本伝は「靜域寺」（表記の揺れ）。GIS・本伝とも宣陽坊で一致。",
+      "description": "もとは太穆皇后（唐の高祖の后、竇氏）の宅であった。",
+      "art_line_ids": [
+        "L273",
+        "L276",
+        "L277",
+        "L278"
+      ],
+      "art_desc": "本太穆皇后宅。／是神堯皇帝射孔雀處。／上蟠蛇汙煙可懼。／東廊樹石崄怪高僧亦怪。",
+      "citations": [
+        {
+          "line_id": "L273",
+          "line": 273,
+          "section": "宣陽坊靜域寺",
+          "subsection": "宣陽坊靜域寺",
+          "kind": "prose",
+          "source_text": "本太穆皇后宅。",
+          "translation_url": "../../寺塔記/index.html#L273"
+        },
+        {
+          "line_id": "L275",
+          "line": 275,
+          "section": "宣陽坊靜域寺",
+          "subsection": "宣陽坊靜域寺",
+          "kind": "prose",
+          "source_text": "三階院門外。",
+          "translation_url": "../../寺塔記/index.html#L275"
+        },
+        {
+          "line_id": "L276",
+          "line": 276,
+          "section": "宣陽坊靜域寺",
+          "subsection": "宣陽坊靜域寺",
+          "kind": "prose",
+          "source_text": "是神堯皇帝射孔雀處。",
+          "translation_url": "../../寺塔記/index.html#L276"
+        },
+        {
+          "line_id": "L277",
+          "line": 277,
+          "section": "宣陽坊靜域寺",
+          "subsection": "宣陽坊靜域寺",
+          "kind": "prose",
+          "source_text": "上蟠蛇汙煙可懼。",
+          "translation_url": "../../寺塔記/index.html#L277"
+        },
+        {
+          "line_id": "L278",
+          "line": 278,
+          "section": "宣陽坊靜域寺",
+          "subsection": "宣陽坊靜域寺",
+          "kind": "prose",
+          "source_text": "東廊樹石崄怪高僧亦怪。",
+          "translation_url": "../../寺塔記/index.html#L278"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0315",
+      "place_name": "崇濟寺",
+      "kind": "寺",
+      "fang_id": "fang-030",
+      "source_id": "sitaji",
+      "source_name": "寺塔記",
+      "entry_name": "崇濟寺",
+      "temple_id": "T09",
+      "section": "招國坊崇濟寺",
+      "lines": "L279–L283",
+      "ident_kind": "対応",
+      "note": "GIS・本伝とも招國坊（昭國坊）で一致。",
+      "relation": "『寺塔記』招國坊崇濟寺（寺条 T09、行ID L279–L283）。GIS「崇濟寺」に対応。GIS・本伝とも招國坊（昭國坊）で一致。",
+      "description": "寺の後に、天后が織成した蛟龍の披襖子および繡衣六事がある（原文「天後」、大正藏T2093は「天后」に作る・校注候補）。",
+      "art_line_ids": [
+        "L280",
+        "L282",
+        "L283"
+      ],
+      "art_desc": "寺後有天後織成蛟龍披襖子及繡衣六事。／有宣律師制袈裟堂曼殊堂。／有松數株甚奇。",
+      "citations": [
+        {
+          "line_id": "L280",
+          "line": 280,
+          "section": "招國坊崇濟寺",
+          "subsection": "招國坊崇濟寺",
+          "kind": "prose",
+          "source_text": "寺後有天後織成蛟龍披襖子及繡衣六事。",
+          "translation_url": "../../寺塔記/index.html#L280"
+        },
+        {
+          "line_id": "L282",
+          "line": 282,
+          "section": "招國坊崇濟寺",
+          "subsection": "招國坊崇濟寺",
+          "kind": "prose",
+          "source_text": "有宣律師制袈裟堂曼殊堂。",
+          "translation_url": "../../寺塔記/index.html#L282"
+        },
+        {
+          "line_id": "L283",
+          "line": 283,
+          "section": "招國坊崇濟寺",
+          "subsection": "招國坊崇濟寺",
+          "kind": "prose",
+          "source_text": "有松數株甚奇。",
+          "translation_url": "../../寺塔記/index.html#L283"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0236",
+      "place_name": "資聖寺",
+      "kind": "寺",
+      "fang_id": "fang-024",
+      "source_id": "sitaji",
+      "source_name": "寺塔記",
+      "entry_name": "資聖寺",
+      "temple_id": "T10",
+      "section": "崇聖坊資聖寺",
+      "lines": "L284–L295",
+      "ident_kind": "坊名の食い違い（要確認）",
+      "note": "本伝は「崇聖坊資聖寺」と崇聖坊に置くが、GIS（『長安志』）は資聖寺を崇仁坊（fang-024）に配置する。坊の歸屬に食い違いがある（要確認）。原典の坊名は「崇聖坊」のまま記載する。",
+      "relation": "『寺塔記』崇聖坊資聖寺（寺条 T10、行ID L284–L295）。GIS「資聖寺」に対応。本伝は「崇聖坊資聖寺」と崇聖坊に置くが、GIS（『長安志』）は資聖寺を崇仁坊（fang-024）に配置する。坊の歸屬に食い違いがある（要確認）。原典の坊名は「崇聖坊」のまま記載する。",
+      "description": "相伝えていう、吳生（吳道玄）がある夕、燭を秉（灯）して酔って描いた、と。",
+      "art_line_ids": [
+        "L286",
+        "L287",
+        "L288",
+        "L290",
+        "L295"
+      ],
+      "art_desc": "相傳吳生一夕秉燭醉畫。／就中戟手視之惡駭。／院門裏盧楞伽常學吳勢。／乃畫總持三門寺方半。／畫畢而卒。",
+      "citations": [
+        {
+          "line_id": "L286",
+          "line": 286,
+          "section": "崇聖坊資聖寺",
+          "subsection": "崇聖坊資聖寺",
+          "kind": "prose",
+          "source_text": "相傳吳生一夕秉燭醉畫。",
+          "translation_url": "../../寺塔記/index.html#L286"
+        },
+        {
+          "line_id": "L287",
+          "line": 287,
+          "section": "崇聖坊資聖寺",
+          "subsection": "崇聖坊資聖寺",
+          "kind": "prose",
+          "source_text": "就中戟手視之惡駭。",
+          "translation_url": "../../寺塔記/index.html#L287"
+        },
+        {
+          "line_id": "L288",
+          "line": 288,
+          "section": "崇聖坊資聖寺",
+          "subsection": "崇聖坊資聖寺",
+          "kind": "prose",
+          "source_text": "院門裏盧楞伽常學吳勢。",
+          "translation_url": "../../寺塔記/index.html#L288"
+        },
+        {
+          "line_id": "L289",
+          "line": 289,
+          "section": "崇聖坊資聖寺",
+          "subsection": "崇聖坊資聖寺",
+          "kind": "prose",
+          "source_text": "吳亦授以手訣。",
+          "translation_url": "../../寺塔記/index.html#L289"
+        },
+        {
+          "line_id": "L290",
+          "line": 290,
+          "section": "崇聖坊資聖寺",
+          "subsection": "崇聖坊資聖寺",
+          "kind": "prose",
+          "source_text": "乃畫總持三門寺方半。",
+          "translation_url": "../../寺塔記/index.html#L290"
+        },
+        {
+          "line_id": "L295",
+          "line": 295,
+          "section": "崇聖坊資聖寺",
+          "subsection": "崇聖坊資聖寺",
+          "kind": "prose",
+          "source_text": "畫畢而卒。",
+          "translation_url": "../../寺塔記/index.html#L295"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0321",
+      "place_name": "大慈恩寺",
+      "kind": "寺",
+      "fang_id": "fang-031",
+      "source_id": "sitaji",
+      "source_name": "寺塔記",
+      "entry_name": "慈恩寺",
+      "temple_id": "T11",
+      "section": "慈恩寺",
+      "lines": "L296–L309",
+      "ident_kind": "対応（位置未確認）",
+      "note": "GIS名は「大慈恩寺」、坊は進昌坊（fang-031）。本伝に坊名の記載はない（位置未確認）。",
+      "relation": "『寺塔記』慈恩寺（寺条 T11、行ID L296–L309）。GIS「大慈恩寺」に対応。GIS名は「大慈恩寺」、坊は進昌坊（fang-031）。本伝に坊名の記載はない（位置未確認）。",
+      "description": "寺は不浄覺（不浄覚）の故伽藍、これに因って營建された。",
+      "art_line_ids": [
+        "L297",
+        "L298",
+        "L299",
+        "L300",
+        "L301",
+        "L305",
+        "L306",
+        "L308",
+        "L309"
+      ],
+      "art_desc": "寺不凈覺故伽藍因而營建焉。／凡十余院。／總一千八百九十七間。／敕度三百僧。／初三藏自西域回。／上禦安福門觀之。／太宗常賜三藏衲約直百余金。／寺中柿樹白牡丹。／是法力上人手植。",
+      "citations": [
+        {
+          "line_id": "L297",
+          "line": 297,
+          "section": "慈恩寺",
+          "subsection": "慈恩寺",
+          "kind": "prose",
+          "source_text": "寺不凈覺故伽藍因而營建焉。",
+          "translation_url": "../../寺塔記/index.html#L297"
+        },
+        {
+          "line_id": "L298",
+          "line": 298,
+          "section": "慈恩寺",
+          "subsection": "慈恩寺",
+          "kind": "prose",
+          "source_text": "凡十余院。",
+          "translation_url": "../../寺塔記/index.html#L298"
+        },
+        {
+          "line_id": "L299",
+          "line": 299,
+          "section": "慈恩寺",
+          "subsection": "慈恩寺",
+          "kind": "prose",
+          "source_text": "總一千八百九十七間。",
+          "translation_url": "../../寺塔記/index.html#L299"
+        },
+        {
+          "line_id": "L300",
+          "line": 300,
+          "section": "慈恩寺",
+          "subsection": "慈恩寺",
+          "kind": "prose",
+          "source_text": "敕度三百僧。",
+          "translation_url": "../../寺塔記/index.html#L300"
+        },
+        {
+          "line_id": "L301",
+          "line": 301,
+          "section": "慈恩寺",
+          "subsection": "慈恩寺",
+          "kind": "prose",
+          "source_text": "初三藏自西域回。",
+          "translation_url": "../../寺塔記/index.html#L301"
+        },
+        {
+          "line_id": "L303",
+          "line": 303,
+          "section": "慈恩寺",
+          "subsection": "慈恩寺",
+          "kind": "prose",
+          "source_text": "迎經像入寺。",
+          "translation_url": "../../寺塔記/index.html#L303"
+        },
+        {
+          "line_id": "L305",
+          "line": 305,
+          "section": "慈恩寺",
+          "subsection": "慈恩寺",
+          "kind": "prose",
+          "source_text": "上禦安福門觀之。",
+          "translation_url": "../../寺塔記/index.html#L305"
+        },
+        {
+          "line_id": "L306",
+          "line": 306,
+          "section": "慈恩寺",
+          "subsection": "慈恩寺",
+          "kind": "prose",
+          "source_text": "太宗常賜三藏衲約直百余金。",
+          "translation_url": "../../寺塔記/index.html#L306"
+        },
+        {
+          "line_id": "L307",
+          "line": 307,
+          "section": "慈恩寺",
+          "subsection": "慈恩寺",
+          "kind": "prose",
+          "source_text": "其工無針綖之跡。",
+          "translation_url": "../../寺塔記/index.html#L307"
+        },
+        {
+          "line_id": "L308",
+          "line": 308,
+          "section": "慈恩寺",
+          "subsection": "慈恩寺",
+          "kind": "prose",
+          "source_text": "寺中柿樹白牡丹。",
+          "translation_url": "../../寺塔記/index.html#L308"
+        },
+        {
+          "line_id": "L309",
+          "line": 309,
+          "section": "慈恩寺",
+          "subsection": "慈恩寺",
+          "kind": "prose",
+          "source_text": "是法力上人手植。",
+          "translation_url": "../../寺塔記/index.html#L309"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0543",
+      "place_name": "金仙女冠觀",
+      "kind": "観",
+      "fang_id": "fang-074",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "金仙女官觀",
+      "temple_id": "",
+      "section": "輔興坊",
+      "lines": "L007",
+      "ident_kind": "対応（表記の揺れ）",
+      "note": "GIS名「金仙女冠觀」、本伝「金仙女官觀」（表記の揺れ）。GIS・本伝とも輔興坊で一致。",
+      "relation": "『両京新記』輔興坊の条に対応。GIS名「金仙女冠觀」、本伝「金仙女官觀」（表記の揺れ）。GIS・本伝とも輔興坊で一致。",
+      "description": "東南の隅に金仙女官觀がある。景雲二年（711）、睿宗の第八女西城公主と第九女昌宗公主とがともに出家したので、彼女らのために二觀を建て、西城を金仙、昌宗を玉真と改めた。なお公主の湯沐邑を二觀の□の制度に充て、京城の華麗□を造った。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L007",
+          "line": 7,
+          "section": "輔興坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "東南隅金仙女官觀，景雲二年，睿宗第八女西城公主及第九女昌宗公主并出家，爲立二觀，改西城爲金仙，昌宗爲玉真，仍以公主湯沐邑爲二觀之□制度，造爲京城之華麗□。",
+          "translation_url": "../../両京新記/index.html#L007"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0544",
+      "place_name": "玉貞女冠觀",
+      "kind": "観",
+      "fang_id": "fang-074",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "玉真女官觀",
+      "temple_id": "",
+      "section": "輔興坊",
+      "lines": "L008〜L009",
+      "ident_kind": "対応（表記の揺れ）",
+      "note": "GIS名「玉貞女冠觀」、本伝「玉真女官觀」（表記の揺れ）。GIS・本伝とも輔興坊で一致。",
+      "relation": "『両京新記』輔興坊の条に対応。GIS名「玉貞女冠觀」、本伝「玉真女官觀」（表記の揺れ）。GIS・本伝とも輔興坊で一致。",
+      "description": "西南の隅に玉真女官觀がある。もとは工部尚書・莘國公竇誕の宅で、武太后の時、その地を崇先府とした。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L008",
+          "line": 8,
+          "section": "輔興坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "西南隅玉真女官觀，本工部尚書莘國公竇誕宅，武太后時以其地爲崇先府。",
+          "translation_url": "../../両京新記/index.html#L008"
+        },
+        {
+          "line_id": "L009",
+          "line": 9,
+          "section": "輔興坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "景雲二年，爲玉真公主立爲觀。",
+          "translation_url": "../../両京新記/index.html#L009"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0545",
+      "place_name": "龍興寺",
+      "kind": "寺",
+      "fang_id": "fang-075",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "龍興寺（頒政坊）",
+      "temple_id": "",
+      "section": "頒政坊",
+      "lines": "L014",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』頒政坊の条に対応。",
+      "description": "南門の東に龍興寺がある。貞觀五年（631）、太子の承乾が建てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L014",
+          "line": 14,
+          "section": "頒政坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "南門之東龍興寺，貞觀五年，太子承乾所立。",
+          "translation_url": "../../両京新記/index.html#L014"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0546",
+      "place_name": "建法尼寺",
+      "kind": "寺",
+      "fang_id": "fang-075",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "建法尼寺",
+      "temple_id": "",
+      "section": "頒政坊",
+      "lines": "L016",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』頒政坊の条に対応。",
+      "description": "十字街（坊内の十字路）の東の北に建法尼寺がある。隋の開皇三年（583）、坊人の田通が建てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L016",
+          "line": 16,
+          "section": "頒政坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "十字街東之北建法尼寺，隋開皇三年，坊人田通所立。",
+          "translation_url": "../../両京新記/index.html#L016"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0547",
+      "place_name": "證空尼寺",
+      "kind": "寺",
+      "fang_id": "fang-075",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "澄空尼寺",
+      "temple_id": "",
+      "section": "頒政坊",
+      "lines": "L020",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』頒政坊の条に対応。",
+      "description": "十字街の北の東に澄空尼寺がある。もとは工部尚書段綸の祖廟で、貞觀十七年（643）に真空寺として立てられ、武太后が澄空寺と改めた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L020",
+          "line": 20,
+          "section": "頒政坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "十字街北之東澄空尼寺，本工部尚書段綸之祖廟，貞觀十七年立爲真空寺，武太后改爲澄空寺。",
+          "translation_url": "../../両京新記/index.html#L020"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0554",
+      "place_name": "法海寺",
+      "kind": "寺",
+      "fang_id": "fang-076",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "法海寺",
+      "temple_id": "",
+      "section": "布政坊",
+      "lines": "L025",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』布政坊の条に対応。",
+      "description": "西門の南に法海寺がある。もとは隋の江南總管・清水公賀秡華の宅で、開皇七年（587）、□沙門法海のために宅を捨てて、奏して寺を立て、因って法海を名とした。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L025",
+          "line": 25,
+          "section": "布政坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "西門之南法海寺，本隋江南總管清水公賀秡華宅，開皇七年，爲□沙門法海捨宅，奏立爲寺，因以法海爲名。",
+          "translation_url": "../../両京新記/index.html#L025"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0555",
+      "place_name": "濟法寺",
+      "kind": "寺",
+      "fang_id": "fang-076",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "濟法寺",
+      "temple_id": "",
+      "section": "布政坊",
+      "lines": "L045",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』布政坊の条に対応。",
+      "description": "北門の東に濟法寺がある。隋の開皇二年（582）、沙門法藏が建てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L045",
+          "line": 45,
+          "section": "布政坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "北門之東濟法寺，隋開皇二年，沙門法藏所立。",
+          "translation_url": "../../両京新記/index.html#L045"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0556",
+      "place_name": "明覺尼寺",
+      "kind": "寺",
+      "fang_id": "fang-076",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "明覺尼寺",
+      "temple_id": "",
+      "section": "布政坊",
+      "lines": "L046",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』布政坊の条に対応。",
+      "description": "十字街の東の北に明覺尼寺がある。もとは隋の御史大夫裴藴の宅で、開皇中（581–600）、太保河間王弘が寺として立てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L046",
+          "line": 46,
+          "section": "布政坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "十字街東之北明覺尼寺，本隋御史大夫裴藴宅，開皇中，太保河間王弘立爲寺。",
+          "translation_url": "../../両京新記/index.html#L046"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0558",
+      "place_name": "胡祅祠",
+      "kind": "祠廟",
+      "fang_id": "fang-076",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "胡祅祠",
+      "temple_id": "",
+      "section": "布政坊",
+      "lines": "L048〜L049",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』布政坊の条に対応。",
+      "description": "東北の隅は右金吾衛、西南の隅は胡祅祠で、武德四年（621）に建てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L048",
+          "line": 48,
+          "section": "布政坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "東北隅右金吾衛西南隅胡祅祠，武德四年所立。",
+          "translation_url": "../../両京新記/index.html#L048"
+        },
+        {
+          "line_id": "L049",
+          "line": 49,
+          "section": "布政坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "西域胡天神，佛經所謂摩醯。",
+          "translation_url": "../../両京新記/index.html#L049"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0566",
+      "place_name": "懿徳寺",
+      "kind": "寺",
+      "fang_id": "fang-077",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "懿德寺",
+      "temple_id": "",
+      "section": "延壽坊",
+      "lines": "L052",
+      "ident_kind": "対応（表記の揺れ）",
+      "note": "GIS名「懿徳寺」、本伝「懿德寺」（表記の異体）。GIS・本伝とも延壽坊で一致。",
+      "relation": "『両京新記』延壽坊の条に対応。GIS名「懿徳寺」、本伝「懿德寺」（表記の異体）。GIS・本伝とも延壽坊で一致。",
+      "description": "南門の西に懿德寺がある。隋の開皇六年（586）、刑部尚書・萬安公李圓通が建てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L052",
+          "line": 52,
+          "section": "延壽坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "南門之西懿德寺，隋開皇六年，刑部尚書萬安公李圓通所立。",
+          "translation_url": "../../両京新記/index.html#L052"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0571",
+      "place_name": "勝光寺",
+      "kind": "寺",
+      "fang_id": "fang-078",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "勝光寺",
+      "temple_id": "",
+      "section": "光德功",
+      "lines": "L069",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』光德功の条に対応。",
+      "description": "西南の隅に勝光寺がある。もとは隋の幽州總管燕榮の宅。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L069",
+          "line": 69,
+          "section": "光德功",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "西南隅勝光寺，本隋幽州總管燕榮宅。",
+          "translation_url": "../../両京新記/index.html#L069"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0572",
+      "place_name": "慈悲寺",
+      "kind": "寺",
+      "fang_id": "fang-078",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "慈悲寺",
+      "temple_id": "",
+      "section": "光德功",
+      "lines": "L070",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』光德功の条に対応。",
+      "description": "寺の西院に晝行僧および團花があり、貞觀中に□今の王定が寫したもので、京城で重んぜられた。十字街の東の北に慈悲寺がある。武德元年（618）、高宗が沙門曇獻のために立てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L070",
+          "line": 70,
+          "section": "光德功",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "十字街東之北慈悲寺，武德元年，高宗爲沙門曇獻所立。",
+          "translation_url": "../../両京新記/index.html#L070"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0578",
+      "place_name": "西明寺",
+      "kind": "寺",
+      "fang_id": "fang-079",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "西明寺",
+      "temple_id": "",
+      "section": "延康坊",
+      "lines": "L073〜L079",
+      "ident_kind": "対応",
+      "note": "寺院の前身である楊素宅（place-0579）は同一地の先後関係で、別マーカーとして並存する。",
+      "relation": "『両京新記』延康坊の条に対応。寺院の前身である楊素宅（place-0579）は同一地の先後関係で、別マーカーとして並存する。",
+      "description": "西南の隅に西明寺がある。もとは隋の尚書令・越國公楊素の宅。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L073",
+          "line": 73,
+          "section": "延康坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "西南隅西明寺，本隋尚書令越國公楊素宅。",
+          "translation_url": "../../両京新記/index.html#L073"
+        },
+        {
+          "line_id": "L079",
+          "line": 79,
+          "section": "延康坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "今寺衆謂之靈井，在僧廚院内。",
+          "translation_url": "../../両京新記/index.html#L079"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0580",
+      "place_name": "靜法寺",
+      "kind": "寺",
+      "fang_id": "fang-079",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "靜法寺",
+      "temple_id": "",
+      "section": "延康坊",
+      "lines": "L109",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』延康坊の条に対応。",
+      "description": "東南の隅に靜法寺がある。隋の開皇十年（590）、右武侯大將軍・陳國公竇機が建てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L109",
+          "line": 109,
+          "section": "延康坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "東南隅靜法寺，隋開皇十年，右武侯大將軍、陳國公竇機立。",
+          "translation_url": "../../両京新記/index.html#L109"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0585",
+      "place_name": "大覺寺",
+      "kind": "寺",
+      "fang_id": "fang-080",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "大覺寺",
+      "temple_id": "",
+      "section": "崇賢坊",
+      "lines": "L112",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』崇賢坊の条に対応。",
+      "description": "十字街の北の西に大覺寺がある。開皇三年（583）、文帝の醫人周子祭が建てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L112",
+          "line": 112,
+          "section": "崇賢坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "十字街北之西大覺寺，開皇三年，文帝醫人周子祭所立。",
+          "translation_url": "../../両京新記/index.html#L112"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0586",
+      "place_name": "法明尼寺",
+      "kind": "寺",
+      "fang_id": "fang-080",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "法明尼寺",
+      "temple_id": "",
+      "section": "崇賢坊",
+      "lines": "L114",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』崇賢坊の条に対応。",
+      "description": "西門の南に法明尼寺がある。開皇八年（588）、長安の富商王道賓が宅を捨てて建てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L114",
+          "line": 114,
+          "section": "崇賢坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "西門之南法明尼寺，開皇八年，長安富商王道賓捨宅所立。",
+          "translation_url": "../../両京新記/index.html#L114"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0591",
+      "place_name": "紀國寺",
+      "kind": "寺",
+      "fang_id": "fang-081",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "紀國寺",
+      "temple_id": "",
+      "section": "延福坊",
+      "lines": "L116",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』延福坊の条に対応。",
+      "description": "西南の隅に紀國寺がある。開皇六年（586）、獻皇后が母・紀國夫人崔氏のために建てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L116",
+          "line": 116,
+          "section": "延福坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "西南隅紀國寺，開皇六年，獻皇后爲母紀國夫人崔氏所立也。",
+          "translation_url": "../../両京新記/index.html#L116"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0607",
+      "place_name": "千福寺",
+      "kind": "寺",
+      "fang_id": "fang-086",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "千福寺",
+      "temple_id": "",
+      "section": "安定坊",
+      "lines": "L125",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』安定坊の条に対応。",
+      "description": "東南の隅に千福寺がある。もとは章懷太子の宅で、咸亨四年（673）、宅を捨てて寺として立てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L125",
+          "line": 125,
+          "section": "安定坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "東南隅千福寺，本章懷太子宅，咸亨四年，拾宅立爲寺。",
+          "translation_url": "../../両京新記/index.html#L125"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0608",
+      "place_name": "福林寺",
+      "kind": "寺",
+      "fang_id": "fang-086",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "福林寺",
+      "temple_id": "",
+      "section": "安定坊",
+      "lines": "L126",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』安定坊の条に対応。",
+      "description": "西南の隅に福林寺がある。武德元年（618）に建てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L126",
+          "line": 126,
+          "section": "安定坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "西南隅福林寺，武德元年所立。",
+          "translation_url": "../../両京新記/index.html#L126"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0609",
+      "place_name": "五通觀",
+      "kind": "観",
+      "fang_id": "fang-086",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "五通觀",
+      "temple_id": "",
+      "section": "安定坊",
+      "lines": "L127",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』安定坊の条に対応。",
+      "description": "東北の隅に五通觀がある。隋の開皇八年（588）、道士焦子順のために建てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L127",
+          "line": 127,
+          "section": "安定坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "東北隅五通觀，隋開皇八年，爲道士焦子順所立。",
+          "translation_url": "../../両京新記/index.html#L127"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0614",
+      "place_name": "崇福寺",
+      "kind": "寺",
+      "fang_id": "fang-087",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "崇福寺",
+      "temple_id": "",
+      "section": "休祥坊",
+      "lines": "L133",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』休祥坊の条に対応。",
+      "description": "東北の隅に崇福寺がある。もとは開府儀同三司・觀國公楊恭仁の宅で、咸亨元年（670）、武皇后の外氏の故宅を以て立てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L133",
+          "line": 133,
+          "section": "休祥坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "東北隅崇福寺，本開府儀同三司、觀國公楊恭仁宅，咸亨元年，以武皇后外氏故宅立。",
+          "translation_url": "../../両京新記/index.html#L133"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0615",
+      "place_name": "萬善尼寺",
+      "kind": "寺",
+      "fang_id": "fang-087",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "萬善尼寺",
+      "temple_id": "",
+      "section": "休祥坊",
+      "lines": "L134",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』休祥坊の条に対応。",
+      "description": "東南の隅に萬善尼寺がある。周の宣帝の大象二年（580）に立てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L134",
+          "line": 134,
+          "section": "休祥坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "東南隅萬善尼寺，周宣帝大象二年立。",
+          "translation_url": "../../両京新記/index.html#L134"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0616",
+      "place_name": "昭成尼寺",
+      "kind": "寺",
+      "fang_id": "fang-087",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "昭成尼寺",
+      "temple_id": "",
+      "section": "休祥坊",
+      "lines": "L136",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』休祥坊の条に対応。",
+      "description": "寺の西に昭成尼寺がある。先天二年（713）、昭成皇后のために立てて昭成寺とした。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L136",
+          "line": 136,
+          "section": "休祥坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "寺西昭成尼寺，先天二年，爲昭成皇后立爲昭成寺。",
+          "translation_url": "../../両京新記/index.html#L136"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0622",
+      "place_name": "開善尼寺",
+      "kind": "寺",
+      "fang_id": "fang-088",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "開善尼寺",
+      "temple_id": "",
+      "section": "金城坊",
+      "lines": "L144",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』金城坊の条に対応。",
+      "description": "東南の隅に開善尼寺がある。隋の開皇中、宮人の陳宣華・蔡容華の二人が建てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L144",
+          "line": 144,
+          "section": "金城坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "東南隅開善尼寺，隋開皇中，宮人陳宣華、蔡容華二人所立。",
+          "translation_url": "../../両京新記/index.html#L144"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0624",
+      "place_name": "㑹昌寺",
+      "kind": "寺",
+      "fang_id": "fang-088",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "會昌寺",
+      "temple_id": "",
+      "section": "金城坊",
+      "lines": "L145",
+      "ident_kind": "対応（表記の揺れ）",
+      "note": "GIS名「㑹昌寺」、本伝「會昌寺」（表記の異体）。GIS・本伝とも金城坊で一致。",
+      "relation": "『両京新記』金城坊の条に対応。GIS名「㑹昌寺」、本伝「會昌寺」（表記の異体）。GIS・本伝とも金城坊で一致。",
+      "description": "西南の隅に會昌寺がある。義寧元年（617）、義師が關に入り、太宗が兵をここに頓（とど）めた。武德元年（618）、因ってこの寺を立てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L145",
+          "line": 145,
+          "section": "金城坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "西南隅會昌寺，義寧元年，義師入關，太宗頓兵於此，武德元年，因立此寺。",
+          "translation_url": "../../両京新記/index.html#L145"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0625",
+      "place_name": "樂善尼寺",
+      "kind": "寺",
+      "fang_id": "fang-088",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "樂善寺",
+      "temple_id": "",
+      "section": "金城坊",
+      "lines": "L146",
+      "ident_kind": "推定同定（要確認）",
+      "note": "GIS名は「樂善尼寺」。同寺と見られる。 本伝「樂善寺」、GIS「樂善尼寺」。同一寺と見られるが、寺名に「尼」の有無の相違があり、断定しない（要確認）。",
+      "relation": "『両京新記』金城坊の条に対応。GIS名は「樂善尼寺」、本伝は「樂善寺」。同寺と見られる（要確認）。GIS・本伝とも金城坊で一致。同一寺と見られるが、寺名に「尼」の有無の相違があり、断定しない（要確認）。",
+      "description": "十字街の南の東に樂善寺がある。開皇六年（586）、尉遲逈の孫の大師がその祖のために建てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L146",
+          "line": 146,
+          "section": "金城坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "十字街之南東樂善寺，開皇六年，尉遲逈孫大師爲其祖所立焉。",
+          "translation_url": "../../両京新記/index.html#L146"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0627",
+      "place_name": "三洞女冠觀",
+      "kind": "観",
+      "fang_id": "fang-089",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "三洞女官觀",
+      "temple_id": "",
+      "section": "醴泉坊",
+      "lines": "L149〜L150",
+      "ident_kind": "対応（表記の揺れ）",
+      "note": "GIS名「三洞女冠觀」、本伝「三洞女官觀」（表記の揺れ）。GIS・本伝とも醴泉坊で一致。",
+      "relation": "『両京新記』醴泉坊の条に対応。GIS名「三洞女冠觀」、本伝「三洞女官觀」（表記の揺れ）。GIS・本伝とも醴泉坊で一致。",
+      "description": "西南の隅に三洞女官觀がある。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L149",
+          "line": 149,
+          "section": "醴泉坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "西南隅三洞女官觀。",
+          "translation_url": "../../両京新記/index.html#L149"
+        },
+        {
+          "line_id": "L150",
+          "line": 150,
+          "section": "醴泉坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "隋開皇七年所立也。",
+          "translation_url": "../../両京新記/index.html#L150"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0628",
+      "place_name": "妙勝尼寺",
+      "kind": "寺",
+      "fang_id": "fang-089",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "妙勝尼寺",
+      "temple_id": "",
+      "section": "醴泉坊",
+      "lines": "L151",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』醴泉坊の条に対応。",
+      "description": "觀の北に妙勝尼寺がある。開皇三年（583）、周の平原公主が立てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L151",
+          "line": 151,
+          "section": "醴泉坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "觀北妙勝尼寺，開皇三年，周平原公主所立。",
+          "translation_url": "../../両京新記/index.html#L151"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0629",
+      "place_name": "醴泉寺",
+      "kind": "寺",
+      "fang_id": "fang-089",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "醴泉寺",
+      "temple_id": "",
+      "section": "醴泉坊",
+      "lines": "L152〜L154",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』醴泉坊の条に対応。",
+      "description": "十字街の北の西に醴泉寺がある。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L152",
+          "line": 152,
+          "section": "醴泉坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "十字街北之西醴泉寺。",
+          "translation_url": "../../両京新記/index.html#L152"
+        },
+        {
+          "line_id": "L154",
+          "line": 154,
+          "section": "醴泉坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "開皇十三年，廢監立寺焉。",
+          "translation_url": "../../両京新記/index.html#L154"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0630",
+      "place_name": "舊波斯胡寺",
+      "kind": "寺",
+      "fang_id": "fang-089",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "波斯胡寺（醴泉坊）",
+      "temple_id": "",
+      "section": "醴泉坊",
+      "lines": "L155",
+      "ident_kind": "対応（同名別坊）",
+      "note": "GIS名「舊波斯胡寺」、本伝「波斯胡寺」（醴泉坊）。醴泉坊の波斯胡寺で、義寧坊の波斯胡寺（place-0672、L262）とは別に置く。",
+      "relation": "『両京新記』醴泉坊の条に対応。GIS名「舊波斯胡寺」、本伝「波斯胡寺」（醴泉坊）。醴泉坊の波斯胡寺で、義寧坊の波斯胡寺（place-0672、L262）とは別に置く。",
+      "description": "十字街の南の東に波斯胡寺がある。儀鳳二年（677）、波斯王の畢路斯が奏請してここに波斯寺を置いた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L155",
+          "line": 155,
+          "section": "醴泉坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "十字街南之東波斯胡寺，儀鳳二年，波斯王畢路斯奏請於此置波斯寺。",
+          "translation_url": "../../両京新記/index.html#L155"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0631",
+      "place_name": "祅祠",
+      "kind": "祠廟",
+      "fang_id": "fang-089",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "秡祠（醴泉坊）",
+      "temple_id": "",
+      "section": "醴泉坊",
+      "lines": "L156",
+      "ident_kind": "対応（表記の揺れ）",
+      "note": "GIS名「祅祠」、本伝「秡祠」（表記の揺れ）。本伝の原文表記は「秡祠」のまま記載する。GIS・本伝とも醴泉坊で一致。",
+      "relation": "『両京新記』醴泉坊の条に対応。GIS名「祅祠」、本伝「秡祠」（表記の揺れ）。本伝の原文表記は「秡祠」のまま記載する。GIS・本伝とも醴泉坊で一致。",
+      "description": "西北の隅に秡祠がある。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L156",
+          "line": 156,
+          "section": "醴泉坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "西北隅秡祠。",
+          "translation_url": "../../両京新記/index.html#L156"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0639",
+      "place_name": "大雲經寺",
+      "kind": "寺",
+      "fang_id": "fang-090",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "大雲經寺",
+      "temple_id": "",
+      "section": "懷遠坊",
+      "lines": "L166",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』懷遠坊の条に対応。",
+      "description": "東南の隅に大雲經寺がある。開皇四年（584）、文帝が沙門法經のために立てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L166",
+          "line": 166,
+          "section": "懷遠坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "東南隅大雲經寺，開皇四年，文帝爲沙門法經所立。",
+          "translation_url": "../../両京新記/index.html#L166"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0641",
+      "place_name": "功徳尼寺",
+      "kind": "寺",
+      "fang_id": "fang-090",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "功德尼寺",
+      "temple_id": "",
+      "section": "懷遠坊",
+      "lines": "L169",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』懷遠坊の条に対応。",
+      "description": "十字街の東の北に功德尼寺がある。隋の開皇七年（587）、周の宣帝の女・細要公主が立て、武德中にここに移った。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L169",
+          "line": 169,
+          "section": "懷遠坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "十字街東之北功德尼寺，隋開皇七年，周宣帝女細要公主所立，武德中移於此。",
+          "translation_url": "../../両京新記/index.html#L169"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0505",
+      "place_name": "温國寺",
+      "kind": "寺",
+      "fang_id": "fang-064",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "温國寺",
+      "temple_id": "",
+      "section": "太平坊",
+      "lines": "L181〜L182",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』太平坊の条に対応。",
+      "description": "西南の隅に温國寺がある。景龍九年、煬帝が温主のために立てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L181",
+          "line": 181,
+          "section": "太平坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "西南隅温國寺，景龍九年，煬帝爲温主立。",
+          "translation_url": "../../両京新記/index.html#L181"
+        },
+        {
+          "line_id": "L182",
+          "line": 182,
+          "section": "太平坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "寺内淨土院，爲京城之最妙。",
+          "translation_url": "../../両京新記/index.html#L182"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0506",
+      "place_name": "定水寺",
+      "kind": "寺",
+      "fang_id": "fang-064",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "定水寺",
+      "temple_id": "",
+      "section": "太平坊",
+      "lines": "L183",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』太平坊の条に対応。",
+      "description": "西門の北に定水寺がある。隋の開皇十年（590）、荆州總管・上明公楊紀が禪師慧能のために立てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L183",
+          "line": 183,
+          "section": "太平坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "西門之北定水寺，隋開皇十年，荆州總管上明公楊紀爲禪師慧能所立。",
+          "translation_url": "../../両京新記/index.html#L183"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0514",
+      "place_name": "興聖尼寺",
+      "kind": "寺",
+      "fang_id": "fang-065",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "興聖尼寺",
+      "temple_id": "",
+      "section": "通義坊",
+      "lines": "L186〜L187",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』通義坊の条に対応。",
+      "description": "西南の隅に興聖尼寺がある。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L186",
+          "line": 186,
+          "section": "通義坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "西南隅興聖尼寺。",
+          "translation_url": "../../両京新記/index.html#L186"
+        },
+        {
+          "line_id": "L187",
+          "line": 187,
+          "section": "通義坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "高祖潛龍舊宅，武德元年，以爲通義宫。",
+          "translation_url": "../../両京新記/index.html#L187"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0519",
+      "place_name": "空觀寺",
+      "kind": "寺",
+      "fang_id": "fang-066",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "空觀寺",
+      "temple_id": "",
+      "section": "興化坊",
+      "lines": "L193",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』興化坊の条に対応。",
+      "description": "西南の隅に空觀寺がある。隋の開皇七年（587）、右衛大將軍・駙馬都尉・洵陽公元孝矩が宅を捨てて立てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L193",
+          "line": 193,
+          "section": "興化坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "西南隅空觀寺，隋開皇七年，右衛大將軍、駙馬都尉、洵陽公元孝矩捨宅立。",
+          "translation_url": "../../両京新記/index.html#L193"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0524",
+      "place_name": "崇聖寺",
+      "kind": "寺",
+      "fang_id": "fang-067",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "崇聖寺",
+      "temple_id": "",
+      "section": "崇德坊",
+      "lines": "L197",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』崇德坊の条に対応。",
+      "description": "西南の隅に崇聖寺がある。隋の仁壽元年（601）、秦孝王俊が宅を捨てて立てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L197",
+          "line": 197,
+          "section": "崇德坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "西南隅崇聖寺，隋仁壽元年，秦孝王俊捨宅所立。",
+          "translation_url": "../../両京新記/index.html#L197"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0525",
+      "place_name": "證果尼寺",
+      "kind": "寺",
+      "fang_id": "fang-067",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "證果尼寺",
+      "temple_id": "",
+      "section": "崇德坊",
+      "lines": "L198",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』崇德坊の条に対応。",
+      "description": "東北の隅に證果尼寺がある。隋の開皇二年（582）に立てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L198",
+          "line": 198,
+          "section": "崇德坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "東北隅證果尼寺，隋開皇二年立。",
+          "translation_url": "../../両京新記/index.html#L198"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0541",
+      "place_name": "興福寺",
+      "kind": "寺",
+      "fang_id": "fang-073",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "興福寺",
+      "temple_id": "",
+      "section": "循德坊",
+      "lines": "L209",
+      "ident_kind": "推定同定（要確認）",
+      "note": "GISは修徳坊(fang-073)。本伝は循德坊（修德坊の異文と見られる）。 本伝「循德坊」、GIS「修徳坊」（fang-073）。坊名の異文と見られるが、坊の歸屬に食い違いがある（要確認）。",
+      "relation": "『両京新記』循德坊の条に対応。本伝「循德坊」、GIS「修徳坊」（fang-073）。坊名は修徳坊（修德坊）の異文と見られる（要確認）。",
+      "description": "西北の隅に興福寺がある。もとは左領軍大將軍・彭國公王君廓の宅で、貞觀八年（634）、太宗が穆皇后竇氏の追福のために立てた。制度は華麗であった。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L209",
+          "line": 209,
+          "section": "循德坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "西北隅興福寺，本左領軍大將軍、彭國公王君廓宅，貞觀八年，太宗爲穆皇后竇氏追福，立制度華麗焉。",
+          "translation_url": "../../両京新記/index.html#L209"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0665",
+      "place_name": "東明觀",
+      "kind": "観",
+      "fang_id": "fang-098",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "東明觀",
+      "temple_id": "",
+      "section": "普寧坊",
+      "lines": "L232",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』普寧坊の条に対応。",
+      "description": "東南の隅に東明觀がある。明慶元年（656）、孝敬（中宗）が皇太子に升った時に立てた。規模は□西明寺の制に倣い、長廊廣殿、圖畫雕刻、道家の館舍としてこれに比すものはない。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L232",
+          "line": 232,
+          "section": "普寧坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "東南隅東明觀，明慶元年，孝敬升儲所立，規度□西明之制，長廊廣殿，圖晝雕刻，道家館舍，無以爲比。",
+          "translation_url": "../../両京新記/index.html#L232"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0666",
+      "place_name": "靈化寺",
+      "kind": "寺",
+      "fang_id": "fang-098",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "靈化寺",
+      "temple_id": "",
+      "section": "普寧坊",
+      "lines": "L234",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』普寧坊の条に対応。",
+      "description": "十字街の東の北に靈化寺がある。隋の開皇二年（582）、沙門善告が立てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L234",
+          "line": 234,
+          "section": "普寧坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "十字街東之北靈化寺，隋開皇二年，沙門善告所立。",
+          "translation_url": "../../両京新記/index.html#L234"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0670",
+      "place_name": "化度寺",
+      "kind": "寺",
+      "fang_id": "fang-099",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "化度寺",
+      "temple_id": "",
+      "section": "義寧坊",
+      "lines": "L239〜L242",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』義寧坊の条に対応。",
+      "description": "南門の東に化度寺がある。隋の左僕射・齊國公高潁の宅。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L239",
+          "line": 239,
+          "section": "義寧坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "南門之東化度寺，隋左僕射齊國公高潁宅。",
+          "translation_url": "../../両京新記/index.html#L239"
+        },
+        {
+          "line_id": "L242",
+          "line": 242,
+          "section": "義寧坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "其化頗行，故爲化度寺。",
+          "translation_url": "../../両京新記/index.html#L242"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0671",
+      "place_name": "積善尼寺",
+      "kind": "寺",
+      "fang_id": "fang-099",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "積善尼寺",
+      "temple_id": "",
+      "section": "義寧坊",
+      "lines": "L261",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』義寧坊の条に対応。",
+      "description": "西北の隅に積善尼寺がある。隋の開皇十二年（592）、左僕射高潁の妻・賀拔氏が立てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L261",
+          "line": 261,
+          "section": "義寧坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "西北隅積善尼寺，隋開皇十二年，左僕射高潁妻賀拔氏所立。",
+          "translation_url": "../../両京新記/index.html#L261"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0672",
+      "place_name": "波斯胡寺",
+      "kind": "寺",
+      "fang_id": "fang-099",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "波斯胡寺（義寧坊）",
+      "temple_id": "",
+      "section": "義寧坊",
+      "lines": "L262",
+      "ident_kind": "対応（同名別坊）",
+      "note": "義寧坊の波斯胡寺。醴泉坊の波斯胡寺（place-0630、L155）とは別に置く。",
+      "relation": "『両京新記』義寧坊の条に対応。義寧坊の波斯胡寺。醴泉坊の波斯胡寺（place-0630、L155）とは別に置く。",
+      "description": "その地はもと賀拔氏の別第で、十字街の東の北に波斯胡寺がある。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L262",
+          "line": 262,
+          "section": "義寧坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "十字街東之北，波斯胡寺。",
+          "translation_url": "../../両京新記/index.html#L262"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0675",
+      "place_name": "先天寺",
+      "kind": "寺",
+      "fang_id": "fang-100",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "光天寺",
+      "temple_id": "",
+      "section": "居德坊",
+      "lines": "L276",
+      "ident_kind": "推定同定（要確認）",
+      "note": "GIS（長安志）は同坊東南隅に先天寺を載せる。本伝「光天寺」「光天元年」は先天寺・先天元年の誤刻の可能性がある（未確認）。 本伝「光天寺」「光天元年」は、GIS（『長安志』）の先天寺・先天元年の誤刻の可能性がある（未確認）。",
+      "relation": "『両京新記』居德坊の条の「光天寺」「光天元年」は、GIS（『長安志』）の同坊東南隅の先天寺・先天元年の誤刻の可能性がある（未確認）。先天寺と見られる（推定同定・要確認）。",
+      "description": "東南の隅に光天寺□□□漢の圜丘の餘趾、光天元年に改めて光天寺とした。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L276",
+          "line": 276,
+          "section": "居德坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "東南隅光天寺□□□漢圜丘餘趾，光天元年改爲光天寺。",
+          "translation_url": "../../両京新記/index.html#L276"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0676",
+      "place_name": "普集寺",
+      "kind": "寺",
+      "fang_id": "fang-100",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "普□寺",
+      "temple_id": "",
+      "section": "居德坊",
+      "lines": "L277",
+      "ident_kind": "推定同定（要確認）",
+      "note": "原文「普□寺」。GIS（長安志）は同坊西北隅に普集寺を載せる。普集寺と見られる（推定）。 原文「普□寺」。GIS（『長安志』）の同坊西北隅の普集寺と見られる（推定）。",
+      "relation": "『両京新記』居德坊の条の原文「普□寺」は、GIS（『長安志』）の同坊西北隅の普集寺と見られる（推定同定・要確認）。原文の欠字「□」は補わない。",
+      "description": "西北の隅に普□寺がある。開皇七年（587）、突厥の開府儀同三司鮮于遵義が宅を捨てて寺を立てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L277",
+          "line": 277,
+          "section": "居德坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "西北隅普□寺，開皇七年，突厥開府儀同三司鮮于遵義捨宅立寺。",
+          "translation_url": "../../両京新記/index.html#L277"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0677",
+      "place_name": "奉恩寺",
+      "kind": "寺",
+      "fang_id": "fang-100",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "奉恩寺",
+      "temple_id": "",
+      "section": "居德坊",
+      "lines": "L279",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』居德坊の条に対応。",
+      "description": "南門の西に奉恩寺がある。もとは將軍尉遲樂の宅で、神龍二年（706）に立てて寺とした。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L279",
+          "line": 279,
+          "section": "居德坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "南門之西奉恩寺，本將軍尉遲樂宅，神龍二年立爲寺也。",
+          "translation_url": "../../両京新記/index.html#L279"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0643",
+      "place_name": "永泰寺",
+      "kind": "寺",
+      "fang_id": "fang-091",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "永泰寺",
+      "temple_id": "",
+      "section": "群賢坊",
+      "lines": "L283",
+      "ident_kind": "推定同定（要確認）",
+      "note": "GIS（長安志）は長壽坊(fang-091)に永泰寺を置く。本伝は群賢坊の条に記載（錯簡により長壽坊の記事が群賢坊の後に混在したものと見られる）。 GIS（『長安志』）は長壽坊（fang-091）に永泰寺を置く。本伝は群賢坊の条に記載（錯簡により長壽坊の記事が群賢坊の後に混在したものと見られる）。要確認。",
+      "relation": "『両京新記』群賢坊の条に対応。本伝は群賢坊の条に記載するが、GIS（『長安志』）は長壽坊（fang-091）に永泰寺を置く。錯簡により長壽坊の記事が群賢坊の後に混在したものと見られる（坊の歸屬の食い違い・要確認）。",
+      "description": "南門の東に永泰寺がある。神龍中（705–707）、中宗が永泰公主の追福のために立てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L283",
+          "line": 283,
+          "section": "群賢坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "南門之東永泰寺，神龍中，中宗爲永泰公主追福所立。",
+          "translation_url": "../../両京新記/index.html#L283"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0644",
+      "place_name": "大法寺",
+      "kind": "寺",
+      "fang_id": "fang-091",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "大法寺",
+      "temple_id": "",
+      "section": "群賢坊",
+      "lines": "L286",
+      "ident_kind": "推定同定（要確認）",
+      "note": "GIS（長安志）は長壽坊(fang-091)に大法寺を置く。本伝は群賢坊の条に記載（錯簡により長壽坊の記事が混在したものと見られる）。 GIS（『長安志』）は長壽坊（fang-091）に大法寺を置く。本伝は群賢坊の条に記載（錯簡により長壽坊の記事が混在したものと見られる）。要確認。",
+      "relation": "『両京新記』群賢坊の条に対応。本伝は群賢坊の条に記載するが、GIS（『長安志』）は長壽坊（fang-091）に大法寺を置く。錯簡により長壽坊の記事が混在したものと見られる（坊の歸屬の食い違い・要確認）。",
+      "description": "北門の東に大法寺がある。武德中（618–626）、左光祿大夫囗遠が立てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L286",
+          "line": 286,
+          "section": "群賢坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "北門之東大法寺，武德中，左光祿大夫囗遠所立焉。",
+          "translation_url": "../../両京新記/index.html#L286"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0645",
+      "place_name": "崇義寺",
+      "kind": "寺",
+      "fang_id": "fang-091",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "崇義寺",
+      "temple_id": "",
+      "section": "群賢坊",
+      "lines": "L287",
+      "ident_kind": "推定同定（要確認）",
+      "note": "GIS（長安志）は長壽坊(fang-091)に崇義寺を置く。本伝は群賢坊の条に記載（錯簡により長壽坊の記事が混在したものと見られる）。 GIS（『長安志』）は長壽坊（fang-091）に崇義寺を置く。本伝は群賢坊の条に記載（錯簡により長壽坊の記事が混在したものと見られる）。要確認。",
+      "relation": "『両京新記』群賢坊の条に対応。本伝は群賢坊の条に記載するが、GIS（『長安志』）は長壽坊（fang-091）に崇義寺を置く。錯簡により長壽坊の記事が混在したものと見られる（坊の歸屬の食い違い・要確認）。",
+      "description": "十字街の西の北に崇義寺がある。武德二年（619）、桂陽公主が駙馬趙慈景のために立てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L287",
+          "line": 287,
+          "section": "群賢坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "十字街西之北崇義寺，武德二年，桂陽公主爲駙馬趙慈景所立焉。",
+          "translation_url": "../../両京新記/index.html#L287"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0650",
+      "place_name": "褒義寺",
+      "kind": "寺",
+      "fang_id": "fang-092",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "裒義寺",
+      "temple_id": "",
+      "section": "嘉會坊",
+      "lines": "L289〜L290",
+      "ident_kind": "対応（表記の揺れ）",
+      "note": "GIS名「褒義寺」、本伝「裒義寺」（表記の揺れ）。GIS・本伝とも嘉會坊で一致。",
+      "relation": "『両京新記』嘉會坊の条に対応。GIS名「褒義寺」、本伝「裒義寺」（表記の揺れ）。GIS・本伝とも嘉會坊で一致。",
+      "description": "西南の隅に裒義寺がある。もとは隋の大保・吳武公尉遲剛の宅。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L289",
+          "line": 289,
+          "section": "嘉會坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "西南隅裒義寺，本隋大保吳武公尉遲剛宅。",
+          "translation_url": "../../両京新記/index.html#L289"
+        },
+        {
+          "line_id": "L290",
+          "line": 290,
+          "section": "嘉會坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "初，剛兄迥置妙象寺於故都城中，移都後，剛捨宅復立於此，改名裒義寺。",
+          "translation_url": "../../両京新記/index.html#L290"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0651",
+      "place_name": "靈安寺",
+      "kind": "寺",
+      "fang_id": "fang-092",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "靈安寺",
+      "temple_id": "",
+      "section": "嘉會坊",
+      "lines": "L292",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』嘉會坊の条に対応。",
+      "description": "十字街の西の北に靈安寺がある。武德三年（620）、高祖が衛懷王玄霸のために立てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L292",
+          "line": 292,
+          "section": "嘉會坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "十字街西之北靈安寺，武德三年，高祖爲衛懷王玄霸所立。",
+          "translation_url": "../../両京新記/index.html#L292"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0653",
+      "place_name": "宣化尼寺",
+      "kind": "寺",
+      "fang_id": "fang-093",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "宣化尼寺",
+      "temple_id": "",
+      "section": "永平坊",
+      "lines": "L294",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』永平坊の条に対応。",
+      "description": "東門の北に宣化尼寺がある。隋の開皇五年（585）、周の昌樂公主および駙馬都尉尉遲安が宅を捨てて寺を立てた。寺門の金剛は上人雍法雅の制するところで、頗る靈跡があった。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L294",
+          "line": 294,
+          "section": "永平坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "東門之北宣化尼寺，隋開皇五年，周昌樂公主及駙馬都尉尉遲安捨宅立寺門金剛上人雍法雅所制，頗有靈跡。",
+          "translation_url": "../../両京新記/index.html#L294"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0682",
+      "place_name": "羅漢寺",
+      "kind": "寺",
+      "fang_id": "fang-102",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "羅漢寺",
+      "temple_id": "",
+      "section": "懷德坊",
+      "lines": "L311〜L312",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』懷德坊の条に対応。",
+      "description": "西南の隅に羅漢寺がある。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L311",
+          "line": 311,
+          "section": "懷德坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "西南隅羅漢寺。",
+          "translation_url": "../../両京新記/index.html#L311"
+        },
+        {
+          "line_id": "L312",
+          "line": 312,
+          "section": "懷德坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "開皇六年，雍州牧楚公豆盧勣所立也。",
+          "translation_url": "../../両京新記/index.html#L312"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0698",
+      "place_name": "大莊嚴寺",
+      "kind": "寺",
+      "fang_id": "fang-109",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "大莊嚴寺",
+      "temple_id": "",
+      "section": "陽坊坊",
+      "lines": "L330〜L357",
+      "ident_kind": "推定同定（要確認）",
+      "note": "和平坊（place-0696 莊嚴寺）と永陽坊（place-0698 大莊嚴寺）の両方にGIS項目がある。 『両京新記』には和平坊条（L327「坊内南北街之東築大莊嚴寺」）と陽坊坊条（L330「半己東大莊嚴寺」）の両方に記載があり、GISは和平坊（place-0696「莊嚴寺」）・永陽坊（place-0698「大莊嚴寺」）の2件を持つ。同一寺の町境・移転による両記載と見られるが、どちらの位置を正とするかは要確認。本層では永陽坊のplace-0698に対応させた。",
+      "relation": "『両京新記』陽坊坊の条（半己東大莊嚴寺、L330）に対応。和平坊（place-0696「莊嚴寺」）と永陽坊（place-0698「大莊嚴寺」）の両方にGIS項目がある。『両京新記』には和平坊条（L327「坊内南北街之東築大莊嚴寺」）と陽坊坊条（L330「半己東大莊嚴寺」）の両方に記載があり、GISは和平坊（place-0696「莊嚴寺」）・永陽坊（place-0698「大莊嚴寺」）の2件を持つ。同一寺の町境・移転による両記載と見られるが、どちらの位置を正とするかは要確認。本層では永陽坊のplace-0698に対応させた。",
+      "description": "半己東に大莊嚴寺がある。隋の初め、□□□三年、獻后のために立てて禪定寺とした。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L330",
+          "line": 330,
+          "section": "陽坊坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "半己東大莊嚴寺，隋初□□□三年，爲獻后立爲禪定寺。",
+          "translation_url": "../../両京新記/index.html#L330"
+        },
+        {
+          "line_id": "L357",
+          "line": 357,
+          "section": "豐邑坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "武德元年，改爲莊嚴寺。",
+          "translation_url": "../../両京新記/index.html#L357"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0699",
+      "place_name": "大緫持寺",
+      "kind": "寺",
+      "fang_id": "fang-109",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "大總持寺",
+      "temple_id": "",
+      "section": "豐邑坊",
+      "lines": "L358〜L359",
+      "ident_kind": "推定同定（要確認）",
+      "note": "GISは和平坊 place-0697「總持寺」、永陽坊 place-0699「大緫持寺」。 『両京新記』には和平坊条（L327「街西口總持寺」）と陽坊坊条（L358「半己西大總持寺」）の両方に記載があり、GISは和平坊（place-0697「總持寺」）・永陽坊（place-0699「大緫持寺」）の2件を持つ。同一寺の町境・移転による両記載と見られるが、どちらの位置を正とするかは要確認。本層では永陽坊のplace-0699に対応させた。",
+      "relation": "『両京新記』豐邑坊の条（半己西大總持寺、L358）に対応。和平坊（place-0697「總持寺」）と永陽坊（place-0699「大緫持寺」）の両方にGIS項目がある。『両京新記』には和平坊条（L327「街西口總持寺」）と陽坊坊条（L358「半己西大總持寺」）の両方に記載があり、GISは和平坊（place-0697「總持寺」）・永陽坊（place-0699「大緫持寺」）の2件を持つ。同一寺の町境・移転による両記載と見られるが、どちらの位置を正とするかは要確認。本層では永陽坊のplace-0699に対応させた。",
+      "description": "半己西に大總持寺がある。隋の大業元年（605）、煬帝が父・文帝のために立て、初め禪定寺と名づけ、制度は莊嚴寺と同じく、また木浮圖があり、高下は西浮圖と異ならない。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L358",
+          "line": 358,
+          "section": "豐邑坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "半己西大總持寺，隋大業元年，煬帝爲父文帝立，初名禪定寺，制度與莊嚴同，亦有木浮圖，高下與西浮圖不異。",
+          "translation_url": "../../両京新記/index.html#L358"
+        },
+        {
+          "line_id": "L359",
+          "line": 359,
+          "section": "豐邑坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "武德元年，改爲總持寺。",
+          "translation_url": "../../両京新記/index.html#L359"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0683",
+      "place_name": "辯才寺",
+      "kind": "寺",
+      "fang_id": "fang-102",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "辨才寺",
+      "temple_id": "",
+      "section": "陽坊坊",
+      "lines": "L333",
+      "ident_kind": "推定同定（要確認）",
+      "note": "GIS（長安志）は懷德坊に辯才寺を置く（place-0683）。本伝は陽坊の条に記載。坊の歸屬に食い違い。 GIS名「辯才寺」、本伝「辨才寺」（表記の異体）。GIS（『長安志』）は懷德坊（fang-102）に辯才寺を置く。本伝は陽坊坊条に記載し、坊の歸屬に食い違いがある（要確認）。",
+      "relation": "『両京新記』陽坊坊の条に対応。GIS名「辯才寺」、本伝「辨才寺」（表記の異体）。GIS（『長安志』）は懷德坊（fang-102）に辯才寺を置く。本伝は陽坊坊条に記載し、坊の歸屬に食い違いがある（要確認）。錯簡または坊境の相違によるものと見られるが、断定しない。",
+      "description": "大業末、この寺に僧智興がいて、□□□□□□□十字街の西の北に辨才寺がある。もとは鄭孝王亮の隋代の舊宅。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L333",
+          "line": 333,
+          "section": "陽坊坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "大業末，此寺有僧智興□□□□□□□十字街西之北辨才寺，本鄭孝王亮，隋代舊宅。",
+          "translation_url": "../../両京新記/index.html#L333"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0684",
+      "place_name": "慧日寺",
+      "kind": "寺",
+      "fang_id": "fang-102",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "慧日寺",
+      "temple_id": "",
+      "section": "陽坊坊",
+      "lines": "L336〜L338",
+      "ident_kind": "推定同定（要確認）",
+      "note": "GIS（長安志）は懷德坊に慧日寺を置く（place-0684）。本伝は陽坊の条に記載。坊の歸屬に食い違い。 GIS（『長安志』）は懷德坊（fang-102）に慧日寺を置く。本伝は陽坊坊条に記載し、坊の歸屬に食い違いがある（要確認）。",
+      "relation": "『両京新記』陽坊坊の条に対応。GIS（『長安志』）は懷德坊（fang-102）に慧日寺を置く。本伝は陽坊坊条に記載し、坊の歸屬に食い違いがある（要確認）。錯簡または坊境の相違によるものと見られるが、断定しない。",
+      "description": "慧日寺は、開皇六年（586）に立てられ、もとは富商張通の宅で、宅を捨てて寺を立てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L336",
+          "line": 336,
+          "section": "陽坊坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "慧日寺，開皇六年立，本富商張通宅，捨而立寺。",
+          "translation_url": "../../両京新記/index.html#L336"
+        },
+        {
+          "line_id": "L337",
+          "line": 337,
+          "section": "陽坊坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "通妻陶氏，常於西市鬻飯，精而價賤，時人呼爲陶寺。",
+          "translation_url": "../../両京新記/index.html#L337"
+        },
+        {
+          "line_id": "L338",
+          "line": 338,
+          "section": "陽坊坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "寺内有九層浮圖，一百五十尺，貞觀三年，沙門道□所立。",
+          "translation_url": "../../両京新記/index.html#L338"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0687",
+      "place_name": "龍興觀",
+      "kind": "観",
+      "fang_id": "fang-103",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "龍興觀",
+      "temple_id": "",
+      "section": "崇化坊",
+      "lines": "L340",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』崇化坊の条に対応。",
+      "description": "東南の隅に龍興觀がある。貞觀五年（631）、太子承乾が病を有し、敕して道士秦英に祈禱させ、愈るを得たので、遂にこの觀を立てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L340",
+          "line": 340,
+          "section": "崇化坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "東南隅龍興觀，貞觀五年，太子承乾有疾，敕道士秦英祈禱獲愈，遂立此觀。",
+          "translation_url": "../../両京新記/index.html#L340"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0688",
+      "place_name": "經行寺",
+      "kind": "寺",
+      "fang_id": "fang-103",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "經行寺",
+      "temple_id": "",
+      "section": "崇化坊",
+      "lines": "L342",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』崇化坊の条に対応。",
+      "description": "東門の北に經行寺がある。もとは長安令屈突蓋の宅で、開皇十年（590）、邑人張緒が買い取って立てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L342",
+          "line": 342,
+          "section": "崇化坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "東門之北經行寺，本長安令屈突蓋宅，開皇十年，邑人張緒市所立焉。",
+          "translation_url": "../../両京新記/index.html#L342"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0689",
+      "place_name": "靜樂尼寺",
+      "kind": "寺",
+      "fang_id": "fang-103",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "淨樂尼寺",
+      "temple_id": "",
+      "section": "崇化坊",
+      "lines": "L343",
+      "ident_kind": "対応（表記の揺れ）",
+      "note": "GIS名「靜樂尼寺」、本伝「淨樂尼寺」（表記の揺れ）。GIS・本伝とも崇化坊で一致。",
+      "relation": "『両京新記』崇化坊の条に対応。GIS名「靜樂尼寺」、本伝「淨樂尼寺」（表記の揺れ）。GIS・本伝とも崇化坊で一致。",
+      "description": "西南の隅に淨樂尼寺がある。隋の開皇六年（586）に立てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L343",
+          "line": 343,
+          "section": "崇化坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "西南隅淨樂尼寺，隋開皇六年所立。",
+          "translation_url": "../../両京新記/index.html#L343"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0557",
+      "place_name": "右金吾衛",
+      "kind": "官署",
+      "fang_id": "fang-076",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "右金吾衛",
+      "temple_id": "",
+      "section": "布政坊",
+      "lines": "L048",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』布政坊の条に対応。",
+      "description": "東北の隅は右金吾衛、西南の隅は胡祅祠で、武德四年（621）に建てた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L048",
+          "line": 48,
+          "section": "布政坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "東北隅右金吾衛",
+          "translation_url": "../../両京新記/index.html#L048"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0570",
+      "place_name": "京兆府廨",
+      "kind": "官署",
+      "fang_id": "fang-078",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "京兆府廨",
+      "temple_id": "",
+      "section": "光德功",
+      "lines": "L066",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』光德功の条に対応。",
+      "description": "東南の隅に京兆府廨（京兆府の役所）がある。後魏の武光四年に置かれた。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L066",
+          "line": 66,
+          "section": "光德功",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "東南隅京兆府廨，後魏武光四年置。",
+          "translation_url": "../../両京新記/index.html#L066"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0579",
+      "place_name": "隋尚書令越國公楊素宅",
+      "kind": "邸宅",
+      "fang_id": "fang-079",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "楊素宅",
+      "temple_id": "",
+      "section": "延康坊",
+      "lines": "L073",
+      "ident_kind": "対応（部分名）",
+      "note": "GIS名「隋尚書令越國公楊素宅」に対し、本伝の原文表記は「本隋尚書令越國公楊素宅」。同一地の後身は西明寺（place-0578）。寺の前身宅として並存する。",
+      "relation": "『両京新記』延康坊の条に対応。GIS名「隋尚書令越國公楊素宅」に対し、本伝の原文表記は「本隋尚書令越國公楊素宅」。同一地の後身は西明寺（place-0578）。寺の前身宅として並存する。",
+      "description": "西南の隅に西明寺がある。もとは隋の尚書令・越國公楊素の宅。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L073",
+          "line": 73,
+          "section": "延康坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "本隋尚書令越國公楊素宅",
+          "translation_url": "../../両京新記/index.html#L073"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0089",
+      "place_name": "太府寺",
+      "kind": "官署",
+      "fang_id": null,
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "太府寺",
+      "temple_id": "",
+      "section": "西市",
+      "lines": "L159",
+      "ident_kind": "関連記載（推定）",
+      "note": "GISの太府寺は皇城（place-0089、kind 官署）に配置。西市を管轄した官司として対応する。 『両京新記』西市条の「隸太府寺」は西市が太府寺の管轄下にあったことを示す記載。GISの太府寺（place-0089、皇城の官署）は官署本体であり、西市の市署そのものではない。同一施設の位置同定ではなく管轄関係の出典（要確認）。",
+      "relation": "『両京新記』西市の条に対応。GISの太府寺は皇城（place-0089、kind 官署）に配置。西市を管轄した官司として対応する。『両京新記』西市条の「隸太府寺」は西市が太府寺の管轄下にあったことを示す記載。GISの太府寺（place-0089、皇城の官署）は官署本体であり、西市の市署そのものではない。同一施設の位置同定ではなく管轄関係の出典（要確認）。",
+      "description": "南北とも二坊の地を盡くし、太府寺に隸す。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L159",
+          "line": 159,
+          "section": "西市",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "南北盡兩坊之地，隸太府寺。",
+          "translation_url": "../../両京新記/index.html#L159"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0507",
+      "place_name": "舒王元名宅",
+      "kind": "邸宅",
+      "fang_id": "fang-064",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "舒王□名宅",
+      "temple_id": "",
+      "section": "太平坊",
+      "lines": "L184",
+      "ident_kind": "対応",
+      "note": "原文は「舒王□名宅」（欠字1）。GISは「舒王元名宅」(place-0507)。 原文は「舒王□名宅」（欠字1）。GISの「舒王元名宅」に対応。",
+      "relation": "『両京新記』太平坊の条に対応。原文は「舒王□名宅」（欠字1）。GISは「舒王元名宅」(place-0507)。原文は「舒王□名宅」（欠字1）。GISの「舒王元名宅」に対応。",
+      "description": "東南の隅に舒王□名の宅があり、今は户部尚書尹思貞がこれを居る。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L184",
+          "line": 184,
+          "section": "太平坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "東南隅舒王□名宅，今爲户部尚書尹思貞居之。",
+          "translation_url": "../../両京新記/index.html#L184"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0521",
+      "place_name": "邠王守禮宅",
+      "kind": "邸宅",
+      "fang_id": "fang-066",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "邠王守禮宅",
+      "temple_id": "",
+      "section": "興化坊",
+      "lines": "L194",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』興化坊の条に対応。",
+      "description": "西門の北は、今は邠王守禮の宅。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L194",
+          "line": 194,
+          "section": "興化坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "西門之北，今邠王守禮宅。",
+          "translation_url": "../../両京新記/index.html#L194"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0659",
+      "place_name": "隋蜀王秀宅",
+      "kind": "邸宅",
+      "fang_id": "fang-095",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "蜀王秀宅",
+      "temple_id": "",
+      "section": "歸義坊",
+      "lines": "L214",
+      "ident_kind": "対応",
+      "note": "",
+      "relation": "『両京新記』歸義坊の条に対応。",
+      "description": "一坊全體が隋の蜀王秀の宅。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L214",
+          "line": 214,
+          "section": "歸義坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "全一坊，隋蜀王秀宅。",
+          "translation_url": "../../両京新記/index.html#L214"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0642",
+      "place_name": "長安縣廨",
+      "kind": "官署",
+      "fang_id": "fang-091",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "長安縣廨",
+      "temple_id": "",
+      "section": "群賢坊",
+      "lines": "L282",
+      "ident_kind": "推定同定（要確認）",
+      "note": "GIS（長安志）は長壽坊(fang-091)に長安縣廨を置く。本伝は群賢坊の条に記載（錯簡の影響と見られる）。 GIS（『長安志』）は長壽坊（fang-091）に長安縣廨を置く。本伝は群賢坊の条に記載（錯簡の影響と見られる）。要確認。",
+      "relation": "『両京新記』群賢坊の条に対応。本伝は群賢坊の条に記載するが、GIS（『長安志』）は長壽坊（fang-091）に長安縣廨を置く。錯簡の影響と見られる（坊の歸屬の食い違い・要確認）。",
+      "description": "西南の隅に長安縣廨があり、府より六里去る。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L282",
+          "line": 282,
+          "section": "群賢坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "西南隅長安縣廨，去府六里。",
+          "translation_url": "../../両京新記/index.html#L282"
+        }
+      ]
+    },
+    {
+      "place_id": "place-0681",
+      "place_name": "中宗昭容上官氏宅",
+      "kind": "邸宅",
+      "fang_id": "fang-101",
+      "source_id": "ryokyo",
+      "source_name": "両京新記",
+      "entry_name": "中宗昭容上官氏宅",
+      "temple_id": "",
+      "section": "永平坊",
+      "lines": "L298",
+      "ident_kind": "推定同定（要確認）",
+      "note": "GIS（長安志）は羣賢坊(fang-101)に中宗昭容上官氏宅を置く。本伝は永平坊の条に記載。 GIS（『長安志』）は羣賢坊（fang-101）に中宗昭容上官氏宅を置く。本伝は永平坊の条に記載し、坊の歸屬に食い違いがある（要確認）。",
+      "relation": "『両京新記』永平坊の条に対応。GIS（『長安志』）は羣賢坊（fang-101）に中宗昭容上官氏宅を置く。本伝は永平坊の条に記載し、坊の歸屬に食い違いがある（要確認）。錯簡によるものと見られるが、断定しない。",
+      "description": "東南の隅に中宗昭容上官氏の宅があり、今は南陽縣主が居るところ。",
+      "art_line_ids": [],
+      "art_desc": "",
+      "citations": [
+        {
+          "line_id": "L298",
+          "line": 298,
+          "section": "永平坊",
+          "subsection": "",
+          "kind": "prose",
+          "source_text": "東南隅中宗昭容上官氏宅，今爲南陽縣主所居之。",
+          "translation_url": "../../両京新記/index.html#L298"
+        }
+      ]
+    }
+  ]
+}

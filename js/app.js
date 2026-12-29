@@ -1,11 +1,12 @@
-/* 唐長安ミクロGIS — Phase 3 + Issue #5 外郭城門 + Issue #6 北里（三曲）レイヤー
- * データは js/public_data/ の fang.json・areas.json・places.json・streets.json・water.json・beili.json を fetch して描画する。
+/* 唐長安ミクロGIS — Phase 3 + Issue #5 外郭城門 + Issue #6 北里（三曲）レイヤー + Issue #7 『寺塔記』『両京新記』出典
+ * データは js/public_data/ の fang.json・areas.json・places.json・streets.json・water.json・beili.json・external_sources.json を fetch して描画する。
  * 座標は朱雀門を原点とする城内ローカル座標（メートル、x東・y南）をそのまま SVG viewBox に使う。
  * 施設マーカーは坊/区域の矩形と rx/ry から絶対座標を計算し、拡大に応じて間引く。
  * 外郭城門（area-outer・kind=門）は間引き対象外・常時表示とし、門名ラベルを付ける。
  * 街路は採用幅の帯、水系は全線が推定経路のため破線で描画する。
  * 北里（三曲）は『北里志』由来の別レイヤーとして、平康坊（fang-025）内に三曲の模式区画と人物・エピソードを重ねる。
  * 北里の区画・人物配置は原典に座標がなく模式推定（確度 中〜低）であり、『長安志』由来の施設700件とは区別して描画する。
+ * 『寺塔記』『両京新記』は既存施設カードへの出典追加（Issue #7）として external_sources.json を読み、新規マーカーは置かない。
  * 検索の字形正規化は js/search_norm.js（太平寰宇記方式を参考）を使う。
  */
 (() => {
@@ -27,6 +28,7 @@
   const toggleBeili = document.getElementById("toggle-beili");
   const beiliZoomLegend = document.getElementById("beili-zoom-legend");
   const beiliZoomBtn = document.getElementById("beili-zoom-btn");
+  const extZoomLegend = document.getElementById("ext-zoom-legend");
 
   const MIN_VIEW_WIDTH = 260;
   const MAX_VIEW_WIDTH = 24000;
@@ -106,6 +108,7 @@
   let streetsData = null;
   let waterData = null;
   let beiliData = null;
+  let externalSourcesData = null;
   let fangById = new Map();
   let areaById = new Map();
   let placeById = new Map();
@@ -114,6 +117,7 @@
   let beiliPersonById = new Map();
   let beiliZoneById = new Map();
   let beiliPlaceCitationsByPlace = new Map();
+  let externalSourcesByPlace = new Map();
   let placesByFang = new Map();
   let placesByArea = new Map();
   let markerNodes = new Map();
@@ -302,6 +306,63 @@
 
   function beiliSourceTag() {
     return htmlEl("p", "source-tag beili-source-tag", "『北里志』由来 — 『長安志』の施設700件とは別レイヤー");
+  }
+
+  // ---------- 『寺塔記』『両京新記』出典（Issue #7・既存施設カードへの出典追加） ----------
+
+  const EXT_SOURCE_META = {
+    sitaji: { label: "寺塔記", cls: "ext-sitaji", mark: "塔", desc: "唐・段成式『寺塔記』（会昌廃仏前後の長安の寺を巡った壁画・塑像の記録）" },
+    ryokyo: { label: "両京新記", cls: "ext-ryokyo", mark: "京", desc: "唐・韋述『両京新記』（現存・巻第三残巻。朱雀街西の坊々と西市の記録）" }
+  };
+
+  function extTranslationLink(citation, text = null) {
+    const a = document.createElement("a");
+    a.href = citation.translation_url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.className = "info-link ext-link";
+    a.textContent = text || `${citation.line_id} の和訳を開く`;
+    return a;
+  }
+
+  function extCitationLoc(citation) {
+    const tail = citation.section ? `「${citation.section}」` : "";
+    return `${tail}${citation.line_id}（行${citation.line}）`;
+  }
+
+  function extCitationNode(citation, sourceId) {
+    const wrap = htmlEl("div", `ext-cite ${EXT_SOURCE_META[sourceId] ? EXT_SOURCE_META[sourceId].cls : ""}`);
+    const head = htmlEl("div", "ext-cite-head");
+    head.append(htmlEl("span", "ext-cite-loc", extCitationLoc(citation)));
+    head.append(extTranslationLink(citation, `和訳 ${citation.line_id} を開く`));
+    wrap.append(head);
+    wrap.append(htmlEl("blockquote", "ext-cite-quote", citation.source_text));
+    return wrap;
+  }
+
+  function extIsUncertain(identKind) {
+    return /要確認|推定|未確認|関連記載/.test(identKind || "");
+  }
+
+  function extSourceSection(pc) {
+    const meta = EXT_SOURCE_META[pc.source_id] || EXT_SOURCE_META.sitaji;
+    const sec = htmlEl("section", `beili-section ext-section ${meta.cls}`);
+    sec.append(htmlEl("p", `source-tag ext-source-tag ${meta.cls}`, `『${meta.label}』由来 — 既存施設カードへの出典追加（『長安志』の施設700件・北里レイヤーとは出典が別）`));
+    sec.append(htmlEl("h3", "beili-section-heading", `『${meta.label}』の記載: ${pc.entry_name}`));
+    const badge = htmlEl("span", `ext-ident${extIsUncertain(pc.ident_kind) ? " is-uncertain" : ""}`, pc.ident_kind || "対応");
+    badge.title = "対応の確度区分（推定同定は「と見られる」「要確認」と明記）";
+    sec.append(badge);
+    sec.append(htmlEl("p", "ext-relation", pc.relation));
+    if (pc.art_desc) {
+      const art = htmlEl("div", "ext-art");
+      art.append(htmlEl("div", "ext-art-head", "壁画・塑像などの記載（原文）"));
+      art.append(htmlEl("p", "ext-art-text", pc.art_desc));
+      sec.append(art);
+    }
+    const cites = htmlEl("div", "beili-citations ext-citations");
+    for (const c of pc.citations) cites.append(extCitationNode(c, pc.source_id));
+    sec.append(cites);
+    return sec;
   }
 
   function pathD(points) {
@@ -1149,7 +1210,7 @@
     const p = htmlEl(
       "p",
       "info-default",
-      "坊・区域・施設マーカー・主要街路・水系・北里（三曲）の曲や人物をクリックすると、『長安志』または『北里志』の原文・校注・確度を表示します。ドラッグで移動、ホイールで拡大・縮小できます。施設マーカーは拡大に応じて間引きますが、外郭城門10門は門名ラベル付きで常時表示します。街路は採用幅の帯、水系は推定経路の破線で描画します。北里（三曲）は『北里志』由来の別レイヤーで、凡例のチェックで表示を切り替えられます。"
+      "坊・区域・施設マーカー・主要街路・水系・北里（三曲）の曲や人物をクリックすると、『長安志』または『北里志』の原文・校注・確度を表示します。『寺塔記』『両京新記』の出典は、対応する既存施設カード（82施設）の出典節に表示し、新規マーカーは置きません。ドラッグで移動、ホイールで拡大・縮小できます。施設マーカーは拡大に応じて間引きますが、外郭城門10門は門名ラベル付きで常時表示します。街路は採用幅の帯、水系は推定経路の破線で描画します。北里（三曲）は『北里志』由来の別レイヤーで、凡例のチェックで表示を切り替えられます。"
     );
     info.replaceChildren(p);
   }
@@ -1338,6 +1399,12 @@
       for (const c of beiliCites.citations) cites.append(beiliCitationNode(c));
       sec.append(cites);
       frag.append(sec);
+    }
+
+    // Issue #7: 『寺塔記』『両京新記』の出典。既存施設カードに「原文・巻行・確度」の後に出典節を追加し、新規マーカーは置かない。
+    const extCites = externalSourcesByPlace.get(p.id);
+    if (extCites && extCites.length) {
+      for (const pc of extCites) frag.append(extSourceSection(pc));
     }
     info.replaceChildren(frag);
     info.scrollTop = 0;
@@ -1618,16 +1685,25 @@
     }
     for (const p of placesData.places) {
       const beiliCites = beiliPlaceCitationsByPlace.get(p.id);
+      const extCites = externalSourcesByPlace.get(p.id) || [];
+      const extSources = [...new Set(extCites.map((pc) => (EXT_SOURCE_META[pc.source_id] || {}).label || pc.source_name))];
+      const extHay = extCites.length
+        ? [
+            ...extCites.flatMap((pc) => [pc.source_name, pc.entry_name, pc.section, pc.relation, pc.art_desc || "", ...pc.citations.map((c) => c.source_text)])
+          ].join(" ")
+        : "";
       const beiliHay = beiliCites
         ? [beiliCites.beili_name, beiliCites.relation, ...beiliCites.citations.map((c) => c.source_text)].join(" ")
         : "";
+      const extSub = extSources.length ? `・『${extSources.join("』『")}』出典` : "";
       searchIndex.push({
         type: "place",
         ref: p,
         label: p.name,
-        sub: `${p.kind}・${anchorLabel(p)}・確度: ${p.confidence}${p.fang_id && p.pos_in_fang && p.pos_in_fang !== "記載なし" ? "・" + p.pos_in_fang : ""}${p.area && p.pos_in_area && p.pos_in_area !== "記載なし" ? "・" + p.pos_in_area : ""}${beiliCites ? "・『北里志』" + beiliCites.beili_name : ""}`,
+        sub: `${p.kind}・${anchorLabel(p)}・確度: ${p.confidence}${p.fang_id && p.pos_in_fang && p.pos_in_fang !== "記載なし" ? "・" + p.pos_in_fang : ""}${p.area && p.pos_in_area && p.pos_in_area !== "記載なし" ? "・" + p.pos_in_area : ""}${beiliCites ? "・『北里志』" + beiliCites.beili_name : ""}${extSub}`,
         primary: normalizeSearchText(p.name),
-        hay: normalizeSearchText([p.name, p.kind, p.note || "", p.id, beiliHay].join(" ")),
+        hay: normalizeSearchText([p.name, p.kind, p.note || "", p.id, beiliHay, extHay].join(" ")),
+        extSources,
         order: searchIndex.length
       });
     }
@@ -1790,7 +1866,7 @@
     searchActive = -1;
     searchResults.replaceChildren();
     if (!items.length) {
-      searchResults.append(htmlEl("p", "search-empty", "該当する坊・施設・北里（三曲）の人物・街路・水系はありません。新字体・異体字（観/觀、徳/德、逺/遠 など）も吸収して検索します。"));
+      searchResults.append(htmlEl("p", "search-empty", "該当する坊・施設・北里（三曲）の人物・街路・水系はありません。新字体・異体字（観/觀、徳/德、逺/遠 など）も吸収して検索します。『寺塔記』『両京新記』の出典は施設名・原文句からも検索できます。"));
       searchResults.hidden = false;
       return;
     }
@@ -1805,6 +1881,11 @@
         btn.dataset.index = String(idx);
         if (item.type === "place") {
           btn.append(kindChip(item.ref.kind, "chip-search"));
+          if (item.extSources && item.extSources.length) {
+            for (const s of item.extSources) {
+              btn.append(htmlEl("span", "search-ext-tag", `『${s}』出典`));
+            }
+          }
         } else if (item.type === "beili-person") {
           const mark = htmlEl("span", "search-mark mark-beili", beiliGlyph(item.ref));
           mark.style.background = beiliRoleMeta(item.ref).color;
@@ -1915,7 +1996,8 @@
         ["places", "js/public_data/places.json"],
         ["streets", "js/public_data/streets.json"],
         ["water", "js/public_data/water.json"],
-        ["beili", "js/public_data/beili.json"]
+        ["beili", "js/public_data/beili.json"],
+        ["external", "js/public_data/external_sources.json"]
       ];
       const responses = await Promise.all(files.map(([, path]) => fetch(path, { cache: "no-cache" })));
       for (let i = 0; i < files.length; i += 1) {
@@ -1927,6 +2009,7 @@
       streetsData = await responses[3].json();
       waterData = await responses[4].json();
       beiliData = await responses[5].json();
+      externalSourcesData = await responses[6].json();
 
       fangById = new Map(fangData.fangs.map((f) => [f.id, f]));
       areaById = new Map(areasData.areas.map((a) => [a.id, a]));
@@ -1936,6 +2019,11 @@
       beiliPersonById = new Map(beiliData.persons.map((p) => [p.id, p]));
       beiliZoneById = new Map(beiliData.zones.map((z) => [z.id, z]));
       beiliPlaceCitationsByPlace = new Map(beiliData.place_citations.map((pc) => [pc.place_id, pc]));
+      externalSourcesByPlace = new Map();
+      for (const pc of externalSourcesData.place_citations) {
+        if (!externalSourcesByPlace.has(pc.place_id)) externalSourcesByPlace.set(pc.place_id, []);
+        externalSourcesByPlace.get(pc.place_id).push(pc);
+      }
       placesByFang = new Map();
       placesByArea = new Map();
       for (const p of placesData.places) {
@@ -1963,14 +2051,19 @@
       const sc = streetsData.counts;
       const wc = waterData.counts;
       const bc = beiliData.counts;
+      const xc = externalSourcesData.counts;
       stats.textContent =
-        `坊 ${c.total}（東 ${c.east}・西 ${c.west}）／施設 ${pc.total}（坊内 ${pc.fang_places}・区域 ${pc.area_places}）／未配置 ${pc.unplaced}／街路 ${sc.total}・水系 ${wc.total}／北里 ${bc.zones}区画・人物 ${bc.persons}名・エピソード ${bc.episodes}件`;
+        `坊 ${c.total}（東 ${c.east}・西 ${c.west}）／施設 ${pc.total}（坊内 ${pc.fang_places}・区域 ${pc.area_places}）／未配置 ${pc.unplaced}／街路 ${sc.total}・水系 ${wc.total}／北里 ${bc.zones}区画・人物 ${bc.persons}名・エピソード ${bc.episodes}件／『寺塔記』『両京新記』出典 ${xc.places_total}施設`;
       stats.title =
         `『長安志』由来: 施設 ${pc.total}件（坊内 ${pc.fang_places}・区域 ${pc.area_places}、確度 高${pc.by_confidence.高}・中${pc.by_confidence.中}・低${pc.by_confidence.低}）。` +
         `未配置は四坊別見・失坊名・城外の${pc.unplaced}件。区域は外郭・宮城・皇城・大明宮・興慶宮・東西市・入苑・曲江・芙蓉園の${areasData.areas.length}区域。` +
         "外郭城門10門（明徳門・啓夏門・安化門・通化門・春明門・延興門・開逺門・金光門・延平門・光化門）は常時表示・門名ラベル付き。" +
         `主要街路は${sc.total}本（確度 高${sc.by_confidence.高}・中${sc.by_confidence.中}・低${sc.by_confidence.低}）、水系は${wc.total}本（すべて推定経路の破線）。` +
-        `『北里志』由来（別レイヤー・平康坊）: 三曲${bc.zones}区画（確度 中${bc.zones_by_confidence.中}・低${bc.zones_by_confidence.低}）、主要人物${bc.persons}名（妓女${bc.by_role.妓女}・假母${bc.by_role.假母}・客・官人・文人${bc.by_role["客・官人・文人"]}）、エピソード${bc.episodes}件、既存施設への出典追加${bc.place_citations}件（菩提寺＝保唐寺）。人物確度は中${bc.by_confidence.中}・低${bc.by_confidence.低}。`;
+        `『北里志』由来（別レイヤー・平康坊）: 三曲${bc.zones}区画（確度 中${bc.zones_by_confidence.中}・低${bc.zones_by_confidence.低}）、主要人物${bc.persons}名（妓女${bc.by_role.妓女}・假母${bc.by_role.假母}・客・官人・文人${bc.by_role["客・官人・文人"]}）、エピソード${bc.episodes}件、既存施設への出典追加${bc.place_citations}件（菩提寺＝保唐寺）。人物確度は中${bc.by_confidence.中}・低${bc.by_confidence.低}。` +
+        `『寺塔記』『両京新記』由来（既存施設カードへの出典追加・新規マーカーなし）: ${xc.places_total}施設（『寺塔記』${xc.by_source.sitaji}件・『両京新記』${xc.by_source.ryokyo}件）、原文句${xc.citations}件。`;
+      if (extZoomLegend) {
+        extZoomLegend.textContent = `『寺塔記』『両京新記』出典: 既存施設 ${xc.places_total}施設（寺塔記${xc.by_source.sitaji}・両京新記${xc.by_source.ryokyo}）のカードに表示（新規マーカーなし）`;
+      }
       loading.hidden = true;
       document.body.dataset.ready = "true";
     } catch (err) {
