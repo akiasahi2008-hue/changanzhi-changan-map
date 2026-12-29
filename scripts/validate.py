@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""長安志 唐長安ミクロGIS 検証スクリプト（Phase 1 初版: T1-4）
+"""長安志 唐長安ミクロGIS 検証スクリプト（Phase 1 初版: T1-4／Phase 2 拡張: T2-1〜T2-4）
 
 対象:
   data/fang.json   — 坊109・重なりなし・外郭内包・格子位置の過不足なし
   data/areas.json  — 区域10の基本構造・外郭内包（例外: 大明宮・芙蓉園）・区域相互の重なりなし
   data/fang_source.json との一致
+  data/places.json — T2-1/T2-2 施設レコードの必須項目・原文照合・相対位置・区域/坊内包・件数整合・未配置
+  UI/検索配線     — T2-3/T2-4 の必要ファイル・参照
 
 使い方: python scripts/validate.py
 終了コード: 0 = エラーなし / 1 = エラーあり
@@ -21,6 +23,12 @@ ROOT = Path(__file__).resolve().parent.parent
 FANG_JSON = ROOT / "data" / "fang.json"
 FANG_SOURCE_JSON = ROOT / "data" / "fang_source.json"
 AREAS_JSON = ROOT / "data" / "areas.json"
+PLACES_JSON = ROOT / "data" / "places.json"
+PLACES_SPECS_DIR = ROOT / "data" / "places_specs"
+PLACES_GENERATOR = ROOT / "scripts" / "generate_places.py"
+PLACES_SPEC_FILES = ["vol7.json", "vol8.json", "vol9.json", "vol10.json", "areas.json", "unplaced.json"]
+SOURCE_DIR = ROOT.parent / "原文"
+ALLOWED_KINDS = ["宮殿", "官署", "寺", "観", "邸宅", "市場", "祠廟", "池園", "門", "橋", "その他"]
 
 EPS = 1e-6
 EXPECTED_TOTAL = 109
@@ -348,26 +356,304 @@ def check_fang_area(v: Validator, fang: dict, areas_doc: dict) -> None:
     v.end()
 
 
+def point_in_rect(px: float, py: float, rect: dict, eps: float = EPS) -> bool:
+    return (rect["x"] - eps <= px <= rect["x"] + rect["w"] + eps
+            and rect["y"] - eps <= py <= rect["y"] + rect["h"] + eps)
+
+
+def is_number(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
+def source_lines_for(sources: dict, vol: int) -> list[str] | None:
+    if vol in sources:
+        return sources[vol]
+    path = SOURCE_DIR / f"巻{vol}.txt"
+    if not path.exists():
+        sources[vol] = None
+    else:
+        sources[vol] = path.read_text(encoding="utf-8").splitlines()
+    return sources[vol]
+
+
+def recompute_places_counts(places: list[dict], areas_doc: dict) -> dict:
+    def count(pred):
+        return sum(1 for p in places if pred(p))
+    by_kind = {k: count(lambda p, k=k: p.get("kind") == k) for k in ALLOWED_KINDS
+               if count(lambda p, k=k: p.get("kind") == k)}
+    by_vol = {}
+    for vol in sorted({p.get("vol") for p in places if isinstance(p.get("vol"), int)}):
+        arr = [p for p in places if p.get("vol") == vol]
+        by_vol[str(vol)] = {
+            "total": len(arr),
+            "fang": sum(1 for p in arr if p.get("fang_id")),
+            "area": sum(1 for p in arr if p.get("area")),
+            "confidence": {c: sum(1 for p in arr if p.get("confidence") == c) for c in ("高", "中", "低")},
+            "kind": {k: sum(1 for p in arr if p.get("kind") == k) for k in ALLOWED_KINDS
+                     if any(p.get("kind") == k for p in arr)},
+        }
+    by_area = {}
+    for a in areas_doc.get("areas", []):
+        aid = a.get("id")
+        n = sum(1 for p in places if p.get("area") == aid)
+        if n:
+            by_area[aid] = n
+    return {
+        "total": len(places),
+        "fang_places": count(lambda p: bool(p.get("fang_id"))),
+        "area_places": count(lambda p: bool(p.get("area"))),
+        "by_kind": by_kind,
+        "by_confidence": {c: count(lambda p, c=c: p.get("confidence") == c) for c in ("高", "中", "低")},
+        "by_vol": by_vol,
+        "by_area": by_area,
+    }
+
+
+def check_places(v: Validator, doc: dict, fang: dict, areas_doc: dict) -> None:
+    places = doc.get("places")
+    unplaced = doc.get("unplaced_entries")
+    if not isinstance(places, list):
+        v.err("places が配列でない")
+        places = []
+    if not isinstance(unplaced, list):
+        v.err("unplaced_entries が配列でない")
+        unplaced = []
+    fang_by_id = {f.get("id"): f for f in fang.get("fangs", [])}
+    area_by_id = {a.get("id"): a for a in areas_doc.get("areas", [])}
+    sources: dict = {}
+
+    v.begin("places.json: 生成スクリプト・抽出仕様・自動生成マーカー・スキーマ・選択基準")
+    if not PLACES_GENERATOR.exists():
+        v.err(f"生成スクリプトがない: {PLACES_GENERATOR.relative_to(ROOT)}")
+    for spec_name in PLACES_SPEC_FILES:
+        if not (PLACES_SPECS_DIR / spec_name).exists():
+            v.err(f"抽出仕様がない: data/places_specs/{spec_name}")
+    gen = doc.get("_generated", "")
+    if "自動生成" not in gen or "手編集禁止" not in gen:
+        v.err("_generated に「自動生成」「手編集禁止」の注記がない")
+    if "scripts/generate_places.py" not in gen:
+        v.err("_generated に生成スクリプト scripts/generate_places.py の記載がない")
+    if doc.get("kind_values") != ALLOWED_KINDS:
+        v.err(f"kind_values が期待値と不一致: {doc.get('kind_values')!r}")
+    if doc.get("schema_version") != "1.0":
+        v.err(f"schema_version が 1.0 でない: {doc.get('schema_version')!r}")
+    if not doc.get("coordinate_definition"):
+        v.err("coordinate_definition が空")
+    crit = doc.get("selection_criteria")
+    if not isinstance(crit, list) or len(crit) < 3 or not all(isinstance(s, str) and s.strip() for s in crit):
+        v.err("selection_criteria が十分に記述されていない")
+    v.end()
+
+    v.begin("places.json: レコード必須項目・ID・種別・確度・rx/ry・並び順")
+    seen: set[str] = set()
+    prev_key = None
+    for i, p in enumerate(places):
+        pid = p.get("id", f"places[{i}]")
+        for key in ("id", "name", "kind", "vol", "line", "source_text", "rx", "ry", "confidence", "basis"):
+            if key not in p or p[key] in (None, ""):
+                v.err(f"{pid}: 必須フィールド {key} が欠落")
+        if "fang_id" not in p or "area" not in p:
+            v.err(f"{pid}: fang_id / area フィールドの両方が存在しない")
+        if "pos_in_fang" not in p or "pos_in_area" not in p:
+            v.err(f"{pid}: pos_in_fang / pos_in_area フィールドの両方が存在しない")
+        if pid in seen:
+            v.err(f"{pid}: id が重複")
+        seen.add(pid)
+        if pid != f"place-{i + 1:04d}":
+            v.err(f"{pid}: id が連番（place-{i + 1:04d}）でない")
+        if p.get("name") and not str(p["name"]).strip():
+            v.err(f"{pid}: name が空")
+        if p.get("kind") not in ALLOWED_KINDS:
+            v.err(f"{pid}: kind が不正: {p.get('kind')!r}")
+        if not valid_conf(p):
+            v.err(f"{pid}: confidence が 高/中/低 でない: {p.get('confidence')!r}")
+        if not isinstance(p.get("vol"), int) or not (1 <= p["vol"] <= 20):
+            v.err(f"{pid}: vol が 1〜20 の整数でない: {p.get('vol')!r}")
+        if not isinstance(p.get("line"), int) or p["line"] < 1:
+            v.err(f"{pid}: line が正の整数でない: {p.get('line')!r}")
+        for axis in ("rx", "ry"):
+            val = p.get(axis)
+            if not is_number(val) or not (0 <= val <= 1):
+                v.err(f"{pid}: {axis} が 0〜1 の数値でない: {val!r}")
+        if p.get("basis") is not None and (not isinstance(p.get("basis"), str) or not p["basis"].strip()):
+            v.err(f"{pid}: basis が空")
+        if isinstance(p.get("vol"), int) and isinstance(p.get("line"), int):
+            key = (p["vol"], p["line"])
+            if prev_key is not None and key < prev_key:
+                v.err(f"{pid}: (vol,line) の昇順で並んでいない: {key} < {prev_key}")
+            prev_key = key
+        has_fang = p.get("fang_id") not in (None, "")
+        has_area = p.get("area") not in (None, "")
+        if has_fang == has_area:
+            v.err(f"{pid}: fang_id と area はどちらか一方のみ必須")
+        if has_fang:
+            if p.get("area") is not None:
+                v.err(f"{pid}: 坊内施設の area が null でない: {p.get('area')!r}")
+            if not isinstance(p.get("pos_in_fang"), str) or p.get("pos_in_fang") == "":
+                v.err(f"{pid}: 坊内施設の pos_in_fang が空でない文字列でない")
+            if p.get("pos_in_area") is not None:
+                v.err(f"{pid}: 坊内施設の pos_in_area が null でない")
+            if p.get("pos_in_fang") == "記載なし" and p.get("confidence") != "低":
+                v.err(f"{pid}: 位置表現なし（記載なし）の坊内施設は confidence=低 でなければならない")
+        if has_area:
+            if p.get("fang_id") is not None:
+                v.err(f"{pid}: 区域施設の fang_id が null でない: {p.get('fang_id')!r}")
+            if not isinstance(p.get("pos_in_area"), str) or p.get("pos_in_area") == "":
+                v.err(f"{pid}: 区域施設の pos_in_area が空でない文字列でない")
+            if p.get("pos_in_fang") is not None:
+                v.err(f"{pid}: 区域施設の pos_in_fang が null でない")
+            if p.get("pos_in_area") == "記載なし" and p.get("confidence") != "低":
+                v.err(f"{pid}: 位置表現なし（記載なし）の区域施設は confidence=低 でなければならない")
+    v.end()
+
+    v.begin("places.json: source_text が原文の該当行に存在（原文照合）")
+    for p in places:
+        pid = p.get("id", "?")
+        vol, line = p.get("vol"), p.get("line")
+        src = p.get("source_text")
+        if not isinstance(vol, int) or not isinstance(line, int) or not isinstance(src, str):
+            continue
+        lines = source_lines_for(sources, vol)
+        if lines is None:
+            v.err(f"{pid}: 原文/巻{vol}.txt が読めない")
+            continue
+        if not (1 <= line <= len(lines)):
+            v.err(f"{pid}: 巻{vol} line{line} が原文行数 {len(lines)} の範囲外")
+            continue
+        if src not in lines[line - 1]:
+            v.err(f"{pid}: source_text が原文 巻{vol} line{line} の部分文字列でない: {src!r}")
+    v.end()
+
+    v.begin("places.json: fang_id / area 参照と絶対座標の矩形内包")
+    for p in places:
+        pid = p.get("id", "?")
+        rx, ry = p.get("rx"), p.get("ry")
+        if not (is_number(rx) and is_number(ry)):
+            continue
+        if not (0 <= rx <= 1 and 0 <= ry <= 1):
+            continue
+        rect = None
+        if p.get("fang_id") not in (None, ""):
+            f = fang_by_id.get(p.get("fang_id"))
+            if not f or not isinstance(f.get("rect"), dict):
+                v.err(f"{pid}: fang_id が fang.json に存在しない/矩形なし: {p.get('fang_id')!r}")
+                continue
+            rect = f["rect"]
+        elif p.get("area") not in (None, ""):
+            a = area_by_id.get(p.get("area"))
+            if not a or not isinstance(a.get("rect"), dict):
+                v.err(f"{pid}: area が areas.json に存在しない/矩形なし: {p.get('area')!r}")
+                continue
+            rect = a["rect"]
+        if rect is not None:
+            ax = rect["x"] + rx * rect["w"]
+            ay = rect["y"] + ry * rect["h"]
+            if not point_in_rect(ax, ay, rect):
+                v.err(f"{pid}: 絶対座標 ({ax:.3f}, {ay:.3f}) が矩形外")
+    v.end()
+
+    v.begin("places.json: 未配置エントリの必須項目・種別・確度・ID・原文照合")
+    seen_u: set[str] = set()
+    for i, u in enumerate(unplaced):
+        uid = u.get("id", f"unplaced_entries[{i}]")
+        for key in ("id", "name", "kind", "vol", "line", "source_text", "status", "confidence", "basis"):
+            if key not in u or u[key] in (None, ""):
+                v.err(f"{uid}: 必須フィールド {key} が欠落")
+        if uid in seen_u:
+            v.err(f"{uid}: id が重複")
+        seen_u.add(uid)
+        if uid in seen:
+            v.err(f"{uid}: places の id と重複")
+        if uid != f"unplaced-{i + 1:04d}":
+            v.err(f"{uid}: id が連番（unplaced-{i + 1:04d}）でない")
+        if u.get("kind") not in ALLOWED_KINDS:
+            v.err(f"{uid}: kind が不正: {u.get('kind')!r}")
+        if not valid_conf(u):
+            v.err(f"{uid}: confidence が 高/中/低 でない: {u.get('confidence')!r}")
+        vol, line, src = u.get("vol"), u.get("line"), u.get("source_text")
+        if not isinstance(vol, int) or not isinstance(line, int) or not isinstance(src, str):
+            v.err(f"{uid}: vol/line/source_text の型が不正")
+            continue
+        lines = source_lines_for(sources, vol)
+        if lines is None:
+            v.err(f"{uid}: 原文/巻{vol}.txt が読めない")
+        elif not (1 <= line <= len(lines)):
+            v.err(f"{uid}: 巻{vol} line{line} が範囲外")
+        elif src not in lines[line - 1]:
+            v.err(f"{uid}: source_text が原文 巻{vol} line{line} の部分文字列でない: {src!r}")
+    v.end()
+
+    v.begin("places.json: counts メタデータと実数の整合")
+    counts = doc.get("counts", {})
+    actual = recompute_places_counts(places, areas_doc)
+    for key, val in actual.items():
+        if counts.get(key) != val:
+            v.err(f"counts.{key} が実数と不一致: meta={counts.get(key)!r} actual={val!r}")
+    if counts.get("unplaced") != len(unplaced):
+        v.err(f"counts.unplaced {counts.get('unplaced')!r} != {len(unplaced)}")
+    unp_by_vol: dict[str, int] = {}
+    for u in unplaced:
+        unp_by_vol[str(u.get("vol"))] = unp_by_vol.get(str(u.get("vol")), 0) + 1
+    if counts.get("unplaced_by_vol") != unp_by_vol:
+        v.err(f"counts.unplaced_by_vol が実数と不一致: {counts.get('unplaced_by_vol')!r} != {unp_by_vol!r}")
+    if counts.get("total") != counts.get("fang_places", 0) + counts.get("area_places", 0):
+        v.err("counts.total != fang_places + area_places")
+    v.end()
+
+
+def check_ui_wiring(v: Validator) -> None:
+    v.begin("T2-3/T2-4 UI・検索配線（index.html / app.js / search_norm.js）")
+    index_path = ROOT / "index.html"
+    app_path = ROOT / "js" / "app.js"
+    norm_path = ROOT / "js" / "search_norm.js"
+    for path in (index_path, app_path, norm_path):
+        if not path.exists():
+            v.err(f"必要なファイルがない: {path.relative_to(ROOT)}")
+    if index_path.exists():
+        html = index_path.read_text(encoding="utf-8")
+        for needle in ('id="search-input"', 'js/search_norm.js', 'js/app.js', 'data/places.json'):
+            if needle not in html:
+                v.err(f"index.html に {needle} がない")
+    if app_path.exists():
+        js = app_path.read_text(encoding="utf-8")
+        for needle in ("data/places.json", "../和訳/巻", "showPlaceInfo", "updateMarkerScaleAndVisibility", "search-input"):
+            if needle not in js:
+                v.err(f"js/app.js に {needle} がない")
+    if norm_path.exists():
+        norm = norm_path.read_text(encoding="utf-8")
+        if "太平寰宇記" not in norm:
+            v.err("js/search_norm.js に太平寰宇記方式の出典表記がない")
+        for needle in ("CHAR_MAP", "normalize", "NFKC"):
+            if needle not in norm:
+                v.err(f"js/search_norm.js に {needle} がない")
+    v.end()
+
+
 def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    print("=== scripts/validate.py — 唐長安ミクロGIS Phase 1 (T1-4) ===")
+    print("=== scripts/validate.py — 唐長安ミクロGIS Phase 2 (T1-4 + T2-1〜T2-4) ===")
     v = Validator()
-    for path in (FANG_JSON, FANG_SOURCE_JSON, AREAS_JSON):
+    for path in (FANG_JSON, FANG_SOURCE_JSON, AREAS_JSON, PLACES_JSON):
         if not path.exists():
             print(f"ERROR: 必要なファイルがない: {path}")
             return 1
     fang = load_json(FANG_JSON)
     areas_doc = load_json(AREAS_JSON)
+    places_doc = load_json(PLACES_JSON)
 
     check_areas(v, areas_doc)
     check_fang(v, fang, areas_doc)
     check_fang_area(v, fang, areas_doc)
+    check_places(v, places_doc, fang, areas_doc)
+    check_ui_wiring(v)
 
     print()
     print(f"確認したチェック: {len(v.checks)} 項目")
     print(f"坊: {len(fang.get('fangs', []))}（東 {sum(1 for f in fang.get('fangs', []) if f.get('side') == 'east')}・西 {sum(1 for f in fang.get('fangs', []) if f.get('side') == 'west')}）")
     print(f"区域: {len(areas_doc.get('areas', []))}")
+    pc = places_doc.get("counts", {})
+    print(f"施設: {pc.get('total')}（坊内 {pc.get('fang_places')}・区域 {pc.get('area_places')}）／未配置 {pc.get('unplaced')}")
     if v.errors:
         print(f"RESULT: NG — エラー {len(v.errors)} 件")
         return 1

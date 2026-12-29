@@ -1,6 +1,8 @@
-/* 唐長安ミクロGIS — Phase 1 最小表示 (T1-5)
- * データは data/areas.json と data/fang.json を fetch して描画する。
+/* 唐長安ミクロGIS — Phase 2 (T2-3/T2-4)
+ * データは data/areas.json・data/fang.json・data/places.json を fetch して描画する。
  * 座標は朱雀門を原点とする城内ローカル座標（メートル、x東・y南）をそのまま SVG viewBox に使う。
+ * 施設マーカーは坊/区域の矩形と rx/ry から絶対座標を計算し、拡大に応じて間引く。
+ * 検索の字形正規化は js/search_norm.js（太平寰宇記方式を参考）を使う。
  */
 (() => {
   "use strict";
@@ -12,10 +14,16 @@
   const stats = document.getElementById("stats");
   const scaleLine = document.getElementById("scale-line");
   const scaleLabel = document.getElementById("scale-label");
+  const searchInput = document.getElementById("search-input");
+  const searchResults = document.getElementById("search-results");
+  const zoomLegend = document.getElementById("zoom-legend");
+  const kindLegend = document.getElementById("kind-legend");
 
   const MIN_VIEW_WIDTH = 260;
   const MAX_VIEW_WIDTH = 24000;
   const PADDING = 430;
+  const ZOOM_MID_MAX = 6500;   // これ以下で中確度も表示
+  const ZOOM_LOW_MAX = 3200;   // これ以下で低確度も表示
 
   const AREA_LABEL_POS = {
     "area-ruyuan": { x: 4273.0, y: -2896.45, size: 190, text: "入苑" },
@@ -29,8 +37,35 @@
     "area-xingqing": { x: 4273.0, y: -127.225, size: 210, text: "興慶宮" }
   };
 
+  // 種別色・アイコン（T2-3）
+  const KIND_META = {
+    "宮殿": { icon: "宮", color: "#8a4b2a" },
+    "官署": { icon: "官", color: "#3f6d8e" },
+    "寺":   { icon: "寺", color: "#b07d14" },
+    "観":   { icon: "観", color: "#7259a6" },
+    "邸宅": { icon: "宅", color: "#a35d3b" },
+    "市場": { icon: "市", color: "#c27c20" },
+    "祠廟": { icon: "祠", color: "#b04b5a" },
+    "池園": { icon: "池", color: "#3f8f7a" },
+    "門":   { icon: "門", color: "#5b6b73" },
+    "橋":   { icon: "橋", color: "#6b7f8c" },
+    "その他": { icon: "他", color: "#6f675c" }
+  };
+  const KIND_ORDER = ["宮殿", "官署", "寺", "観", "邸宅", "市場", "祠廟", "池園", "門", "橋", "その他"];
+
   let fangData = null;
   let areasData = null;
+  let placesData = null;
+  let fangById = new Map();
+  let areaById = new Map();
+  let placeById = new Map();
+  let placesByFang = new Map();
+  let placesByArea = new Map();
+  let markerNodes = new Map();
+  let searchIndex = [];
+  let currentSearchItems = [];
+  let searchActive = -1;
+
   let view = { x: 0, y: 0, w: 10000, h: 10000 };
   let initialView = null;
   let viewBounds = null;
@@ -85,6 +120,66 @@
     return "low";
   }
 
+  function kindMeta(kind) {
+    return KIND_META[kind] || KIND_META["その他"];
+  }
+
+  function kindChip(kind, extraClass = "") {
+    const meta = kindMeta(kind);
+    const chip = htmlEl("span", `kind-chip${extraClass ? " " + extraClass : ""}`, meta.icon);
+    chip.style.background = meta.color;
+    chip.title = kind;
+    return chip;
+  }
+
+  function normalizeSearchText(str) {
+    const api = window.ChanganSearchNorm;
+    if (api && typeof api.normalize === "function") return api.normalize(str);
+    const s = String(str == null ? "" : str);
+    const base = typeof s.normalize === "function" ? s.normalize("NFKC") : s;
+    return base.toLowerCase();
+  }
+
+  function anchorLabel(p) {
+    if (p.fang_id && fangById.has(p.fang_id)) return fangById.get(p.fang_id).name;
+    if (p.area && areaById.has(p.area)) return areaById.get(p.area).name;
+    return p.area || p.fang_id || "";
+  }
+
+  function placePositionText(p) {
+    const base = anchorLabel(p);
+    if (p.fang_id) {
+      return `${base}（${p.pos_in_fang === "記載なし" ? "位置表現なし・坊中心付近に仮配置" : p.pos_in_fang}）`;
+    }
+    return `${base}（${p.pos_in_area === "記載なし" ? "位置表現なし・区域内に仮配置" : p.pos_in_area}）`;
+  }
+
+  function absolutePosition(p) {
+    if (p.fang_id) {
+      const f = fangById.get(p.fang_id);
+      if (!f || !f.rect) return null;
+      const r = f.rect;
+      return { x: r.x + p.rx * r.w, y: r.y + p.ry * r.h };
+    }
+    if (p.area) {
+      const a = areaById.get(p.area);
+      if (!a || !a.rect) return null;
+      const r = a.rect;
+      return { x: r.x + p.rx * r.w, y: r.y + p.ry * r.h };
+    }
+    return null;
+  }
+
+  function translationLink(vol) {
+    const a = document.createElement("a");
+    a.href = `../和訳/巻${vol}.html`;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.className = "info-link";
+    a.textContent = `巻${vol} 和訳（HTML）`;
+    return a;
+  }
+
   // ---------- rendering ----------
 
   function render() {
@@ -95,6 +190,7 @@
 
     svg.replaceChildren();
     labelNodes.clear();
+    markerNodes.clear();
 
     // 1. 外郭の内側（街路の地色）
     const outerBase = svgEl("rect", {
@@ -201,7 +297,35 @@
       );
     }
 
-    // 5. 外郭の城壁線（最前面）
+    // 5. 施設マーカー（T2-3）
+    const gPlaces = svgEl("g", { class: "layer-places" });
+    for (const p of placesData.places) {
+      const pos = absolutePosition(p);
+      if (!pos) continue;
+      const meta = kindMeta(p.kind);
+      const g = svgEl("g", {
+        class: `place-marker conf-${confClass(p.confidence)}`,
+        "data-place-id": p.id,
+        "data-kind": p.kind,
+        "data-confidence": p.confidence,
+        role: "button",
+        "aria-label": `${p.name}（${p.kind}・確度: ${p.confidence}）`,
+        transform: `translate(${pos.x.toFixed(2)} ${pos.y.toFixed(2)})`
+      });
+      const hit = svgEl("circle", { class: "place-hit", r: 14 });
+      const circle = svgEl("circle", { class: "place-dot", r: 10, fill: meta.color });
+      const glyph = svgEl("text", { class: "place-glyph", x: 0, y: 0 }, meta.icon);
+      const titles = `施設: ${p.name}（${p.kind}・確度: ${p.confidence}）\n${placePositionText(p)}`;
+      g.append(svgEl("title", {}, titles), hit, circle, glyph);
+      g.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        showPlaceInfo(p, { focus: false });
+      });
+      markerNodes.set(p.id, { g, hit, circle, glyph, place: p, x: pos.x, y: pos.y, lastR: null, lastHitR: null, lastFont: null });
+      gPlaces.append(g);
+    }
+
+    // 6. 外郭の城壁線（最前面）
     const outerWall = svgEl("rect", {
       class: "outer-wall",
       x: outer.rect.x,
@@ -210,7 +334,7 @@
       height: outer.rect.h
     });
 
-    svg.append(outerBase, gFangs, gAreas, gAreaLabels, outerWall);
+    svg.append(outerBase, gFangs, gAreas, gAreaLabels, gPlaces, outerWall);
   }
 
   function computeInitialView() {
@@ -247,11 +371,82 @@
     view = { ...initialView };
   }
 
+  // ---------- marker scale & zoom-linked thinning (T2-3) ----------
+
+  function updateMarkerScaleAndVisibility() {
+    if (!markerNodes.size) return;
+    const box = svg.getBoundingClientRect();
+    const worldPerPx = (box.width > 0 && box.height > 0)
+      ? Math.max(view.w / box.width, view.h / box.height)
+      : view.w / 1200;
+    const radius = 8.5 * worldPerPx;
+    const hitRadius = 14 * worldPerPx;
+    const glyphSize = 10.5 * worldPerPx;
+    const showMid = view.w <= ZOOM_MID_MAX;
+    const showLow = view.w <= ZOOM_LOW_MAX;
+
+    let selFang = null, selArea = null, selPlace = null;
+    if (selected.type === "fang") selFang = selected.id;
+    else if (selected.type === "area") selArea = selected.id;
+    else if (selected.type === "place") selPlace = selected.id;
+
+    let visibleCount = 0;
+    for (const entry of markerNodes.values()) {
+      const p = entry.place;
+      let visible = false;
+      if (p.confidence === "高") visible = true;
+      else if (p.confidence === "中") visible = showMid;
+      else visible = showLow;
+      if (selFang && p.fang_id === selFang) visible = true;
+      // 区域全体は施設が密集するため、選択時もズーム連動の間引きを維持する
+      if (selPlace && p.id === selPlace) visible = true;
+
+      const display = visible ? "" : "none";
+      if (entry.g.style.display !== display) entry.g.style.display = display;
+      if (!visible) continue;
+      visibleCount += 1;
+      if (entry.lastR === null || Math.abs(entry.lastR - radius) > 1e-9) {
+        entry.circle.setAttribute("r", radius.toFixed(3));
+        entry.lastR = radius;
+      }
+      if (entry.lastHitR === null || Math.abs(entry.lastHitR - hitRadius) > 1e-9) {
+        entry.hit.setAttribute("r", hitRadius.toFixed(3));
+        entry.lastHitR = hitRadius;
+      }
+      if (entry.lastFont === null || Math.abs(entry.lastFont - glyphSize) > 1e-9) {
+        entry.glyph.setAttribute("font-size", glyphSize.toFixed(3));
+        entry.lastFont = glyphSize;
+      }
+    }
+
+    if (zoomLegend) {
+      const total = placesData ? placesData.places.length : markerNodes.size;
+      let tier = "高のみ（拡大で中・低を表示）";
+      if (showLow) tier = "高・中・低（全施設）";
+      else if (showMid) tier = "高・中（拡大で低を表示）";
+      zoomLegend.textContent = `表示: ${tier} — ${visibleCount} / ${total}`;
+    }
+  }
+
+  function renderKindLegend() {
+    if (!kindLegend || !placesData) return;
+    kindLegend.replaceChildren();
+    const counts = placesData.counts.by_kind || {};
+    for (const kind of KIND_ORDER) {
+      if (!counts[kind]) continue;
+      const row = htmlEl("div", "legend-row kind-legend-row");
+      const chip = kindChip(kind, "chip-small");
+      row.append(chip, htmlEl("span", "kind-legend-label", `${kind} ${counts[kind]}`));
+      kindLegend.append(row);
+    }
+  }
+
   // ---------- viewBox / pan / zoom ----------
 
   function applyViewBox() {
     svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.h}`);
     updateScaleBar();
+    updateMarkerScaleAndVisibility();
   }
 
   function clampViewCenter() {
@@ -283,6 +478,31 @@
   function resetView() {
     view = { ...initialView };
     applyViewBox();
+  }
+
+  function setViewCenter(cx, cy, newW) {
+    const w = clamp(newW, MIN_VIEW_WIDTH, MAX_VIEW_WIDTH);
+    const aspect = view.h / view.w;
+    view = { x: cx - w / 2, y: cy - (w * aspect) / 2, w, h: w * aspect };
+    clampViewCenter();
+    applyViewBox();
+  }
+
+  function focusOnFang(f) {
+    const r = f.rect;
+    const cx = r.x + r.w / 2;
+    const cy = r.y + r.h / 2;
+    const w = clamp(Math.max(r.w, r.h) * 2.6, MIN_VIEW_WIDTH, ZOOM_LOW_MAX);
+    setViewCenter(cx, cy, w);
+  }
+
+  function focusOnPlace(p) {
+    const pos = absolutePosition(p);
+    if (!pos) return;
+    const inView = pos.x >= view.x && pos.x <= view.x + view.w && pos.y >= view.y && pos.y <= view.y + view.h;
+    if (!inView || view.w > 2600) {
+      setViewCenter(pos.x, pos.y, 1600);
+    }
   }
 
   function clientToSvgPoint(clientX, clientY) {
@@ -332,14 +552,10 @@
         startY: ev.clientY,
         lastX: ev.clientX,
         lastY: ev.clientY,
-        moved: false
+        moved: false,
+        captured: false
       };
-      try {
-        svg.setPointerCapture(ev.pointerId);
-      } catch (_) {
-        // 合成イベントなどでポインタキャプチャできない場合は無視
-      }
-      svg.classList.add("dragging");
+      // クリック先を奪わないよう、ポインタキャプチャはドラッグ開始（3px 超）まで遅らせる
     });
 
     svg.addEventListener("pointermove", (ev) => {
@@ -348,8 +564,15 @@
       const dy = ev.clientY - dragState.lastY;
       dragState.lastX = ev.clientX;
       dragState.lastY = ev.clientY;
-      if (Math.hypot(ev.clientX - dragState.startX, ev.clientY - dragState.startY) > 3) {
+      if (!dragState.moved && Math.hypot(ev.clientX - dragState.startX, ev.clientY - dragState.startY) > 3) {
         dragState.moved = true;
+        svg.classList.add("dragging");
+        try {
+          svg.setPointerCapture(ev.pointerId);
+          dragState.captured = true;
+        } catch (_) {
+          // 合成イベントなどでポインタキャプチャできない場合は無視
+        }
       }
       if (!dragState.moved) return;
       const ctm = svg.getScreenCTM();
@@ -363,10 +586,11 @@
     const finishPointer = (ev) => {
       if (!dragState || dragState.pointerId !== ev.pointerId) return;
       const moved = dragState.moved;
+      const captured = dragState.captured;
       dragState = null;
       svg.classList.remove("dragging");
       try {
-        if (svg.hasPointerCapture && svg.hasPointerCapture(ev.pointerId)) {
+        if (captured && svg.hasPointerCapture && svg.hasPointerCapture(ev.pointerId)) {
           svg.releasePointerCapture(ev.pointerId);
         }
       } catch (_) {
@@ -410,13 +634,28 @@
       clearSelection();
     });
 
-    window.addEventListener("resize", updateScaleBar);
+    window.addEventListener("resize", () => {
+      updateScaleBar();
+      updateMarkerScaleAndVisibility();
+    });
     if ("ResizeObserver" in window) {
-      new ResizeObserver(updateScaleBar).observe(document.getElementById("stage"));
+      new ResizeObserver(() => {
+        updateScaleBar();
+        updateMarkerScaleAndVisibility();
+      }).observe(document.getElementById("stage"));
     }
   }
 
-  // ---------- selection & info card ----------
+  // ---------- selection & info cards ----------
+
+  function resetInfoDefault() {
+    const p = htmlEl(
+      "p",
+      "info-default",
+      "坊・区域・施設マーカーをクリックすると、『長安志』の原文・校注・確度を表示します。ドラッグで移動、ホイールで拡大・縮小できます。施設マーカーは拡大に応じて間引きます。"
+    );
+    info.replaceChildren(p);
+  }
 
   function clearSelectedClasses() {
     for (const node of svg.querySelectorAll(".selected")) node.classList.remove("selected");
@@ -433,22 +672,56 @@
     } else if (type === "area") {
       const node = svg.querySelector(`.area[data-area-id="${id}"]`);
       if (node) node.classList.add("selected");
+    } else if (type === "place") {
+      const entry = markerNodes.get(id);
+      if (entry) entry.g.classList.add("selected");
     }
+    updateMarkerScaleAndVisibility();
   }
 
   function clearSelection() {
     clearSelectedClasses();
     selected = { type: null, id: null };
-    const p = htmlEl(
-      "p",
-      "info-default",
-      "坊または区域をクリックすると、『長安志』の原文・校注・確度を表示します。ドラッグで移動、ホイールで拡大・縮小できます。"
-    );
-    info.replaceChildren(p);
+    updateMarkerScaleAndVisibility();
+    resetInfoDefault();
   }
 
   function addInfoRow(dl, term, value, ddClass = null) {
     dl.append(htmlEl("dt", null, term), htmlEl("dd", ddClass, value));
+  }
+
+  function addInfoRowNode(dl, term, node, ddClass = null) {
+    const dd = htmlEl("dd", ddClass);
+    dd.append(node);
+    dl.append(htmlEl("dt", null, term), dd);
+  }
+
+  function facilityListFor(places, anchorLabelText) {
+    const section = htmlEl("section", "facility-section");
+    section.append(htmlEl("h3", "facility-heading", `施設（${places.length}件）`));
+    if (!places.length) {
+      section.append(htmlEl("p", "facility-empty", "この区域・坊に抽出された施設はありません。"));
+      return section;
+    }
+    const list = htmlEl("div", "facility-list");
+    for (const p of places) {
+      const btn = htmlEl("button", "facility-item");
+      btn.type = "button";
+      btn.title = `${p.name}（${p.kind}・確度: ${p.confidence}）`;
+      btn.append(kindChip(p.kind, "chip-list"));
+      btn.append(htmlEl("span", "fac-name", p.name));
+      const meta = p.fang_id
+        ? `${p.confidence}${p.pos_in_fang && p.pos_in_fang !== "記載なし" ? "・" + p.pos_in_fang : ""}`
+        : `${p.confidence}${p.pos_in_area && p.pos_in_area !== "記載なし" ? "・" + p.pos_in_area : ""}`;
+      btn.append(htmlEl("span", "fac-meta", meta));
+      btn.addEventListener("click", () => {
+        focusOnPlace(p);
+        showPlaceInfo(p, { focus: false });
+      });
+      list.append(btn);
+    }
+    section.append(list);
+    return section;
   }
 
   function showFangInfo(f) {
@@ -466,8 +739,11 @@
     addInfoRow(dl, "原文見出し", f.source_text, "source-text");
     if (f.note) addInfoRow(dl, "校注", f.note);
     addInfoRow(dl, "根拠", f.basis);
+    addInfoRowNode(dl, "和訳", translationLink(f.vol));
     frag.append(dl);
+    frag.append(facilityListFor(placesByFang.get(f.id) || [], f.name));
     info.replaceChildren(frag);
+    info.scrollTop = 0;
   }
 
   function areaSizeLabel(a) {
@@ -494,31 +770,321 @@
     addInfoRow(dl, "巻", `巻${a.vol}`);
     addInfoRow(dl, "根拠", a.basis);
     if (a.note) addInfoRow(dl, "校注", a.note);
+    addInfoRowNode(dl, "和訳", translationLink(a.vol));
+    frag.append(dl);
+    const areaPlaces = placesByArea.get(a.id) || [];
+    if (areaPlaces.length) frag.append(facilityListFor(areaPlaces, a.name));
+    info.replaceChildren(frag);
+    info.scrollTop = 0;
+  }
+
+  function showPlaceInfo(p, opts = {}) {
+    if (opts.focus) focusOnPlace(p);
+    select("place", p.id);
+    const frag = document.createDocumentFragment();
+    frag.append(
+      htmlEl("p", "info-title", p.name),
+      htmlEl("p", "info-subtitle", `${p.kind} ／ ${p.id}`),
+      htmlEl("span", `info-badge conf-${confClass(p.confidence)}`, `確度: ${p.confidence}`)
+    );
+
+    // 戻るリンク（坊カード・区域カードへ）
+    const back = htmlEl("button", "back-link");
+    back.type = "button";
+    if (p.fang_id && fangById.has(p.fang_id)) {
+      const f = fangById.get(p.fang_id);
+      back.textContent = `← 坊「${f.name}」へ`;
+      back.addEventListener("click", () => showFangInfo(f));
+    } else if (p.area && areaById.has(p.area)) {
+      const a = areaById.get(p.area);
+      back.textContent = `← 区域「${a.name}」へ`;
+      back.addEventListener("click", () => showAreaInfo(a));
+    }
+    if (back.textContent) frag.append(back);
+
+    const dl = document.createElement("dl");
+    addInfoRow(dl, "種別", p.kind);
+    addInfoRow(dl, "配置", placePositionText(p));
+    addInfoRow(dl, "相対位置", `rx=${fmt(p.rx * 100)}%・ry=${fmt(p.ry * 100)}%（0=西/北端、1=東/南端）`);
+    addInfoRow(dl, "巻・行", `巻${p.vol}・line ${p.line}`);
+    addInfoRow(dl, "原文句", p.source_text, "source-text");
+    if (p.note) addInfoRow(dl, "校注", p.note);
+    addInfoRow(dl, "根拠", p.basis);
+    if (p.fang_id && p.pos_in_fang === "記載なし") {
+      addInfoRow(dl, "注意", "原文に位置表現がないため、坊中心付近に仮配置した推定位置です（確度: 低）。");
+    } else if (p.area && p.pos_in_area === "記載なし") {
+      addInfoRow(dl, "注意", "原文に位置表現がないため、区域内に仮配置した推定位置です（確度: 低）。");
+    }
+    addInfoRowNode(dl, "和訳", translationLink(p.vol));
     frag.append(dl);
     info.replaceChildren(frag);
+    info.scrollTop = 0;
+  }
+
+  function showUnplacedInfo(u) {
+    clearSelectedClasses();
+    selected = { type: "unplaced", id: u.id };
+    updateMarkerScaleAndVisibility();
+    const frag = document.createDocumentFragment();
+    frag.append(
+      htmlEl("p", "info-title", u.name),
+      htmlEl("p", "info-subtitle", `${u.kind} ／ ${u.id}`),
+      htmlEl("span", "info-badge conf-unplaced", "未配置")
+    );
+    const dl = document.createElement("dl");
+    addInfoRow(dl, "状態", u.status || "未配置");
+    addInfoRow(dl, "種別", u.kind);
+    if (u.fang_hint) addInfoRow(dl, "坊名の手がかり", u.fang_hint);
+    addInfoRow(dl, "巻・行", `巻${u.vol}・line ${u.line}`);
+    addInfoRow(dl, "原文句", u.source_text, "source-text");
+    if (u.note) addInfoRow(dl, "校注", u.note);
+    addInfoRow(dl, "根拠", u.basis);
+    addInfoRow(dl, "確度", `確度: ${u.confidence}（配置を確定できないため地図には置かない）`);
+    addInfoRowNode(dl, "和訳", translationLink(u.vol));
+    frag.append(dl);
+    info.replaceChildren(frag);
+    info.scrollTop = 0;
+  }
+
+  // ---------- search (T2-4) ----------
+
+  function buildSearchIndex() {
+    searchIndex = [];
+    for (const f of fangData.fangs) {
+      const aliases = f.alias || [];
+      searchIndex.push({
+        type: "fang",
+        ref: f,
+        label: f.name,
+        sub: `${positionLabel(f)}${aliases.length ? "／別名: " + aliases.join("・") : ""}`,
+        primary: normalizeSearchText(f.name),
+        hay: normalizeSearchText([f.name, ...aliases, f.id].join(" ")),
+        order: searchIndex.length
+      });
+    }
+    for (const p of placesData.places) {
+      searchIndex.push({
+        type: "place",
+        ref: p,
+        label: p.name,
+        sub: `${p.kind}・${anchorLabel(p)}・確度: ${p.confidence}${p.fang_id && p.pos_in_fang && p.pos_in_fang !== "記載なし" ? "・" + p.pos_in_fang : ""}${p.area && p.pos_in_area && p.pos_in_area !== "記載なし" ? "・" + p.pos_in_area : ""}`,
+        primary: normalizeSearchText(p.name),
+        hay: normalizeSearchText([p.name, p.kind, p.id].join(" ")),
+        order: searchIndex.length
+      });
+    }
+    for (const u of placesData.unplaced_entries || []) {
+      searchIndex.push({
+        type: "unplaced",
+        ref: u,
+        label: u.name,
+        sub: `${u.kind}・${u.status || "未配置"}${u.fang_hint ? "・" + u.fang_hint : ""}`,
+        primary: normalizeSearchText(u.name),
+        hay: normalizeSearchText([u.name, u.kind, u.fang_hint || "", u.status || "", u.id].join(" ")),
+        order: searchIndex.length
+      });
+    }
+  }
+
+  function runSearch(rawQuery) {
+    const norm = normalizeSearchText(rawQuery || "").trim();
+    const tokens = norm.split(/\s+/).filter(Boolean);
+    if (!tokens.length) return { groups: [], items: [] };
+    const flat = tokens.join("");
+    const matched = searchIndex.filter((item) => tokens.every((t) => item.hay.includes(t)));
+    const score = (item) => {
+      if (item.primary === flat || item.primary === norm) return 0;
+      if (item.primary.startsWith(flat)) return 1;
+      if (item.primary.includes(flat)) return 2;
+      return 3;
+    };
+    matched.sort((a, b) => score(a) - score(b) || a.order - b.order);
+    const limits = { fang: 12, place: 24, unplaced: 8 };
+    const groups = [];
+    const items = [];
+    for (const [type, title] of [["fang", "坊"], ["place", "施設"], ["unplaced", "未配置（四坊別見・失坊名・城外）"]]) {
+      const all = matched.filter((item) => item.type === type);
+      if (!all.length) continue;
+      const shown = all.slice(0, limits[type]);
+      const group = { type, title, allCount: all.length, items: [] };
+      for (const item of shown) {
+        const idx = items.length;
+        items.push(item);
+        group.items.push({ item, idx });
+      }
+      groups.push(group);
+    }
+    return { groups, items };
+  }
+
+  function hideSearchResults() {
+    searchResults.hidden = true;
+    searchResults.replaceChildren();
+    currentSearchItems = [];
+    searchActive = -1;
+  }
+
+  function updateSearchActive() {
+    const buttons = searchResults.querySelectorAll(".search-result");
+    buttons.forEach((btn, i) => {
+      const isActive = i === searchActive;
+      btn.classList.toggle("active", isActive);
+      btn.setAttribute("aria-selected", isActive ? "true" : "false");
+      if (isActive && btn.scrollIntoView) btn.scrollIntoView({ block: "nearest" });
+    });
+  }
+
+  function chooseSearchItem(item) {
+    if (!item) return;
+    searchInput.value = item.label;
+    hideSearchResults();
+    if (item.type === "fang") {
+      focusOnFang(item.ref);
+      showFangInfo(item.ref);
+    } else if (item.type === "place") {
+      focusOnPlace(item.ref);
+      showPlaceInfo(item.ref, { focus: false });
+    } else if (item.type === "unplaced") {
+      showUnplacedInfo(item.ref);
+    }
+  }
+
+  function renderSearchResults() {
+    const raw = searchInput.value;
+    if (!normalizeSearchText(raw).trim()) {
+      hideSearchResults();
+      return;
+    }
+    const { groups, items } = runSearch(raw);
+    currentSearchItems = items;
+    searchActive = -1;
+    searchResults.replaceChildren();
+    if (!items.length) {
+      searchResults.append(htmlEl("p", "search-empty", "該当する坊・施設はありません。新字体・異体字（観/觀、徳/德 など）も吸収して検索します。"));
+      searchResults.hidden = false;
+      return;
+    }
+    let resultIndex = 0;
+    for (const group of groups) {
+      const head = htmlEl("div", "search-group-label", `${group.title}（${group.items.length}${group.allCount > group.items.length ? " / " + group.allCount : ""}件）`);
+      searchResults.append(head);
+      for (const { item, idx } of group.items) {
+        const btn = htmlEl("button", "search-result");
+        btn.type = "button";
+        btn.setAttribute("role", "option");
+        btn.dataset.index = String(idx);
+        if (item.type === "place") {
+          btn.append(kindChip(item.ref.kind, "chip-search"));
+        } else {
+          const badge = htmlEl("span", "search-mark " + (item.type === "fang" ? "mark-fang" : "mark-unplaced"), item.type === "fang" ? "坊" : "未");
+          btn.append(badge);
+        }
+        const text = htmlEl("span", "search-text");
+        text.append(htmlEl("span", "search-name", item.label), htmlEl("span", "search-sub", item.sub));
+        btn.append(text);
+        btn.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          chooseSearchItem(item);
+        });
+        searchResults.append(btn);
+        resultIndex += 1;
+      }
+    }
+    if (groups.some((g) => g.allCount > g.items.length)) {
+      searchResults.append(htmlEl("p", "search-more", "候補が多いため上位のみ表示しています。語を追加して絞り込んでください。"));
+    }
+    searchResults.hidden = false;
+  }
+
+  function setupSearch() {
+    if (!searchInput || !searchResults) return;
+    searchInput.addEventListener("input", () => {
+      if (searchInput.value !== searchInput.dataset.chosen) {
+        delete searchInput.dataset.chosen;
+      }
+      renderSearchResults();
+    });
+    searchInput.addEventListener("focus", () => {
+      if (searchInput.value) renderSearchResults();
+    });
+    searchInput.addEventListener("keydown", (ev) => {
+      if (ev.isComposing) return;
+      if (ev.key === "Escape") {
+        hideSearchResults();
+        return;
+      }
+      if (!currentSearchItems.length) return;
+      if (ev.key === "ArrowDown") {
+        ev.preventDefault();
+        searchActive = (searchActive + 1) % currentSearchItems.length;
+        updateSearchActive();
+      } else if (ev.key === "ArrowUp") {
+        ev.preventDefault();
+        searchActive = (searchActive - 1 + currentSearchItems.length) % currentSearchItems.length;
+        updateSearchActive();
+      } else if (ev.key === "Enter") {
+        ev.preventDefault();
+        const idx = searchActive >= 0 ? searchActive : 0;
+        chooseSearchItem(currentSearchItems[idx]);
+      }
+    });
+    document.addEventListener("click", (ev) => {
+      if (!ev.target.closest || !ev.target.closest(".search-wrap")) {
+        hideSearchResults();
+      }
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && !searchResults.hidden) hideSearchResults();
+    });
   }
 
   // ---------- boot ----------
 
   async function boot() {
     try {
-      const [fangRes, areasRes] = await Promise.all([
+      const [fangRes, areasRes, placesRes] = await Promise.all([
         fetch("data/fang.json", { cache: "no-cache" }),
-        fetch("data/areas.json", { cache: "no-cache" })
+        fetch("data/areas.json", { cache: "no-cache" }),
+        fetch("data/places.json", { cache: "no-cache" })
       ]);
       if (!fangRes.ok) throw new Error(`data/fang.json の読み込みに失敗（HTTP ${fangRes.status}）`);
       if (!areasRes.ok) throw new Error(`data/areas.json の読み込みに失敗（HTTP ${areasRes.status}）`);
+      if (!placesRes.ok) throw new Error(`data/places.json の読み込みに失敗（HTTP ${placesRes.status}）`);
       fangData = await fangRes.json();
       areasData = await areasRes.json();
+      placesData = await placesRes.json();
+
+      fangById = new Map(fangData.fangs.map((f) => [f.id, f]));
+      areaById = new Map(areasData.areas.map((a) => [a.id, a]));
+      placeById = new Map(placesData.places.map((p) => [p.id, p]));
+      placesByFang = new Map();
+      placesByArea = new Map();
+      for (const p of placesData.places) {
+        if (p.fang_id) {
+          if (!placesByFang.has(p.fang_id)) placesByFang.set(p.fang_id, []);
+          placesByFang.get(p.fang_id).push(p);
+        }
+        if (p.area) {
+          if (!placesByArea.has(p.area)) placesByArea.set(p.area, []);
+          placesByArea.get(p.area).push(p);
+        }
+      }
 
       render();
       computeInitialView();
       setupInteractions();
+      setupSearch();
+      buildSearchIndex();
+      renderKindLegend();
       applyViewBox();
 
       const c = fangData.counts;
-      stats.textContent = `坊 ${c.total}（東 ${c.east}・西 ${c.west}）／区域 ${areasData.areas.length}　｜　座標: 朱雀門原点・メートル`;
-      stats.title = "坊は通説109坊（東54・西55）。区域は外郭・宮城・皇城・大明宮・興慶宮・東西市・入苑・曲江・芙蓉園の10区域。";
+      const pc = placesData.counts;
+      stats.textContent =
+        `坊 ${c.total}（東 ${c.east}・西 ${c.west}）／施設 ${pc.total}（坊内 ${pc.fang_places}・区域 ${pc.area_places}）／未配置 ${pc.unplaced}`;
+      stats.title =
+        `施設は T2-1/T2-2 抽出 ${pc.total}件（確度 高${pc.by_confidence.高}・中${pc.by_confidence.中}・低${pc.by_confidence.低}）。` +
+        "未配置は四坊別見・失坊名・城外の14件。区域は外郭・宮城・皇城・大明宮・興慶宮・東西市・入苑・曲江・芙蓉園の10区域。";
       loading.hidden = true;
       document.body.dataset.ready = "true";
     } catch (err) {
@@ -526,7 +1092,7 @@
       loading.hidden = false;
       loading.textContent =
         `地図データを読み込めませんでした（${err.message}）。` +
-        "HTTP サーバ経由で開くか、data/fang.json・data/areas.json の配置を確認してください。";
+        "HTTP サーバ経由で開くか、data/fang.json・data/areas.json・data/places.json の配置を確認してください。";
     }
   }
 
