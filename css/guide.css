@@ -349,6 +349,28 @@ code {
   background: linear-gradient(180deg, rgba(47, 111, 106, 0.06), transparent 100px), var(--card);
 }
 .value-card.is-ext strong { color: #1f4f4b; }
+.value-card.is-ruibian {
+  border-color: rgba(138, 47, 74, 0.35);
+  background: linear-gradient(180deg, rgba(138, 47, 74, 0.06), transparent 100px), var(--card);
+}
+.value-card.is-ruibian strong { color: #7a2340; }
+.callout.callout-ruibian {
+  border-color: rgba(138, 47, 74, 0.3);
+  background: rgba(138, 47, 74, 0.055);
+}
+.callout.callout-ruibian .callout-mark { background: #8a2f4a; color: #fff; }
+.highlight-card.highlight-ruibian { border-top-color: #8a2f4a; }
+.hero-stat.hero-stat-ruibian strong { color: #7a2340; }
+.hero-stat.hero-stat-ruibian { border-color: rgba(138, 47, 74, 0.35); background: rgba(250, 238, 242, 0.92); }
+.reading-card.is-ruibian {
+  grid-column: 1 / -1;
+  border-top: 3px solid #8a2f4a;
+  background: linear-gradient(180deg, rgba(138, 47, 74, 0.045), transparent 120px), var(--card);
+}
+.reading-card.is-ruibian .reading-kicker { color: #7a2340; }
+.reading-card.is-ruibian .reading-list { columns: 2; column-gap: 28px; }
+.reading-card.is-ruibian .reading-list li { break-inside: avoid; margin-bottom: 6px; }
+.reading-card.is-ruibian .reading-metric-box { border-color: rgba(138, 47, 74, 0.2); background: rgba(138, 47, 74, 0.05); }
 .callout.callout-ext {
   border-color: rgba(47, 111, 106, 0.3);
   background: rgba(47, 111, 106, 0.055);
@@ -781,7 +803,8 @@ code {
   .about-grid, .value-grid, .step-grid, .reading-grid, .fang-grid, .conf-grid,
   .highlight-grid, .note-grid, .screen-notes { grid-template-columns: 1fr; }
   .reading-card.is-beili .reading-list,
-  .reading-card.is-ext .reading-list { columns: 1; }
+  .reading-card.is-ext .reading-list,
+  .reading-card.is-ruibian .reading-list { columns: 1; }
   .sm-main { grid-template-columns: 1fr; }
   .sm-panel { display: none; }
   .section { padding-top: 42px; padding-bottom: 42px; }

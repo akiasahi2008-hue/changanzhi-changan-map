@@ -7,8 +7,8 @@
 - 設計方針: [DESIGN.md](DESIGN.md)
 - 段階タスク: [TASKS.md](TASKS.md)
 - 作業ルール: [AGENTS.md](AGENTS.md)
-- 現在の状態: **Phase 3（T3-1〜T3-4）・Issue #5「外郭城門の追加」・Issue #6「北里レイヤーの追加（『北里志』連携）」の公開まで完了**。Phase 3 は 2026-12-29 に所有者の公開指示で commit・push し、ホワイトリスト方式の24ファイルを FTP 公開しました（リモートサイズ 24/24 一致）。Issue #5 も 2026-12-29 に24→27ファイルを FTP 公開しました（27/27 一致）。Issue #6 は 2026-12-29 に所有者の公開指示で commit・push（`5f6283c`）し、ホワイトリスト方式の32ファイルを FTP 公開しました（リモートサイズ 32/32 一致、公開URLで北里レイヤー・和訳リンクを確認）。**Issue #7「『寺塔記』『両京新記』出典の追加」は 2026-12-29 に所有者の公開指示で commit・push し、ホワイトリスト方式の38ファイルを FTP 公開しました（リモートサイズ 38/38 一致、公開URLで出典82施設の表示と『寺塔記』『両京新記』和訳リンクを確認）**。ポータル掲載は所有者/Muse側です。
-- Git: Phase 0（`1187702`）・Phase 1（`c2038a0`）・Phase 2（`bc2ef03`）・Phase 3（`f71b13b`）・Issue #5（`dda9b7e`）・Issue #6（`5f6283c`）・Issue #7（`fe75154`）・公開記録は commit・push 済みです。
+- 現在の状態: **Phase 3（T3-1〜T3-4）・Issue #5「外郭城門の追加」・Issue #6「北里レイヤーの追加（『北里志』連携）」の公開まで完了**。Phase 3 は 2026-12-29 に所有者の公開指示で commit・push し、ホワイトリスト方式の24ファイルを FTP 公開しました（リモートサイズ 24/24 一致）。Issue #5 も 2026-12-29 に24→27ファイルを FTP 公開しました（27/27 一致）。Issue #6 は 2026-12-29 に所有者の公開指示で commit・push（`5f6283c`）し、ホワイトリスト方式の32ファイルを FTP 公開しました（リモートサイズ 32/32 一致、公開URLで北里レイヤー・和訳リンクを確認）。Issue #7「『寺塔記』『両京新記』出典の追加」は 2026-12-29 に所有者の公開指示で commit・push し、ホワイトリスト方式の38ファイルを FTP 公開しました（リモートサイズ 38/38 一致、公開URLで出典82施設の表示と『寺塔記』『両京新記』和訳リンクを確認）。**Issue #8「『類編長安志』出典の追加」はローカル実装・検証まで完了し、所有者の公開指示待ち（未 commit・未 FTP）**です。ポータル掲載は所有者/Muse側です。
+- Git: Phase 0（`1187702`）・Phase 1（`c2038a0`）・Phase 2（`bc2ef03`）・Phase 3（`f71b13b`）・Issue #5（`dda9b7e`）・Issue #6（`5f6283c`）・Issue #7（`fe75154`）・公開記録は commit・push 済みです。Issue #8 は未 commit（ローカル変更）です。
 - 公開範囲: ルートの `index.html`・`guide.html`・`LICENSE` と `css/`・`js/`（`js/public_data/` を含む）・`assets/` のみ。`data/`・`scripts/`・親フォルダ（原文・和訳・解説・參考圖）は公開しない。
 
 ## 確定値（2026-12-29 時点）
@@ -27,6 +27,7 @@
 - **『寺塔記』出典（既存施設カードへの出典追加・新規マーカーなし）11施設**: 寺条11件すべて（大興善寺・安國寺・光明寺・趙景公寺・寶應寺・菩薩寺・光宅寺・靜域寺・崇濟寺・資聖寺・慈恩寺）／寺条・行ID・原文句・壁画／塑像の記載・和訳行アンカー `../../寺塔記/index.html#L###`
 - **『両京新記』出典（既存施設カードへの出典追加・新規マーカーなし）71施設**: 寺観62件・邸宅官署9件／条・行ID・原文句・和訳行アンカー `../../両京新記/index.html#L###`／推定同定13件は「推定同定（要確認）」、関連記載1件（太府寺）は「関連記載（推定）」、対応46・表記の揺れ8・同名別坊2・部分名1
 - **『寺塔記』『両京新記』出典合計82施設**（新規マーカーなし）／原文句172件（寺塔記87・両京新記85）／GIS未収録の追加候補: 『両京新記』寺観14件・邸宅官署20件、『寺塔記』寺院施設17件
+- **『類編長安志』出典（元代の増補・二次編纂。既存の施設・坊カードへの出典追加・新規マーカーなし）147件**: 施設72件・坊75件／対応143・推定同定（要確認）4／原文句147件（対応記載146・新説1）／巻・行ID（L####）・和訳行アンカー `../../類編長安志/index.html#L####`／GIS未収録723件（本表694・坊29）は分類別（43分類）の追加候補
 
 ## フォルダ構成
 
@@ -45,18 +46,21 @@
 | `data/beili.json` | `scripts/generate_beili.py` による**自動生成・手編集禁止**（Issue #6）。『北里志』由来の北里（三曲）3区画・人物31名・エピソード60件・既存施設への出典追加1件 |
 | `data/external_sources_spec.json` | 既存施設への『寺塔記』『両京新記』出典追加の編集元仕様（Issue #7）。82施設（寺塔記11・両京新記71）・原文句と行ID・壁画／塑像の記載・同定区分 |
 | `data/external_sources.json` | `scripts/generate_external_sources.py` による**自動生成・手編集禁止**（Issue #7）。『寺塔記』11施設・『両京新記』71施設の出典（原文句172件、新規マーカーなし） |
+| `data/ruibian_spec.json` | 既存の施設・坊カードへの『類編長安志』出典追加の編集元仕様（Issue #8）。147件（施設72・坊75）・原文句・行ID・新説の区分 |
+| `data/ruibian.json` | `scripts/generate_ruibian.py` による**自動生成・手編集禁止**（Issue #8）。元・駱天驤『類編長安志』の出典147件（対応143・推定同定（要確認）4、原文句147、新規マーカーなし） |
 | `scripts/generate_fang.py` | `fang_source.json` と採用格子から `data/fang.json` を生成（T1-3） |
 | `scripts/generate_places.py` | `data/places_specs/` と原文（巻6〜10）を照合して `data/places.json` を生成（T2-1/T2-2） |
 | `scripts/generate_linear.py` | `streets_spec.json`・`water_spec.json` と `data/fang.json` の格子から `streets.json`・`water.json` を生成（T3-1）。全 `source_text` を原文と照合 |
 | `scripts/generate_beili.py` | `data/beili_spec.json` と `../../北里志/原文/行対応表.json`・`../../北里志/和訳/北里志_和訳.json`（読み取り専用）から `data/beili.json` を生成（Issue #6）。全原文句を『北里志』原文と和訳JSONの原文に部分文字列として照合 |
 | `scripts/generate_external_sources.py` | `data/external_sources_spec.json` と `../../寺塔記`・`../../両京新記` の行対応表・和訳JSON（読み取り専用）から `data/external_sources.json` を生成（Issue #7）。全原文句を両書の原文と和訳JSONの原文に部分文字列として照合 |
-| `scripts/build_public.py` | 公開用ランタイム JSON を `js/public_data/` へバイト単位で複製。`--check` で一致確認（T3-3、Issue #6 で6ファイル・Issue #7 で7ファイルに拡張） |
+| `scripts/generate_ruibian.py` | `data/ruibian_spec.json` と `../../類編長安志` の行対応表・和訳JSON・GIS対応表（読み取り専用）から `data/ruibian.json` を生成（Issue #8）。全原文句を原文と和訳JSONの原文に部分文字列として照合し、GIS対応表の status・推定同定の「と見られる／要確認」・新説の区分を検査 |
+| `scripts/build_public.py` | 公開用ランタイム JSON を `js/public_data/` へバイト単位で複製。`--check` で一致確認（T3-3、Issue #6 で6ファイル・Issue #7 で7ファイル・Issue #8 で8ファイルに拡張） |
 | `scripts/ftp_upload.py` | FTPアップロード（T3-3）。ホワイトリスト方式、`--dry-run` は接続せず一覧表示のみ |
-| `scripts/validate.py` | 検証スクリプト（T1-4 初版、T2・T3・Issue #5・Issue #6・Issue #7 で拡張）。坊・区域・施設・外郭城門・街路・水系・北里（三曲）・寺塔記／両京新記出典・公開データ・表示件数・FTP範囲など |
+| `scripts/validate.py` | 検証スクリプト（T1-4 初版、T2・T3・Issue #5・Issue #6・Issue #7・Issue #8 で拡張）。坊・区域・施設・外郭城門・街路・水系・北里（三曲）・寺塔記／両京新記出典・類編長安志出典・公開データ・表示件数・FTP範囲など |
 | `index.html` / `css/style.css` / `js/app.js` | 地図表示（T1-5、T2-3/T2-4、T3-1、Issue #5・#6・#7 拡張）。SVG、パン・ズーム、スケールバー、施設マーカー、外郭城門の常時表示と門名ラベル、街路・水系レイヤー、北里（三曲）レイヤー（三曲模式帯・人物31名・レイヤー切替・人物/区画カード・出典追加）、既存施設カードへの『寺塔記』『両京新記』出典節と検索タグ、検索 |
 | `guide.html` / `css/guide.css` | はじめに・使い方ガイド（T3-2、Issue #6・#7 拡張）。概要・確定値・使い方・画面の見方・確度・109坊校注・北里（三曲）の見方・『寺塔記』『両京新記』出典の見方・出典と注意 |
 | `js/search_norm.js` | 検索用の字形正規化（T2-4）。太平寰宇記プロジェクトの方式を参考・出典明記 |
-| `js/public_data/` | 公開用ランタイム JSON（`fang`・`areas`・`places`・`streets`・`water`・`beili`・`external_sources` の7ファイル）。`data/` からの自動複製で手編集禁止 |
+| `js/public_data/` | 公開用ランタイム JSON（`fang`・`areas`・`places`・`streets`・`water`・`beili`・`external_sources`・`ruibian` の8ファイル）。`data/` からの自動複製で手編集禁止 |
 | `LICENSE` / `assets/ogp.png` / `assets/favicon.svg` | MITライセンス＋出典表記、OGP画像（1200×630）、favicon（T3-2） |
 | `assets/screenshots/phase1_t1-5.png` | T1-5 のスクリーンショット（全体表示） |
 | `assets/screenshots/phase2_*.png` | Phase 2 のスクリーンショット（全体・坊カード・施設カード・検索・中倍率） |
@@ -64,6 +68,7 @@
 | `assets/screenshots/issue5_*.png` | Issue #5 のスクリーンショット（全体の外郭城門ラベル・城門カード・検索） |
 | `assets/screenshots/issue6_*.png` | Issue #6 のスクリーンショット（全体・平康坊の北里拡大・北里人物カード・検索「保唐寺」） |
 | `assets/screenshots/issue7_*.png` | Issue #7 のスクリーンショット（全体・『寺塔記』出典付きカード・『両京新記』出典付きカード・検索） |
+| `assets/screenshots/issue8_*.png` | Issue #8 のスクリーンショット（全体・『類編長安志』出典付き施設カード・坊カード・検索・ガイド） |
 
 ## 座標系
 
@@ -302,11 +307,11 @@ Phase 2 は 2026-12-29 に実装・検証まで完了し、commit `bc2ef03` と�
 ### T3-3 検証スクリプト完成・公開データ・FTPスクリプト
 
 - `js/public_data/` を新設。`data/` は編集・生成の正本として FTP 公開対象から除外し、実行時に地図が読むランタイム JSON（Phase 3 時点は `fang.json`・`areas.json`・`places.json`・`streets.json`・`water.json` の5ファイル。Issue #6 で `beili.json` を加えた6ファイル）だけを `scripts/build_public.py` がバイト単位で複製します。`js/app.js` は `js/public_data/*.json` を fetch します。
-- `scripts/validate.py` を Phase 3 対応に拡張し、Issue #5 で外郭城門・表示名のチェック、Issue #6 で北里（三曲）のチェック、Issue #7 で『寺塔記』『両京新記』出典のチェックを追加しました（現在 **41チェック**）。既存の Phase 1・2 チェック（区域10・坊109・施設700・未配置14・原文照合・UI配線）に加え、街路5・水系7の必須項目・原文照合・形状・幅・確度・格子整合・件数、外郭城門10門の原文・壁辺・街路軸整合・確度・根拠・表示名、北里（三曲）の生成マーカー・三曲3区画・人物31名・エピソード60件・『北里志』原文句と和訳JSONの照合・和訳行アンカー・菩提寺（保唐寺）への出典追加・仕様との一致、`js/public_data/` 6ファイルのバイト一致、確定値と `index.html`/`guide.html`/`README.md` の表示件数一致・古い件数/表現の不在、両ページの canonical/OGP/Twitter/favicon/noscript、`LICENSE` の出典表記、FTPホワイトリストと `--dry-run` の一覧を検証します。
+- `scripts/validate.py` を Phase 3 対応に拡張し、Issue #5 で外郭城門・表示名のチェック、Issue #6 で北里（三曲）のチェック、Issue #7 で『寺塔記』『両京新記』出典のチェック、Issue #8 で『類編長安志』出典のチェックを追加しました（現在 **44チェック**）。既存の Phase 1・2 チェック（区域10・坊109・施設700・未配置14・原文照合・UI配線）に加え、街路5・水系7の必須項目・原文照合・形状・幅・確度・格子整合・件数、外郭城門10門の原文・壁辺・街路軸整合・確度・根拠・表示名、北里（三曲）の生成マーカー・三曲3区画・人物31名・エピソード60件・『北里志』原文句と和訳JSONの照合・和訳行アンカー・菩提寺（保唐寺）への出典追加・仕様との一致、`js/public_data/` 6ファイルのバイト一致、確定値と `index.html`/`guide.html`/`README.md` の表示件数一致・古い件数/表現の不在、両ページの canonical/OGP/Twitter/favicon/noscript、`LICENSE` の出典表記、FTPホワイトリストと `--dry-run` の一覧を検証します。
 - `scripts/ftp_upload.py` をホワイトリスト方式で新設。公開先は `/public_html/hobby/史書/長安志/map`、対象はルートの `index.html`・`guide.html`・`LICENSE` と `css/`・`js/`（`js/public_data/` を含む）・`assets/` のみで、`data/`・`scripts/`・`README.md`・`TASKS.md`・`DESIGN.md`・`AGENTS.md`・`../原文`・`../和訳`・`../解説`・`../長安地図.pdf` は走査対象外です。認証情報は環境変数 `FTP_HOST` / `FTP_USER` / `FTP_PASS`（`FTP_PORT` は任意）からのみ読みます。`--dry-run` は接続せず対象一覧のみ表示します。
 - `--dry-run` 実行結果（2026-12-29、接続なし）: 24ファイル・8.84MB。内訳はルート3（`index.html`・`guide.html`・`LICENSE`）、`css/` 2、`js/` 7（`app.js`・`search_norm.js`・`public_data/` 5）、`assets/` 12（favicon・ogp・screenshots 10）。`data/`・`scripts/`・Markdown・親フォルダは一覧に含まれません。
 - 実アップロード結果（2026-12-29、所有者の公開指示）: Phase 3 を commit `f71b13b` として push 後、`scripts/ftp_upload.py` を実実行して24ファイル・9,265,327 bytes を `/public_html/hobby/史書/長安志/map` へアップロードしました。リモートサイズ照合は **24/24 一致**です。
-- 検証結果（2026-12-29 時点、Issue #7 適用後）: **41チェックすべて OK、エラー 0件**。坊109（東54・西55）、区域10、施設700（坊内540・区域160、外郭城門10を含む）／未配置14、街路5・水系7、北里（三曲）3区画・人物31名・エピソード60件・既存施設への出典追加1件、『寺塔記』11施設・『両京新記』71施設の出典（82施設・原文句172件）。
+- 検証結果（2026-12-30 時点、Issue #8 適用後）: **44チェックすべて OK、エラー 0件**。坊109（東54・西55）、区域10、施設700（坊内540・区域160、外郭城門10を含む）／未配置14、街路5・水系7、北里（三曲）3区画・人物31名・エピソード60件・既存施設への出典追加1件、『寺塔記』11施設・『両京新記』71施設の出典（82施設・原文句172件）、『類編長安志』出典147件（施設72・坊75、対応143・推定同定（要確認）4、原文句147＝対応記載146・新説1）。
 - 公開確認（2026-12-29、Phase 3 公開時点）: 公開URL `https://aki-asahi.com/hobby/史書/長安志/map/index.html` は ready で、街路5本・水系7本を描画し、清明渠カードも開けました。`guide.html` は確定値カード・目次・ヒーロー画像が表示されました。両ページともコンソールエラー0です。相対リンク `../和訳/巻6.html`〜`../和訳/巻10.html` はすべて HTTP 200、`LICENSE`・`assets/ogp.png`・`assets/favicon.svg`・`js/public_data/*.json` も HTTP 200 を確認しました。
 - 未解決・要確認（T3-3/T3-4）: コンテンツ上の未確定事項（T3-1 の模式化の範囲、109坊説・補完3坊、Phase 1 からの坊配置・入苑/曲江の扱い）は従来どおりで、公開をブロックしません。ポータル掲載は所有者/Muse側です。
 
@@ -445,6 +450,37 @@ GitHub Issue #7「『寺塔記』『両京新記』出典の追加」に対応�
 - Issue #7 スクリーンショット: `assets/screenshots/issue7_overview.png`（全体）、`assets/screenshots/issue7_sitaji_card.png`（『寺塔記』出典付きカード・大興善寺、坊名の食い違いの校注と壁画記載）、`assets/screenshots/issue7_ryokyo_card.png`（『両京新記』出典付きカード・西明寺）、`assets/screenshots/issue7_search.png`（検索「大興善寺」→『寺塔記』出典タグ付き結果と出典付きカード）、`assets/screenshots/issue7_guide_values.png`（ガイドの確定値カード・『寺塔記』『両京新記』出典）。
 - 未解決・要確認（Issue #7）: 同定区分・「推定同定（要確認）」「坊名の食い違い」は両書の GIS 対応表の注記に従ったもので、推定同定の当否は断定しません。『両京新記』の大莊嚴寺・大總持寺は和平坊（place-0696・place-0697）と永陽坊（place-0698・place-0699）の2件にGIS項目があるため、本層では永陽坊側（place-0698・place-0699）に対応させ、両方の原文行を掲載した上で要確認としています。GIS未収録の施設（『両京新記』寺観14件・邸宅官署20件、『寺塔記』寺院施設17件）は追加候補一覧のとおりで、マーカー新設は別途判断です。和訳リンクは `../../寺塔記/index.html#L###`・`../../両京新記/index.html#L###` で出力しており、公開URLの配置（`.../寺塔記/index.html`・`.../両京新記/index.html`）では解決しますが、ローカルの `../../寺塔記/`・`../../両京新記/` には `index.html` がなく実ページは `和訳/index.html` のため、ローカル確認時の遷移にのみ注意が必要です。
 
+## Issue #8 『類編長安志』出典の追加（元代の増補・二次編纂・既存施設／坊カードへの出典追加・ローカル実装・検証済み）
+
+GitHub Issue #8「『類編長安志』出典の追加」に対応し、元・駱天驤『類編長安志』（宋敏求『長安志』を増補・類編した元代の書＝元代の増補・二次編纂）の対応記載を、『長安志』由来の既存の施設カード（72件）と坊カード（75件）の計**147件**に出典節として追加しました（Issue #7 の external_sources 方式を拡張した別データ `data/ruibian.json`）。**新規マーカーは置いていません**（施設700件・坊109・北里31名・寺塔記/両京新記82施設は不変）。2026-12-30 時点ではローカル実装・検証までで、commit・push・FTP は所有者の公開指示待ちです。`../../類編長安志/`（類編長安志プロジェクト）は読み取り専用の参照元であり、編集していません。
+
+### 出典追加の確定値（『類編長安志』由来・元代の増補・新規マーカーなし）
+
+- **『類編長安志』出典 147件**（依拠: `../../類編長安志/解説/GIS対応表*.json` 10ファイルの合計。893件＝本表788・坊105のうち、対応・推定同定の対象）:
+  - **施設カード 72件**: 巻首・卷一（太極殿・含元殿・國子監・太學・曲江 等）、卷二（皇城・大明宮・興慶宮の殿楼、太極門・承天門・丹鳳門・玄武門、掖庭宮）、卷三（明堂・辟雍・靈臺・太液池・興慶池・凌煙閣・勤政務本樓・花萼相輝樓）、卷四（太平公主宅・沉香亭・芙蓉園・東市・西市）、卷五（大莊嚴寺・崇聖寺・保壽寺・興福寺・大薦福寺・楚國寺・招福寺・資聖寺・光宅寺・崇濟寺・玄法寺・青龍寺・大雲經寺・總持寺・法壽尼寺ほか寺觀42）、卷九（龍堂・長生殿・杏園 等）。
+  - **坊カード 75件**（卷二の坊一覧 L0116・L0117: 開明坊・平康坊・善和坊・通化坊・輔興坊・延康坊・永陽坊 ほか）。
+  - 同定区分: **対応143件**・**推定同定（要確認）4件**（漢明堂 place-0664、漢辟雍 place-0663、漢靈臺餘阯 place-0661、掖庭 place-0037）。推定同定は「対応すると見られる（推定同定・要確認）」と明記し、断定しません。
+  - 原文句 147件（**対応記載146・新説1**）。**新説（駱氏の増補）**＝原文の行に「新説曰」とある記載（例: 靈應觀・place-0306、卷五 L0700「靈應觀新説曰：在府城市北街，宋迎祥觀，大元丙子始改」）は「新説（駱氏の増補）」タグで区別し、『長安志』本文の記載と区別しています。
+  - 和訳行アンカーは `../../類編長安志/index.html#L###`〜`#L####`（例: `#L0571`）。原文句は行対応表・和訳JSONの `original` に部分文字列として照合済みで、原文の表記はそのままです。
+- **GIS未収録 723件**（本表694・坊29）は今回マーカーを新設せず、分類別の追加候補（全43分類＋分類なし4）として一覧化します:
+  - 本表694件: 隋唐碑刻 75／陵 62／寺觀 41／宮殿 40／勝遊 40／墓 35／宋金元 33／紀異 32／華清宮 30／數目故事 22／山 21／辨惑 19／殿 18／池沼 18／苑囿 15／原 13／堂 12／亭 12／渠 12／周秦漢魏 11／臺榭 10／雜題 10／園 9／法帖 9／街 8／樓閣 7／宅 7／水 7／陂澤 6／鎮 6／驛 6／闕 6／古跡 6／關塞 5／冢 5／郊社 4／市 4／里 4／橋 4／都城 3／堡 2／官署 1／（分類なし）4
+  - 坊29件: 安德坊・修業坊・廣德坊・新寧坊・常和坊・教化坊・修德坊・客户坊・大寧坊・興寧坊・安喜坊・永達坊・道德坊・崇德坊・懷真坊・廷福坊・光德坊・延壽坊・頒政坊・善政坊・懷遠坊・長壽坊・嘉會坊・通執坊・淳化坊・懷德坊・群賢坊・居德坊・脩真坊
+  - 対象外の区域対応13件（area-* 9区域: 興慶宮・曲江・外郭城・皇城・宮城・大明宮・芙蓉園・東市・西市）は区域カードが無いため今回の出典追加には含めていません（要確認）。
+- **原文照合**: `scripts/generate_ruibian.py` が `data/ruibian_spec.json` を編集元に、`../../類編長安志/原文/行対応表.json`・`../../類編長安志/和訳/類編長安志_和訳.json` を読み、全原文句が行対応表の該当行と和訳JSONの `original` に部分文字列として存在すること、GIS対応表の status との一致、推定同定の「と見られる／要確認」、新説の区分を確認してから `data/ruibian.json` を生成します（不一致なら生成中止）。原文の表記はそのままです。
+
+### 地図 UI・検索・表示
+
+- 既存の施設カード（`showPlaceInfo`）の『寺塔記』『両京新記』（Issue #7）に続いて、**坊カード（`showFangInfo`）** にも『類編長安志』の出典節（`.ext-section.ext-ruibian`）を追加します。節には出典タグ（赤紫 `ext-ruibian`、「『類編長安志』由来 — 元代の考訂・増補（二次編纂）。既存カードへの出典追加」）、見出し「『類編長安志』の記載: ○○」、同定区分バッジ（推定同定は朱色 `.is-uncertain`）、対応の説明、原文句カード（巻・行ID・対応記載／新説（駱氏の増補）タグ `.ruibian-kind`・原文句・和訳行アンカーリンク `.ext-link`、`../../類編長安志/index.html#L####`）を表示します。**地図に新しいマーカーは置きません**。
+- 凡例の『寺塔記』『両京新記』の節に『類編長安志』の色見本（赤紫 `.legend-ext-swatch.ext-ruibian`、施設72・坊75、147件）を追加し、`#ext-zoom-legend` を「『寺塔記』『両京新記』『類編長安志』出典: …」に更新しました。
+- 検索: 施設の検索対象に『類編長安志』の出典（書名・原文句・関係説明）を、坊の検索対象にも『類編長安志』の出典を追加し、結果の施設・坊に「『類編長安志』出典」タグ（`.search-ext-tag`）と副題を表示します（例:「大莊嚴寺」「總持寺」「靈應觀」「太極殿」「平康坊」）。
+- ヘッダー件数表示（`#stats`）に「『類編長安志』出典 147件」を追加しました。guide.html には確定値カード1枚（`is-ruibian`、147件）、ヒーロー件数1個（`hero-stat-ruibian`）、確度の読み方の `reading-card.is-ruibian`、見どころの `highlight-ruibian`、注意の `note-card`、`callout-ruibian`、出典チップ1件、検索ヒント4語（大莊嚴寺・靈應觀・太極殿・平康坊）を追加しました。
+- `scripts/validate.py` に Issue #8 のチェック4本（生成・スキーマ・件数・新規マーカーなし／GIS対応表との一致・推定同定・新説の区分／全原文句の原文・和訳JSON照合と和訳行アンカー／仕様との一致）を追加し、表示件数を同期しました。検証結果は **44チェックすべて OK、エラー 0件**、`scripts/build_public.py --check` は8ファイル一致です。
+
+### スクリーンショット・未解決
+
+- Issue #8 スクリーンショット: `assets/screenshots/issue8_overview.png`（全体・凡例に『類編長安志』節）、`assets/screenshots/issue8_card.png`（『類編長安志』出典付き施設カード・大莊嚴寺）、`assets/screenshots/issue8_fang_card.png`（『類編長安志』出典付き坊カード・平康坊）、`assets/screenshots/issue8_search.png`（検索「大莊嚴寺」→『類編長安志』出典タグ付き結果）、`assets/screenshots/issue8_guide_values.png`（ガイド確定値カード・『類編長安志』147件）。
+- 未解決・要確認（Issue #8）: 『類編長安志』は元・駱天驤の増補・類編（元代の増補・二次編纂）であり、同時代の記録ではありません（出典タグ・凡例・ガイドに明記）。原文は識典古籍 OCR（CADAL02086789・暫定底本）に基づくため、原文の一部に OCR 由来の文字（例: 「卷」の「巻」など異体字）が含まれますが、原文照合は行対応表・和訳JSONの `original` と完全一致する部分文字列で行っており、表記は書き換えていません。区域対応9区域（area-*）はカードが無いため出典追加の対象外です。『類編長安志』フォルダは編集していません。
+
 ## 検証・表示
 
 ```powershell
@@ -467,14 +503,18 @@ python -X utf8 scripts/generate_beili.py
 # 『寺塔記』『両京新記』出典データの再生成（data/external_sources_spec.json を編集した場合のみ。両書の原文・和訳と照合）
 python -X utf8 scripts/generate_external_sources.py
 
-# 検証（Issue #7 拡張: 41チェック）
+# 『類編長安志』出典データの再生成（data/ruibian_spec.json を編集した場合のみ。類編長安志の原文・和訳・GIS対応表と照合）
+python -X utf8 scripts/generate_ruibian.py
+
+# 検証（Issue #8 拡張: 44チェック）
 python -X utf8 scripts/validate.py
 
 # FTPアップロード一覧の確認（接続なし）
 python -X utf8 scripts/ftp_upload.py --dry-run
 ```
 
-- 検証結果（2026-12-29 時点、Issue #7 適用後）: **41チェックすべて OK、エラー 0件**。坊109（東54・西55）、区域10、施設700（坊内540・区域160、外郭城門10を含む）／未配置14、主要街路5（高2・中3）、水系7（中4・低3）、北里（三曲）3区画（確度 中2・低1）・人物31名（妓女19・假母2・客・官人・文人10／確度 中6・低25）・エピソード60件・既存施設への出典追加1件（菩提寺＝保唐寺）、『寺塔記』出典11施設・『両京新記』出典71施設、出典合計82施設（原文句172件、新規マーカーなし・places 700件／beili 31名は不変）。
+- 検証結果（2026-12-30 時点、Issue #8 適用後）: **44チェックすべて OK、エラー 0件**。坊109（東54・西55）、区域10、施設700（坊内540・区域160、外郭城門10を含む）／未配置14、主要街路5（高2・中3）、水系7（中4・低3）、北里（三曲）3区画（確度 中2・低1）・人物31名（妓女19・假母2・客・官人・文人10／確度 中6・低25）・エピソード60件・既存施設への出典追加1件（菩提寺＝保唐寺）、『寺塔記』出典11施設・『両京新記』出典71施設、出典合計82施設（原文句172件）、『類編長安志』出典147件（施設72・坊75、対応143・推定同定（要確認）4、原文句147）・新規マーカーなし（places 700件／beili 31名は不変）。
+- `scripts/ftp_upload.py --dry-run`（接続なし・未アップロード）: **44ファイル・18.34 MB**（Issue #7 の38ファイルに `js/public_data/ruibian.json` と `issue8_*.png` 5枚を追加）。`data/`・`scripts/`・Markdown・親フォルダは一覧に含まれません。実際の commit・push・FTP は所有者の指示待ちです。
 - `scripts/ftp_upload.py --dry-run`（接続なし・未アップロード）: **38ファイル・15.78 MB**（Issue #6 の32ファイルに `js/public_data/external_sources.json` と `issue7_*.png` 5枚を追加）。`data/`・`scripts/`・Markdown・親フォルダは一覧に含まれません。
 - 公開（2026-12-29、所有者の公開指示・Muse 検証済み）: commit `fe75154` を push し、`scripts/ftp_upload.py` を実実行して38ファイル・15.78 MB を `/public_html/hobby/史書/長安志/map` へアップロードしました。リモートサイズ照合は **38/38 一致**です。公開URL `https://aki-asahi.com/hobby/史書/長安志/map/index.html` は HTTP 200・ready で、施設マーカー700・北里人物31・外郭城門10（新規マーカーなし）、ヘッダー「『寺塔記』『両京新記』出典 82施設」、凡例の『寺塔記』『両京新記』節を確認、コンソールエラー0。検索「大興善寺」→『寺塔記』出典タグ付き結果→大興善寺カードの『寺塔記』節（坊名の食い違い（要確認）・壁画記載・原文句7）、「西明寺」→西明寺カードの『両京新記』節（原文句2）、「化度寺」→化度寺カード（原文句2）を確認。和訳リンク `../../寺塔記/index.html#L017` は `https://aki-asahi.com/hobby/史書/寺塔記/index.html#L017` に解決し HTTP 200（タイトル「寺塔記 和訳・解説」、`data-line-id="L017"`「寺は『大興』の二字を取った。原文寺取大興兩字。」）、`../../両京新記/index.html#L073` は `https://aki-asahi.com/hobby/史書/両京新記/index.html#L073` に解決し HTTP 200（タイトル「兩京新記 和訳・解説」、`data-line-id="L073"` を確認）。`guide.html` は確定値カード12枚（is-ext 3）・ヒーロー12・reading-card.is-ext 1・画像読み込み正常。主要ファイル（`index.html`・`guide.html`・`LICENSE`・`js/app.js`・`js/public_data/external_sources.json`（82施設・寺塔記11・両京新記71・原文句172・壁画記載11施設）・CSS・`issue7_*.png` 5枚）は HTTP 200 です。ポータルと『寺塔記』『両京新記』フォルダは編集していません。
 - 検証内容: 区域の必須フィールド・形状・外郭内包（大明宮・芙蓉園は設計上の例外）・区域相互の重なりなし／坊の必須フィールド・ID一意・件数・街別件数・格子位置の過不足・重複・`part`・`street=col`／坊どうしの全ペア重なりなし／全坊の外郭内包／代表矩形・丹鳳門街幅の格子整合／`fang_source.json` との対応／坊×区域の重なりが許容した「興慶坊×興慶宮」のみであること／`places.json` の生成スクリプト・抽出仕様・自動生成マーカー・スキーマ・選択基準／施設レコードの必須項目・ID連番・種別・確度・rx/ry・並び順／`source_text` の原文照合／fang・area 参照と矩形内包／外郭城門10門の名称・並び・巻/行・`source_text`・壁辺・街路軸整合・確度・根拠・表示名と原文表記の校注・任意門の不在／未配置エントリの必須項目・原文照合／counts メタデータと実数の整合／街路5・水系7の生成マーカー・スキーマ・必須項目・ID/名称/幅/確度・形状（全線破線の推定経路）・外郭±800m範囲・`source_text`/`additional_sources` の原文照合・仕様ID一致／北里（三曲）の生成マーカー・スキーマ・層/枠/三曲3区画（南曲・中曲・北曲の帯・確度 中〜低）・人物31名の役割/確度/曲別配置/エピソード60件・全原文句の『北里志』行対応表と和訳JSONの原文への部分文字列照合・和訳行アンカー`../../北里志/index.html#L###`・菩提寺（place-0242）＝保唐寺の出典追加1件と重複マーカーなし・`beili_spec.json` との一致／『寺塔記』『両京新記』出典の生成マーカー・スキーマ・件数（寺塔記11・両京新記71・合計82・原文句172・壁画記載11施設）・同定区分・全原文句の両書の行対応表と和訳JSONへの部分文字列照合・和訳行アンカー`../../寺塔記/index.html#L###`・`../../両京新記/index.html#L###`・仕様との一致・新規マーカーなし（places 700件・beili 31名の不変）／`js/public_data/` 7ファイルのバイト一致と余分なし／UI・検索・レイヤー配線（外郭城門の常時表示・門名ラベル・`逺→遠` 正規化・note 検索・北里レイヤー切替・人物/区画カード・和訳行アンカー・出典タグ・既存施設カードの『寺塔記』『両京新記』出典節・検索タグ・『寺塔記』『両京新記』出典の文字列）／両ページの canonical・OGP・Twitter・favicon・noscript・ガイド見出し／`LICENSE` の MIT と出典表記／確定値と index・guide・README の表示件数（北里の内訳と別レイヤー明記を含む）・古い表現の不在／FTPホワイトリスト・禁止パス除外・`--dry-run` 一覧。
@@ -489,6 +529,7 @@ python -X utf8 scripts/ftp_upload.py --dry-run
 - 和訳: `../和訳/巻N.html`
 - 北里（三曲）レイヤー: 唐・孫棨『北里志』（`../../北里志/`、読み取り専用）。原文は `../../北里志/原文/行対応表.json`、和訳は `../../北里志/和訳/北里志_和訳.json` と `../../北里志/index.html#L###`（行アンカー）を参照し、`../原文`・`../和訳` の『長安志』とは別出典・別レイヤーとして扱います。
 - 既存施設への出典追加: 唐・段成式『寺塔記』（寺塔記プロジェクト、`../../寺塔記/`、読み取り専用。原文は `../../寺塔記/原文/行対応表.json`、和訳は `../../寺塔記/和訳/寺塔記_和訳.json` と `../../寺塔記/index.html#L###`）と唐・韋述『両京新記』（両京新記プロジェクト、`../../両京新記/`、読み取り専用。原文は `../../両京新記/原文/行対応表.json`、和訳は `../../両京新記/和訳/兩京新記_和訳.json` と `../../両京新記/index.html#L###`）。対応する既存施設カードへの出典節の追加（82施設）のみで、新規マーカーは置きません。原文の表記は書き換えず、推定同定・坊の帰属の食い違いは「と見られる」「要確認」と明記します。GIS対応表と同様、`../../寺塔記/`・`../../両京新記/` フォルダは編集・FTP公開しません。
+- 既存の施設・坊カードへの出典追加（元代の増補）：元・駱天驤『類編長安志』（類編長安志プロジェクト、`../../類編長安志/`、読み取り専用。原文は `../../類編長安志/原文/行対応表.json`、和訳は `../../類編長安志/和訳/類編長安志_和訳.json` と `../../類編長安志/index.html#L####`、GIS対応表は `../../類編長安志/解説/GIS対応表*.json`）。『長安志』を増補・類編した元代の書（元代の増補・二次編纂）で、同時代の記録とは出典レイヤーを分けます。対応する既存の施設カード72件・坊カード75件（147件）への出典節の追加のみで、新規マーカーは置きません。原文の表記は書き換えず、推定同定は「対応すると見られる（推定同定・要確認）」、新説（駱氏の増補）は kind=新説 で区別します。`../../類編長安志/` フォルダは編集・FTP公開しません。
 - 解説: `../解説/`
 - 参考図: `../長安地図.pdf`（坊配置の参考。座標の根拠にはしない）
 - 各データレコードには必ず `vol`（巻数）と `source_text`（原文の該当句）を持たせます。区域・坊の推定位置には `confidence`・`basis`・`note` を付けます。
@@ -507,20 +548,21 @@ python -X utf8 scripts/ftp_upload.py --dry-run
 | 坊内・区域内の施設 | `data/places.json`（自動生成）／編集元 `data/places_specs/` | T2-1/T2-2 で作成済み |
 | 主要街路 | `data/streets.json`（自動生成）／編集元 `data/streets_spec.json` | T3-1 で作成済み（5本） |
 | 水系 | `data/water.json`（自動生成）／編集元 `data/water_spec.json` | T3-1 で作成済み（7本） |
-| 公開用ランタイム JSON | `js/public_data/`（自動複製・手編集禁止） | T3-3 で作成済み（Issue #6 で6ファイル・Issue #7 で7ファイルに拡張） |
+| 公開用ランタイム JSON | `js/public_data/`（自動複製・手編集禁止） | T3-3 で作成済み（Issue #6 で6ファイル・Issue #7 で7ファイル・Issue #8 で8ファイルに拡張） |
 | はじめに・出典・注意 | `guide.html`／`LICENSE` | T3-2 で作成済み |
 | 巻別目次・唐長安城関係巻の一覧 | `data/volumes.md` | T0-2 で作成済み |
-| 検証結果・確定値チェック | `scripts/validate.py` | T1-4 で初版、T2 で施設・UI/検索、T3 で街路・水系・公開データ・表示件数・FTP範囲、Issue #5 で外郭城門・門名ラベル・表示名、Issue #6 で北里（三曲）、Issue #7 で『寺塔記』『両京新記』出典まで拡張済み（41チェック） |
+| 検証結果・確定値チェック | `scripts/validate.py` | T1-4 で初版、T2 で施設・UI/検索、T3 で街路・水系・公開データ・表示件数・FTP範囲、Issue #5 で外郭城門・門名ラベル・表示名、Issue #6 で北里（三曲）、Issue #7 で『寺塔記』『両京新記』出典、Issue #8 で『類編長安志』出典まで拡張済み（44チェック） |
 | 外郭城門10門 | `data/places.json`（自動生成）／編集元 `data/places_specs/areas.json` | Issue #5 で追加・公開済み（2026-12-29、commit `dda9b7e`・FTP 27ファイル） |
 | 北里（三曲）レイヤー | `data/beili.json`（自動生成）／編集元 `data/beili_spec.json` | Issue #6 で追加・公開済み（2026-12-29、commit `5f6283c`・FTP 32ファイル） |
 | 『寺塔記』『両京新記』出典（既存施設カードへの出典追加） | `data/external_sources.json`（自動生成）／編集元 `data/external_sources_spec.json` | Issue #7 で追加・公開済み（2026-12-29、commit `fe75154`・FTP 38ファイル） |
+| 『類編長安志』出典（既存の施設・坊カードへの出典追加・元代の増補） | `data/ruibian.json`（自動生成）／編集元 `data/ruibian_spec.json` | Issue #8 で追加・ローカル検証済み（未 commit・未 FTP。公開は所有者の指示待ち） |
 
 ## データ生成・公開ルール
 
-- データは手書きの JS に埋め込まず、JSON を正として生成します。生成ファイルには「自動生成・手編集禁止」の注記を入れます（`data/fang.json`・`data/places.json`・`data/streets.json`・`data/water.json`・`data/beili.json`・`data/external_sources.json`）。
-- `data/places.json` を更新するときは `data/places_specs/` を編集し、`python -X utf8 scripts/generate_places.py` で再生成します。`data/streets.json`・`data/water.json` は `data/streets_spec.json`・`data/water_spec.json` を編集し、`python -X utf8 scripts/generate_linear.py` で再生成します。`data/beili.json` は `data/beili_spec.json` を編集し、`python -X utf8 scripts/generate_beili.py` で再生成します（『北里志』原文・和訳JSONと照合）。`data/external_sources.json` は `data/external_sources_spec.json` を編集し、`python -X utf8 scripts/generate_external_sources.py` で再生成します（『寺塔記』『両京新記』の原文・和訳JSONと照合）。生成時に全 `source_text` を原文と照合し、不一致があれば書き出しません。
-- `data/` のランタイム JSON を更新したら `python -X utf8 scripts/build_public.py` で `js/public_data/` に複製し、`--check` と `scripts/validate.py` で一致を確認します。`js/public_data/` は手編集禁止です（`js/public_data/external_sources.json` は `data/external_sources.json` のバイト一致コピー）。
+- データは手書きの JS に埋め込まず、JSON を正として生成します。生成ファイルには「自動生成・手編集禁止」の注記を入れます（`data/fang.json`・`data/places.json`・`data/streets.json`・`data/water.json`・`data/beili.json`・`data/external_sources.json`・`data/ruibian.json`）。
+- `data/places.json` を更新するときは `data/places_specs/` を編集し、`python -X utf8 scripts/generate_places.py` で再生成します。`data/streets.json`・`data/water.json` は `data/streets_spec.json`・`data/water_spec.json` を編集し、`python -X utf8 scripts/generate_linear.py` で再生成します。`data/beili.json` は `data/beili_spec.json` を編集し、`python -X utf8 scripts/generate_beili.py` で再生成します（『北里志』原文・和訳JSONと照合）。`data/external_sources.json` は `data/external_sources_spec.json` を編集し、`python -X utf8 scripts/generate_external_sources.py` で再生成します（『寺塔記』『両京新記』の原文・和訳JSONと照合）。`data/ruibian.json` は `data/ruibian_spec.json` を編集し、`python -X utf8 scripts/generate_ruibian.py` で再生成します（『類編長安志』の原文・和訳JSON・GIS対応表と照合）。生成時に全 `source_text` を原文と照合し、不一致があれば書き出しません。
+- `data/` のランタイム JSON を更新したら `python -X utf8 scripts/build_public.py` で `js/public_data/` に複製し、`--check` と `scripts/validate.py` で一致を確認します。`js/public_data/` は手編集禁止です（`js/public_data/external_sources.json` は `data/external_sources.json` の、`js/public_data/ruibian.json` は `data/ruibian.json` の、それぞれバイト一致コピー）。
 - 公開ファイルはホワイトリスト方式（ルート `index.html`・`guide.html`・`LICENSE`、`css/`、`js/`［`js/public_data/` を含む］、`assets/`）のみです。`data/`・`scripts/`・Markdown・親フォルダ（`../原文`・`../和訳`・`../解説`・`../長安地図.pdf`）は公開対象に含めません。FTPスクリプトは `scripts/ftp_upload.py`、確認は `python -X utf8 scripts/ftp_upload.py --dry-run`（接続なし）。
-- FTP アップロード・git commit・push は、所有者の明示指示があるまで行いません。Phase 0（`1187702`）・Phase 1（`c2038a0`）・Phase 2（`bc2ef03`）・Phase 3（`f71b13b`）・Issue #5（`dda9b7e`）・Issue #6（`5f6283c`）は許可済みで push 済み、Phase 3 と Issue #5 と Issue #6 と Issue #7 は 2026-12-29 に所有者の公開指示で FTP 公開済みです（Issue #6 は32ファイル・32/32 一致、Issue #7 は38ファイル・38/38 一致）。今後の更新・再アップロードは所有者の明示指示に従います。
+- FTP アップロード・git commit・push は、所有者の明示指示があるまで行いません。Phase 0（`1187702`）・Phase 1（`c2038a0`）・Phase 2（`bc2ef03`）・Phase 3（`f71b13b`）・Issue #5（`dda9b7e`）・Issue #6（`5f6283c`）は許可済みで push 済み、Phase 3 と Issue #5 と Issue #6 と Issue #7 は 2026-12-29 に所有者の公開指示で FTP 公開済みです（Issue #6 は32ファイル・32/32 一致、Issue #7 は38ファイル・38/38 一致）。**Issue #8 はローカル実装・検証済みで未 commit・未 push・未 FTP のため、公開は所有者の明示指示を待ちます。** 今後の更新・再アップロードは所有者の明示指示に従います。
 - FTP 認証情報は環境変数 `FTP_HOST` / `FTP_USER` / `FTP_PASS` から読む既存方式のみを使い、ファイル・ログ・報告には書きません。
 - 公開URL: https://aki-asahi.com/hobby/史書/長安志/map/index.html（ガイド: https://aki-asahi.com/hobby/史書/長安志/map/guide.html）

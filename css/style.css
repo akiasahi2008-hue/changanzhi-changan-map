@@ -438,6 +438,7 @@ html, body {
   position: absolute;
   right: 24px;
   bottom: 470px;
+  /* 凡例の高さに合わせて JS（updateMarkerScaleAndVisibility）が bottom を調整 */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -962,6 +963,33 @@ html, body {
 .ext-cite.ext-ryokyo .ext-cite-quote { border-left-color: #c39a5c; }
 .ext-link { color: #1f5f5a; font-weight: 600; }
 .ext-ryokyo .ext-link { color: #7a4f12; }
+/* Issue #8: 既存施設・坊カードへの『類編長安志』出典（元代の増補・二次編纂） */
+.source-tag.ext-source-tag.ext-ruibian {
+  border-left-color: #8a2f4a;
+  background: #f8e9ee;
+  color: #6d1f38;
+}
+.ext-section.ext-ruibian { border-top-color: #d9b3c0; }
+.ext-section.ext-ruibian .beili-section-heading { color: #6d1f38; }
+.ext-ruibian .ext-ident { background: #f8e9ee; border-color: #d9a3b5; color: #6d1f38; }
+.ext-ruibian .ext-ident.is-uncertain { background: #fbe9e2; border-color: #d9a48f; color: #8a3216; }
+.ext-ruibian .ext-cite { border-color: #e2c6cf; background: #fdf7f9; }
+.ext-ruibian .ext-cite-quote { border-left-color: #c27a92; }
+.ruibian-kind {
+  display: inline-block;
+  margin: 0 4px 0 0;
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 1px solid #cfa7b5;
+  background: #f6e6eb;
+  color: #6d1f38;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+.ruibian-kind.is-newsetu { background: #f7efe0; border-color: #d2b588; color: #6a4414; }
+.ext-ruibian .ext-link { color: #86264a; }
+.legend-ext-swatch.ext-ruibian { border-color: #8a2f4a; background: #f1cfd9; }
 /* 検索結果の出典タグ */
 .search-ext-tag {
   flex: 0 0 auto;
@@ -984,7 +1012,11 @@ html, body {
   font-size: 10px;
   line-height: 1.5;
   color: #5b4c3b;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
+.legend-ext .legend-ext-row { white-space: nowrap; }
+.legend-ext .legend-ext-note { white-space: normal; }
 .legend-ext .legend-heading { font-size: 10.5px; color: #1f4f4b; }
 .legend-ext-row { display: flex; align-items: center; gap: 5px; }
 .legend-ext-swatch {

@@ -52,7 +52,7 @@ PLACES_GENERATOR = ROOT / "scripts" / "generate_places.py"
 PLACES_SPEC_FILES = ["vol7.json", "vol8.json", "vol9.json", "vol10.json", "areas.json", "unplaced.json"]
 SOURCE_DIR = ROOT.parent / "原文"
 ALLOWED_KINDS = ["宮殿", "官署", "寺", "観", "邸宅", "市場", "祠廟", "池園", "門", "橋", "その他"]
-RUNTIME_FILES = ["fang.json", "areas.json", "places.json", "streets.json", "water.json", "beili.json", "external_sources.json"]
+RUNTIME_FILES = ["fang.json", "areas.json", "places.json", "streets.json", "water.json", "beili.json", "external_sources.json", "ruibian.json"]
 # Issue #6: 北里（三曲）レイヤー（『北里志』由来・別レイヤー）
 EXPECTED_BEILI_ZONES = [
     # (id, name, grade, confidence)
@@ -175,6 +175,54 @@ EXPECTED_FANG_MISMATCH = {
     "place-0149": ("靖恭坊", "靖善坊", "fang-005"),
     "place-0236": ("崇聖坊", "崇仁坊", "fang-024"),
 }
+# Issue #8: 既存施設・坊カードへの『類編長安志』出典追加（元代の増補・二次編纂。新規マーカーなし）
+RUIBIAN_JSON = ROOT / "data" / "ruibian.json"
+RUIBIAN_SPEC = ROOT / "data" / "ruibian_spec.json"
+RUIBIAN_GENERATOR = ROOT / "scripts" / "generate_ruibian.py"
+RUIBIAN_TRANSLATION_BASE = "../../類編長安志/index.html"
+RUIBIAN_ROOT = ROOT.parent.parent / "類編長安志"
+RUIBIAN_SOURCE_TABLE = RUIBIAN_ROOT / "原文" / "行対応表.json"
+RUIBIAN_TRANSLATION_JSON = RUIBIAN_ROOT / "和訳" / "類編長安志_和訳.json"
+RUIBIAN_GIS_DIR = RUIBIAN_ROOT / "解説"
+EXPECTED_RUIBIAN_ITEMS = 147
+EXPECTED_RUIBIAN_BY_KIND = {"place": 72, "fang": 75}
+EXPECTED_RUIBIAN_BY_STATUS = {"対応": 143, "推定同定（要確認）": 4}
+EXPECTED_RUIBIAN_BY_CITE_KIND = {"対応記載": 146, "新説": 1}
+EXPECTED_RUIBIAN_CITATIONS = 147
+EXPECTED_RUIBIAN_EST = ["place-0664", "place-0663", "place-0661", "place-0037"]
+EXPECTED_RUIBIAN_NEWSETS = ["place-0306"]
+EXPECTED_RUIBIAN_PLACE_IDS = {
+    "place-0001", "place-0010", "place-0013", "place-0014", "place-0032", "place-0037", "place-0039", "place-0047",
+    "place-0050", "place-0051", "place-0052", "place-0053", "place-0055", "place-0061", "place-0124", "place-0125",
+    "place-0126", "place-0157", "place-0164", "place-0179", "place-0196", "place-0203", "place-0213", "place-0222",
+    "place-0223", "place-0236", "place-0248", "place-0250", "place-0271", "place-0277", "place-0306", "place-0315",
+    "place-0323", "place-0336", "place-0341", "place-0350", "place-0351", "place-0364", "place-0370", "place-0420",
+    "place-0421", "place-0422", "place-0426", "place-0427", "place-0431", "place-0437", "place-0440", "place-0442",
+    "place-0443", "place-0473", "place-0487", "place-0489", "place-0490", "place-0492", "place-0495", "place-0500",
+    "place-0516", "place-0524", "place-0541", "place-0543", "place-0548", "place-0592", "place-0609", "place-0615",
+    "place-0625", "place-0639", "place-0661", "place-0663", "place-0664", "place-0687", "place-0697", "place-0698",
+}
+EXPECTED_RUIBIAN_FANG_IDS = {
+    "fang-003", "fang-007", "fang-009", "fang-010", "fang-011", "fang-012", "fang-014", "fang-015", "fang-016",
+    "fang-017", "fang-019", "fang-020", "fang-021", "fang-022", "fang-023", "fang-024", "fang-025", "fang-026",
+    "fang-027", "fang-029", "fang-030", "fang-031", "fang-032", "fang-033", "fang-034", "fang-036", "fang-037",
+    "fang-038", "fang-039", "fang-040", "fang-042", "fang-043", "fang-046", "fang-048", "fang-049", "fang-050",
+    "fang-051", "fang-052", "fang-053", "fang-055", "fang-056", "fang-057", "fang-058", "fang-062", "fang-063",
+    "fang-064", "fang-065", "fang-066", "fang-069", "fang-070", "fang-071", "fang-072", "fang-074", "fang-076",
+    "fang-079", "fang-080", "fang-082", "fang-083", "fang-084", "fang-085", "fang-086", "fang-087", "fang-088",
+    "fang-089", "fang-093", "fang-095", "fang-096", "fang-098", "fang-099", "fang-103", "fang-104", "fang-105",
+    "fang-107", "fang-108", "fang-109",
+}
+# GIS未収録（723件）の分類別一覧（README に必ず記載する語・件数）
+EXPECTED_RUIBIAN_UNLISTED_CATS = {
+    "隋唐碑刻": 75, "陵": 62, "寺觀": 41, "宮殿": 40, "勝遊": 40, "墓": 35, "宋金元": 33, "紀異": 32,
+    "華清宮": 30, "數目故事": 22, "山": 21, "辨惑": 19, "殿": 18, "池沼": 18, "苑囿": 15, "原": 13,
+    "堂": 12, "亭": 12, "渠": 12, "周秦漢魏": 11, "臺榭": 10, "雜題": 10, "園": 9, "法帖": 9,
+    "街": 8, "樓閣": 7, "宅": 7, "水": 7, "陂澤": 6, "鎮": 6, "驛": 6, "闕": 6, "古跡": 6,
+    "關塞": 5, "冢": 5, "郊社": 4, "市": 4, "里": 4, "橋": 4, "都城": 3, "堡": 2, "官署": 1,
+}
+EXPECTED_RUIBIAN_UNLISTED_ENTRIES = 694
+EXPECTED_RUIBIAN_UNLISTED_FANGS = 29
 
 EPS = 1e-6
 OUTER_MARGIN = 800.0
@@ -908,6 +956,8 @@ def check_ui_wiring(v: Validator) -> None:
             # Issue #7 既存施設カードへの『寺塔記』『両京新記』出典
             'id="ext-zoom-legend"', "legend-ext", "『寺塔記』", "『両京新記』", "82施設", "新規マーカーなし",
             "壁画・塑像", "推定同定", "要確認",
+            # Issue #8 既存施設・坊カードへの『類編長安志』出典
+            "『類編長安志』", "元代の増補", "施設72", "坊75", "147件", "新説",
         ):
             if needle not in html:
                 v.err(f"index.html に {needle} がない")
@@ -935,6 +985,11 @@ def check_ui_wiring(v: Validator) -> None:
             "ext-source-tag", "ext-section", "ext-ident", "ext-relation", "ext-art", "ext-citations", "ext-link",
             "出典追加", "search-ext-tag", "ext-zoom-legend", "ext-ryokyo", "ext-sitaji",
             "extSourceSection", "EXT_SOURCE_META",
+            # Issue #8 既存施設・坊カードへの『類編長安志』出典
+            "js/public_data/ruibian.json", "ruibianData", "ruibianByPlace", "ruibianByFang", "ruibianSourceSection",
+            "ruibianCitationNode", "ext-ruibian", "ruibian-section", "ruibian-kind",
+            ' "ruibian-kind is-newsetu"', "新説（駱氏の増補）", "対応記載",
+            "『類編長安志』", "元代の考訂・増補",
         ):
             if needle not in js:
                 v.err(f"js/app.js に {needle} がない")
@@ -957,7 +1012,9 @@ def check_ui_wiring(v: Validator) -> None:
                        ".beili-person-label", ".beili-cite", ".beili-episodes", ".beili-source-tag",
                        ".beili-place-citations", ".legend-beili", ".mark-beili", ".mark-beili-zone",
                        ".ext-section", ".ext-source-tag", ".ext-ident.is-uncertain", ".ext-relation", ".ext-art",
-                       ".ext-cite", ".ext-link", ".search-ext-tag", ".legend-ext", ".legend-ext-swatch"):
+                       ".ext-cite", ".ext-link", ".search-ext-tag", ".legend-ext", ".legend-ext-swatch",
+                       ".ext-source-tag.ext-ruibian", ".ext-section.ext-ruibian", ".ruibian-kind", ".ruibian-kind.is-newsetu",
+                       ".ext-ruibian .ext-link"):
             if needle not in css:
                 v.err(f"css/style.css に {needle} がない")
     v.end()
@@ -1992,8 +2049,246 @@ def check_external_sources(v: Validator, places_doc: dict) -> None:
     v.end()
 
 
+def check_ruibian(v: Validator, fang: dict, places_doc: dict) -> None:
+    """Issue #8: 既存施設・坊カードへの『類編長安志』出典追加（元代の増補・二次編纂。新規マーカーなし）。"""
+    v.begin("Issue #8 『類編長安志』出典: 生成スクリプト・スキーマ・件数（147件）・新規マーカーなし")
+    for path in (RUIBIAN_JSON, RUIBIAN_SPEC, RUIBIAN_GENERATOR):
+        if not path.exists():
+            v.err(f"必要なファイルがない: {path.relative_to(ROOT)}")
+    for path in (RUIBIAN_SOURCE_TABLE, RUIBIAN_TRANSLATION_JSON, RUIBIAN_GIS_DIR):
+        if not path.exists():
+            v.err(f"参照元がない: {path}")
+    doc = load_json(RUIBIAN_JSON) if RUIBIAN_JSON.exists() else None
+    spec = load_json(RUIBIAN_SPEC) if RUIBIAN_SPEC.exists() else None
+    if not isinstance(doc, dict) or not isinstance(spec, dict):
+        v.err("ruibian.json または ruibian_spec.json が読み込めない")
+        v.end()
+        return
+    place_by_id = {p["id"]: p for p in places_doc.get("places", [])}
+    fang_by_id = {f["id"]: f for f in fang.get("fangs", [])}
+    src_by_id = {r["line_id"]: r for r in load_json(RUIBIAN_SOURCE_TABLE)["rows"]} if RUIBIAN_SOURCE_TABLE.exists() else {}
+    trans_by_id = {r["line_id"]: r for r in load_json(RUIBIAN_TRANSLATION_JSON)["rows"]} if RUIBIAN_TRANSLATION_JSON.exists() else {}
+
+    if RUIBIAN_GENERATOR.exists():
+        gen_src = RUIBIAN_GENERATOR.read_text(encoding="utf-8")
+        for needle in ("ruibian_spec.json", "ruibian.json", "自動生成・手編集禁止", "類編長安志", "translation_base",
+                       "行対応表.json", "和訳", "推定同定（要確認）", "新説"):
+            if needle not in gen_src:
+                v.err(f"scripts/generate_ruibian.py に {needle!r} がない")
+    if not str(doc.get("_generated", "")).startswith("自動生成・手編集禁止"):
+        v.err("ruibian.json に自動生成・手編集禁止の注記がない")
+    if not isinstance(doc.get("_note"), str) or "新規マーカー" not in doc.get("_note", ""):
+        v.err("ruibian.json の _note に新規マーカーなしの説明がない")
+    if "元代" not in doc.get("_note", "") and "二次編纂" not in doc.get("_note", ""):
+        v.err("ruibian.json の _note に元代の増補・二次編纂の説明がない")
+    src = doc.get("source", {})
+    if src.get("name") != "類編長安志" or src.get("translation_base") != RUIBIAN_TRANSLATION_BASE or src.get("author") != "元・駱天驤":
+        v.err(f"ruibian.json source が 類編長安志 / 元・駱天驤 / {RUIBIAN_TRANSLATION_BASE} でない: {src!r}")
+    items = doc.get("items")
+    if not isinstance(items, list):
+        v.err("ruibian.json items がリストでない")
+        items = []
+    counts = doc.get("counts", {})
+    if counts.get("items") != EXPECTED_RUIBIAN_ITEMS or counts.get("items") != len(items):
+        v.err(f"ruibian 件数が {EXPECTED_RUIBIAN_ITEMS} / 実数 {len(items)} でない: {counts.get('items')!r}")
+    if counts.get("by_kind") != EXPECTED_RUIBIAN_BY_KIND:
+        v.err(f"ruibian by_kind が不一致: {counts.get('by_kind')!r}")
+    if counts.get("by_status") != EXPECTED_RUIBIAN_BY_STATUS:
+        v.err(f"ruibian by_status が不一致: {counts.get('by_status')!r}")
+    if counts.get("by_citation_kind") != EXPECTED_RUIBIAN_BY_CITE_KIND:
+        v.err(f"ruibian by_citation_kind が不一致: {counts.get('by_citation_kind')!r}")
+    cite_total = sum(len(i.get("citations", [])) for i in items if isinstance(i, dict))
+    if counts.get("citations") != EXPECTED_RUIBIAN_CITATIONS or cite_total != EXPECTED_RUIBIAN_CITATIONS:
+        v.err(f"ruibian 原文句数が {EXPECTED_RUIBIAN_CITATIONS} でない: counts={counts.get('citations')!r} 実数={cite_total}")
+    seen = set()
+    place_ids, fang_ids = set(), set()
+    for it in items:
+        gid = it.get("gis_id")
+        k = it.get("target_kind")
+        if gid in seen:
+            v.err(f"ruibian gis_id 重複: {gid}")
+        seen.add(gid)
+        if k == "place":
+            place_ids.add(gid)
+            if gid not in place_by_id:
+                v.err(f"ruibian place {gid} が places.json にない")
+            elif place_by_id[gid].get("name") != it.get("target_name"):
+                v.err(f"ruibian {gid}: target_name が places.json と不一致: {it.get('target_name')!r} != {place_by_id[gid].get('name')!r}")
+        elif k == "fang":
+            fang_ids.add(gid)
+            if gid not in fang_by_id:
+                v.err(f"ruibian fang {gid} が fang.json にない")
+            elif fang_by_id[gid].get("name") != it.get("target_name"):
+                v.err(f"ruibian {gid}: target_name が fang.json と不一致: {it.get('target_name')!r} != {fang_by_id[gid].get('name')!r}")
+        else:
+            v.err(f"ruibian {gid}: target_kind が不正: {k!r}")
+    if place_ids != EXPECTED_RUIBIAN_PLACE_IDS:
+        v.err(f"ruibian 施設 place_id が確定リストと不一致: missing={sorted(EXPECTED_RUIBIAN_PLACE_IDS - place_ids)} extra={sorted(place_ids - EXPECTED_RUIBIAN_PLACE_IDS)}")
+    if fang_ids != EXPECTED_RUIBIAN_FANG_IDS:
+        v.err(f"ruibian 坊 fang_id が確定リストと不一致: missing={sorted(EXPECTED_RUIBIAN_FANG_IDS - fang_ids)} extra={sorted(fang_ids - EXPECTED_RUIBIAN_FANG_IDS)}")
+    # 新規マーカーなし: 施設700件・坊109・北里31名の不変、既存の external_sources 82施設も不変
+    if len(places_doc.get("places", [])) != EXPECTED_PLACES_TOTAL:
+        v.err(f"places.json の施設数が {EXPECTED_PLACES_TOTAL} でない（新規マーカー禁止）: {len(places_doc.get('places', []))}")
+    if len(fang.get("fangs", [])) != EXPECTED_TOTAL:
+        v.err(f"fang.json の坊数が {EXPECTED_TOTAL} でない（新規マーカー禁止）: {len(fang.get('fangs', []))}")
+    if BEILI_JSON.exists():
+        bc = load_json(BEILI_JSON).get("counts", {})
+        if bc.get("persons") != 31 or bc.get("zones") != 3:
+            v.err(f"beili.json の人物/区画数が変わっている（新規マーカー禁止）: {bc.get('persons')}/{bc.get('zones')}")
+    if EXTERNAL_JSON.exists():
+        xc = load_json(EXTERNAL_JSON).get("counts", {})
+        if xc.get("places_total") != EXPECTED_EXTERNAL_PLACES:
+            v.err(f"external_sources.json の施設数が変わっている: {xc.get('places_total')!r}")
+    v.end()
+
+    # 2) 対応表との一致（対応143・推定同定（要確認）4）・推定同定の「と見られる／要確認」・新説の区別
+    v.begin("Issue #8 『類編長安志』出典: GIS対応表との一致（対応143・推定同定（要確認）4）・推定同定は「と見られる／要確認」・新説の区分")
+    gis_by_id: dict[str, set] = {}
+    gis_entry_count = 0
+    gis_unlisted = {}
+    gis_unlisted_fangs = 0
+    if RUIBIAN_GIS_DIR.exists():
+        for gf in sorted(RUIBIAN_GIS_DIR.glob("GIS対応表*.json")):
+            gd = load_json(gf)
+            for e in gd.get("entries", []):
+                if e.get("status") != "未収録":
+                    gis_by_id.setdefault(e.get("gis_id") or "", set()).add(e.get("status"))
+                    if not str(e.get("gis_id", "")).startswith("area-"):
+                        gis_entry_count += 1
+                else:
+                    cat = e.get("category") or "(none)"
+                    gis_unlisted[cat] = gis_unlisted.get(cat, 0) + 1
+            for e in gd.get("fang_entries", []):
+                if e.get("status") != "未収録":
+                    gis_by_id.setdefault(e.get("gis_id") or "", set()).add(e.get("status"))
+                else:
+                    gis_unlisted_fangs += 1
+        gis_targets = {gid for gid in gis_by_id if gid.startswith(("place-", "fang-"))}
+        if gis_targets != set(seen):
+            v.err(f"ruibian の対象が GIS対応表の対応・推定同定と一致しない: missing={sorted(gis_targets - set(seen))} extra={sorted(set(seen) - gis_targets)}")
+        if gis_unlisted_fangs != EXPECTED_RUIBIAN_UNLISTED_FANGS:
+            v.err(f"GIS未収録の坊数が {EXPECTED_RUIBIAN_UNLISTED_FANGS} でない: {gis_unlisted_fangs}")
+        if sum(gis_unlisted.values()) != EXPECTED_RUIBIAN_UNLISTED_ENTRIES:
+            v.err(f"GIS未収録の本表件数が {EXPECTED_RUIBIAN_UNLISTED_ENTRIES} でない: {sum(gis_unlisted.values())}")
+        for cat, n in EXPECTED_RUIBIAN_UNLISTED_CATS.items():
+            if gis_unlisted.get(cat, 0) != n:
+                v.err(f"GIS未収録の分類 {cat!r} が {n} 件でない: {gis_unlisted.get(cat, 0)!r}")
+    est_ids = set()
+    new_ids = set()
+    for it in items:
+        gid = it.get("gis_id")
+        st = it.get("status")
+        if st not in gis_by_id.get(gid, set()):
+            v.err(f"ruibian {gid}: status {st!r} が GIS対応表の {sorted(gis_by_id.get(gid, set()))!r} にない")
+        rel = it.get("relation", "")
+        if st == "推定同定（要確認）":
+            est_ids.add(gid)
+            for kw in ("要確認", "と見られる"):
+                if kw not in rel:
+                    v.err(f"ruibian {gid}: 推定同定の relation に「{kw}」がない")
+        elif st == "対応":
+            pass
+        else:
+            v.err(f"ruibian {gid}: 未知の status {st!r}")
+        cites = it.get("citations") or []
+        if not cites:
+            v.err(f"ruibian {gid}: citations が空")
+        if any(c.get("kind") == "新説" for c in cites):
+            new_ids.add(gid)
+            if "新説" not in rel and "新説" not in (it.get("note") or ""):
+                v.err(f"ruibian {gid}: kind=新説 なのに relation/note に「新説」の記載がない")
+        if not str(it.get("entry_name", "")).strip():
+            v.err(f"ruibian {gid}: entry_name が空")
+        if not str(rel).strip():
+            v.err(f"ruibian {gid}: relation が空")
+    if est_ids != set(EXPECTED_RUIBIAN_EST):
+        v.err(f"ruibian 推定同定（要確認）の place_id が確定リストと不一致: {sorted(est_ids)!r} != {sorted(EXPECTED_RUIBIAN_EST)!r}")
+    if new_ids != set(EXPECTED_RUIBIAN_NEWSETS):
+        v.err(f"ruibian 新説の place_id が確定リストと不一致: {sorted(new_ids)!r} != {sorted(EXPECTED_RUIBIAN_NEWSETS)!r}")
+    # 推定同定は断定しない（relation に「対応すると見られる」「要確認」の形を必須にする）
+    for it in items:
+        if it.get("status") == "推定同定（要確認）":
+            if "対応すると見られる" not in it.get("relation", ""):
+                v.err(f"ruibian {it.get('gis_id')}: 推定同定は「対応すると見られる（推定同定・要確認）」の形で明記する")
+    v.end()
+
+    # 3) 原文句の照合・和訳行アンカー
+    v.begin("Issue #8 『類編長安志』出典: 全原文句の原文・和訳JSON照合と和訳行アンカー #L####")
+    cite_ok = cit_total = 0
+    for it in items:
+        gid = it.get("gis_id")
+        for j, c in enumerate(it.get("citations") or []):
+            cit_total += 1
+            lid = c.get("line_id")
+            q = c.get("source_text") or ""
+            src = src_by_id.get(lid)
+            trans = trans_by_id.get(lid)
+            if src is None or trans is None:
+                v.err(f"ruibian {gid}:{j + 1}: 行ID {lid!r} が類編長安志の行対応表/和訳JSONにない")
+                continue
+            ok = True
+            if not q or q not in src["text"]:
+                v.err(f"ruibian {gid}:{j + 1}: source_text が {lid} の原文に含まれない: {q!r}")
+                ok = False
+            if not q or q not in (trans.get("original") or ""):
+                v.err(f"ruibian {gid}:{j + 1}: source_text が和訳JSONの {lid} 原文に含まれない: {q!r}")
+                ok = False
+            if c.get("translation_url") != f"{RUIBIAN_TRANSLATION_BASE}#{lid}":
+                v.err(f"ruibian {gid}:{j + 1}: translation_url が {RUIBIAN_TRANSLATION_BASE}#{lid} でない: {c.get('translation_url')!r}")
+                ok = False
+            if not (isinstance(lid, str) and re.fullmatch(r"L\d{4}", lid)) or c.get("line") != int(lid[1:]):
+                v.err(f"ruibian {gid}:{j + 1}: line が行IDと不一致: {c.get('line')!r} != {lid!r}")
+                ok = False
+            if c.get("volume") != (src.get("volume") or ""):
+                v.err(f"ruibian {gid}:{j + 1}: volume が行対応表と不一致: {c.get('volume')!r} != {src.get('volume')!r}")
+                ok = False
+            if c.get("kind") not in ("対応記載", "新説"):
+                v.err(f"ruibian {gid}:{j + 1}: kind が不正: {c.get('kind')!r}")
+                ok = False
+            if ok:
+                cite_ok += 1
+        # 行IDの範囲表記の整合（lines が citation の行IDを含むこと）
+        lines_txt = it.get("lines") or ""
+        cids = [c.get("line_id") for c in (it.get("citations") or []) if c.get("line_id")]
+        if not lines_txt or not cids or lines_txt not in cids:
+            v.err(f"ruibian {gid}: lines {lines_txt!r} が citations の行ID {cids!r} に含まれない")
+    if cite_total != EXPECTED_RUIBIAN_CITATIONS:
+        v.err(f"ruibian の照合対象 citation 数 {cite_total} != {EXPECTED_RUIBIAN_CITATIONS}")
+    if cite_ok != cite_total:
+        v.err(f"ruibian の原文句照合が全件 OK でない: {cite_ok}/{cite_total}")
+    v.end()
+
+    # 4) 仕様と生成物の一致
+    v.begin("Issue #8 data/ruibian_spec.json と data/ruibian.json の一致（仕様・生成物）")
+    sitems = spec.get("items")
+    if not isinstance(sitems, list):
+        v.err("ruibian_spec.json の items がリストでない")
+        sitems = []
+    if len(sitems) != len(items):
+        v.err(f"ruibian items 件数が仕様 {len(sitems)} / 生成 {len(items)} で不一致")
+    else:
+        for i, (si, gi) in enumerate(zip(sitems, items)):
+            for key in ("gis_id", "target_kind", "target_name", "status", "entry_name", "lines"):
+                if si.get(key) != gi.get(key):
+                    v.err(f"ruibian items[{i}] {si.get('gis_id')}: {key} が仕様と不一致")
+            # 新説の注記は生成側で relation に補う場合があるので「仕様の relation を含む」ことで一致を確認する
+            srel = si.get("relation") or ""
+            grel = gi.get("relation") or ""
+            if srel != grel and not (grel.startswith(srel) and "新説" in grel[len(srel):]):
+                v.err(f"ruibian items[{i}] {si.get('gis_id')}: relation が仕様と不一致")
+            sc = si.get("citations") or []
+            gc = gi.get("citations") or []
+            if len(sc) != len(gc):
+                v.err(f"ruibian items[{i}] {si.get('gis_id')}: citation 件数が仕様 {len(sc)} / 生成 {len(gc)} で不一致")
+            else:
+                for j, (a, b) in enumerate(zip(sc, gc)):
+                    if a.get("anchor") != b.get("line_id") or a.get("quote") != b.get("source_text") or a.get("kind") != b.get("kind"):
+                        v.err(f"ruibian items[{i}] {si.get('gis_id')}: citation[{j}] が仕様と不一致")
+    v.end()
+
+
 def check_public_data(v: Validator) -> None:
-    v.begin("T3-3 公開用データ: js/public_data/ の7ファイルが data/ とバイト一致・余分なし")
+    v.begin("T3-3 公開用データ: js/public_data/ の8ファイルが data/ とバイト一致・余分なし")
     if not PUBLIC_DATA_DIR.is_dir():
         v.err("js/public_data/ がない（scripts/build_public.py を実行）")
         v.end()
@@ -2085,7 +2380,8 @@ def check_pages(v: Validator) -> None:
             if f'id="{sid}"' not in html:
                 v.err(f"guide.html に id=\"{sid}\" のセクションがない")
         for needle in ("概要", "確定値", "画面の見方", "確度の読み方", "109坊", "補完3坊", "校注", "出典", "注意",
-                       'href="index.html"', 'href="LICENSE"', "assets/screenshots/issue5_overview.png",
+                       'href="index.html"', 'href="LICENSE"', "assets/screenshots/issue8_overview.png", "assets/screenshots/issue5_overview.png",
+                       "assets/screenshots/issue7_*.png",
                        "外郭城門", "明徳門", "開逺門", "明德門", "開遠門", "進芳門", "芳林門",
                        "assets/screenshots/issue6_overview.png", "北里（三曲）", "『北里志』",
                        "菩提寺（保唐寺）", "../../北里志/index.html", "北里志プロジェクト",
@@ -2093,10 +2389,13 @@ def check_pages(v: Validator) -> None:
                        # Issue #7 『寺塔記』『両京新記』出典
                        "『寺塔記』", "『両京新記』", "寺塔記プロジェクト",
                        "両京新記プロジェクト", "../../寺塔記/index.html", "../../両京新記/index.html",
-                       "82施設", "新規マーカーなし", "壁画", "推定同定", "要確認"):
+                       "82施設", "新規マーカーなし", "壁画", "推定同定", "要確認",
+                       # Issue #8
+                       "『類編長安志』", "駱天驤", "元代", "類編長安志プロジェクト", "../../類編長安志/index.html",
+                       "147件", "施設72", "坊75", "新説", "二次編纂"):
             if needle not in html:
                 v.err(f"guide.html に {needle} がない")
-        for needle in ("Wikisource", "CC BY-SA", "長安地図.pdf", "太平寰宇記", "LICENSE", "和訳", "北里志"):
+        for needle in ("Wikisource", "CC BY-SA", "長安地図.pdf", "太平寰宇記", "LICENSE", "和訳", "北里志", "類編長安志"):
             if needle not in html:
                 v.err(f"guide.html の出典表記に {needle} がない")
     if not (ROOT / "assets" / "favicon.svg").is_file():
@@ -2126,6 +2425,9 @@ def check_license(v: Validator) -> None:
         # Issue #7 『寺塔記』『両京新記』出典
         "寺塔記", "両京新記", "data/external_sources.json", "../../寺塔記/index.html#L###",
         "../../両京新記/index.html#L###", "寺塔記_和訳.json", "兩京新記_和訳.json", "issue7_*.png",
+        # Issue #8 『類編長安志』出典
+        "類編長安志", "駱天驤", "data/ruibian.json", "../../類編長安志/index.html#L####",
+        "類編長安志_和訳.json", "issue8_*.png", "元代の増補",
     ):
         if needle not in text:
             v.err(f"LICENSE に {needle} がない")
@@ -2163,7 +2465,7 @@ def check_displayed_counts(v: Validator, fang: dict, areas_doc: dict, places_doc
     guide_path = ROOT / "guide.html"
     if guide_path.exists():
         guide = guide_path.read_text(encoding="utf-8")
-        cards = re.findall(r'<article class="value-card(?: is-beili| is-ext)?">\s*<strong>(\d+)</strong>\s*<h3>([^<]+)</h3>', guide)
+        cards = re.findall(r'<article class="value-card(?: is-beili| is-ext| is-ruibian)?">\s*<strong>(\d+)</strong>\s*<h3>([^<]+)</h3>', guide)
         expected_cards = [
             (str(EXPECTED_TOTAL), "坊"), (str(EXPECTED_PLACES_TOTAL), "施設"), (str(EXPECTED_UNPLACED), "未配置"),
             (str(EXPECTED_AREA_COUNT), "区域"), (str(len(EXPECTED_STREETS)), "主要街路"), (str(len(EXPECTED_WATER)), "水系"),
@@ -2173,11 +2475,12 @@ def check_displayed_counts(v: Validator, fang: dict, areas_doc: dict, places_doc
             ("11", "寺塔記 出典（既存の寺・寺条11件）"),
             ("71", "両京新記 出典（寺観62件・邸宅官署9件）"),
             ("82", "寺塔記・両京新記 出典の既存施設（新規マーカーなし）"),
+            ("147", "類編長安志 出典（既存の施設72件・坊75件）"),
         ]
         if cards != expected_cards:
             v.err(f"guide.html の確定値カードが data/確定値と不一致: {cards!r} != {expected_cards!r}")
-        hero = re.findall(r'<div class="hero-stat(?: hero-stat-beili| hero-stat-ext)?"><strong>(\d+)</strong>', guide)
-        if hero != [str(x) for x in (109, 700, 14, 10, 5, 7, 3, 31, 60, 11, 71, 82)]:
+        hero = re.findall(r'<div class="hero-stat(?: hero-stat-beili| hero-stat-ext| hero-stat-ruibian)?"><strong>(\d+)</strong>', guide)
+        if hero != [str(x) for x in (109, 700, 14, 10, 5, 7, 3, 31, 60, 11, 71, 82, 147)]:
             v.err(f"guide.html のヒーロー件数が確定値と不一致: {hero!r}")
         conf = pc.get("by_confidence", {})
         kinds = pc.get("by_kind", {})
@@ -2200,6 +2503,10 @@ def check_displayed_counts(v: Validator, fang: dict, areas_doc: dict, places_doc
             "82施設", "新規マーカーなし", "坊名の食い違い", "推定同定（要確認）", "関連記載（推定）", "壁画・塑像",
             "../../寺塔記/index.html#L###", "../../両京新記/index.html#L###", "寺塔記プロジェクト", "両京新記プロジェクト",
             "寺観62件・邸宅官署9件", "寺条11件", "原文句172件",
+            # Issue #8 『類編長安志』出典（元代の増補・二次編纂）
+            "『類編長安志』", "類編長安志 出典（既存の施設72件・坊75件）", "147件", "施設72", "坊75",
+            "対応143", "推定同定（要確認）4", "新説", "駱天驤", "元代", "二次編纂", "類編長安志プロジェクト",
+            "../../類編長安志/index.html#L###", "施設・坊カード",
         ]
         for needle in needles:
             if needle not in guide:
@@ -2213,6 +2520,8 @@ def check_displayed_counts(v: Validator, fang: dict, areas_doc: dict, places_doc
             "妓女19", "假母2", "客・官人・文人10", "菩提寺＝保唐寺", "別レイヤー",
             # Issue #7
             "『寺塔記』", "『両京新記』", "82施設", "新規マーカーなし", "壁画", "推定同定", "要確認",
+            # Issue #8
+            "『類編長安志』", "元代の増補", "施設72", "坊75", "147件",
         ):
             if needle not in html:
                 v.err(f"index.html の説明に確定値 {needle!r} がない")
@@ -2221,7 +2530,8 @@ def check_displayed_counts(v: Validator, fang: dict, areas_doc: dict, places_doc
         if app_path.exists():
             js = app_path.read_text(encoding="utf-8")
             for needle in ("北里", "三曲", "人物", "エピソード", "beiliData.counts",
-                           "externalSourcesData.counts", "『寺塔記』『両京新記』出典"):
+                           "externalSourcesData.counts", "『寺塔記』『両京新記』出典",
+                           "ruibianData.counts", "『類編長安志』出典"):
                 if needle not in js:
                     v.err(f"js/app.js のヘッダー/件数表示に {needle!r} がない")
     # 北里（三曲）の確定値（data/beili.json 実数）
@@ -2249,6 +2559,15 @@ def check_displayed_counts(v: Validator, fang: dict, areas_doc: dict, places_doc
         if xc.get("by_ident") != want_ident:
             v.err(f"data 実数: 外部出典 by_ident が確定値と不一致: {xc.get('by_ident')!r} != {want_ident!r}")
         # 内訳表示の整合（推定同定は 寺塔記2＋両京新記13＝15、関連記載は 両京新記1）
+        # Issue #8 既存施設・坊カードへの『類編長安志』出典の確定値（data/ruibian.json 実数）
+        if RUIBIAN_JSON.exists():
+            rcd = load_json(RUIBIAN_JSON).get("counts", {})
+            if rcd.get("items") != EXPECTED_RUIBIAN_ITEMS or rcd.get("by_kind") != EXPECTED_RUIBIAN_BY_KIND:
+                v.err(f"data 実数: 類編長安志 出典 (items, by_kind) が確定値 (147, {EXPECTED_RUIBIAN_BY_KIND!r}) でない: {rcd!r}")
+            if rcd.get("by_status") != EXPECTED_RUIBIAN_BY_STATUS or rcd.get("by_citation_kind") != EXPECTED_RUIBIAN_BY_CITE_KIND:
+                v.err(f"data 実数: 類編長安志 出典 by_status/by_citation_kind が不一致: {rcd!r}")
+            if rcd.get("citations") != EXPECTED_RUIBIAN_CITATIONS:
+                v.err(f"data 実数: 類編長安志 出典 citations が {EXPECTED_RUIBIAN_CITATIONS} でない: {rcd.get('citations')!r}")
         _xdoc = load_json(EXTERNAL_JSON).get("place_citations", [])
         sj_unc = {pc.get("place_id") for pc in _xdoc if pc.get("source_id") == "sitaji" and pc.get("ident_kind") == "推定同定（要確認）"}
         if sj_unc != {"place-0340", "place-0242"}:
@@ -2300,9 +2619,29 @@ def check_displayed_counts(v: Validator, fang: dict, areas_doc: dict, places_doc
             "王君廓宅", "賀拔氏別第", "尉遲樂宅", "尉遲剛宅", "鄭鳳熾宅", "鄭孝王亮宅", "張通宅", "屈突蓋宅",
             "不空三藏塔", "行香院", "曼殊堂", "素和尚院", "天王閣", "左顧蛤像", "于闐玉像", "紅樓", "東禪院",
             "山庭院", "上座璘公院", "三階院", "華嚴院", "普賢堂", "袈裟堂", "鐘樓",
+            # Issue #8 既存施設・坊カードへの『類編長安志』出典（元代の増補・二次編纂）
+            "Issue #8", "『類編長安志』", "駱天驤", "類編長安志プロジェクト", "元代", "二次編纂",
+            "data/ruibian_spec.json", "data/ruibian.json", "scripts/generate_ruibian.py",
+            "js/public_data/ruibian.json", "147件", "施設72", "坊75", "対応143", "推定同定（要確認）4",
+            "新説", "147", "対応記載146", "新説1", "../../類編長安志/index.html#L###", "../../類編長安志/index.html#L####",
+            "類編長安志_和訳.json", "assets/screenshots/issue8_overview.png", "assets/screenshots/issue8_card.png",
+            "assets/screenshots/issue8_fang_card.png", "assets/screenshots/issue8_search.png",
+            "assets/screenshots/issue8_guide_values.png", "44チェック", "8ファイル", "新規マーカーなし",
+            "推定同定（要確認）", "対応すると見られる", "漢明堂", "漢辟雍", "漢靈臺餘阯", "掖庭", "靈應觀",
+            "大莊嚴寺", "總持寺", "大薦福寺", "興福寺", "崇聖寺", "資聖寺", "光宅寺", "崇濟寺",
+            "太極殿", "含元殿", "勤政務本樓", "花萼相輝樓",
+            "沉香亭", "興慶池", "龍池", "太液池", "凌煙閣", "長生殿", "杏園", "芙蓉園", "東市", "西市",
+            "元代の増補", "二次編纂",
         ):
             if needle not in readme:
                 v.err(f"README.md に {needle!r} がない")
+        # GIS未収録（723件）の分類別一覧: 画像・表のいずれかに「分類名 件数」が書かれていること
+        for cat, n in EXPECTED_RUIBIAN_UNLISTED_CATS.items():
+            if f"{cat} {n}" not in readme and f"{cat}{n}" not in readme and f"| {cat} | {n}" not in readme:
+                v.err(f"README.md に GIS未収録の分類 {cat!r}（{n}件）の記載がない")
+        for needle in ("723件", "本表694", "坊29"):
+            if needle not in readme:
+                v.err(f"README.md に GIS未収録の件数 {needle!r} がない")
         for gate in EXPECTED_OUTER_GATES:
             if gate[0] not in readme:
                 v.err(f"README.md に外郭城門 {gate[0]!r} の記載がない")
@@ -2334,6 +2673,7 @@ def check_displayed_counts(v: Validator, fang: dict, areas_doc: dict, places_doc
         r"施設[ \t]*(?:132|172)|19\.1%|24\.9%|55\.9%|132[ \t]*/|172[ \t]*/|304[ \t]*/|高のみ|"
         # Issue #7 以前の件数・表現（最新は 41チェック・7ファイル）
         r"35[ \t]*チェック|Issue #6 適用後"
+        # 注: 「41チェック」は Issue #7 時点の記録として README に残すため stale 対象にしない
     )
     for path in (index_path, guide_path, readme_path):
         if not path.exists():
@@ -2402,7 +2742,7 @@ def check_ftp_whitelist(v: Validator) -> None:
         "js/app.js", "js/search_norm.js",
         "js/public_data/fang.json", "js/public_data/areas.json", "js/public_data/places.json",
         "js/public_data/streets.json", "js/public_data/water.json", "js/public_data/beili.json",
-        "js/public_data/external_sources.json",
+        "js/public_data/external_sources.json", "js/public_data/ruibian.json",
         "assets/favicon.svg", "assets/ogp.png", "assets/screenshots/phase3_overview.png",
         "assets/screenshots/issue5_overview.png", "assets/screenshots/issue5_gate_card.png",
         "assets/screenshots/issue5_search.png",
@@ -2411,6 +2751,9 @@ def check_ftp_whitelist(v: Validator) -> None:
         "assets/screenshots/issue7_overview.png", "assets/screenshots/issue7_sitaji_card.png",
         "assets/screenshots/issue7_ryokyo_card.png", "assets/screenshots/issue7_search.png",
         "assets/screenshots/issue7_guide_values.png",
+        "assets/screenshots/issue8_overview.png", "assets/screenshots/issue8_card.png",
+        "assets/screenshots/issue8_fang_card.png", "assets/screenshots/issue8_search.png",
+        "assets/screenshots/issue8_guide_values.png",
     }
     missing = sorted(required - set(rels))
     if missing:
@@ -2445,9 +2788,9 @@ def check_ftp_whitelist(v: Validator) -> None:
 def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    print("=== scripts/validate.py — 唐長安ミクロGIS Phase 3 + Issue #5 外郭城門 + Issue #6 北里（三曲） + Issue #7 寺塔記・両京新記出典 ===")
+    print("=== scripts/validate.py — 唐長安ミクロGIS Phase 3 + Issue #5 外郭城門 + Issue #6 北里（三曲） + Issue #7 寺塔記・両京新記出典 + Issue #8 類編長安志出典 ===")
     v = Validator()
-    for path in (FANG_JSON, FANG_SOURCE_JSON, AREAS_JSON, PLACES_JSON, STREETS_JSON, WATER_JSON, BEILI_JSON, EXTERNAL_JSON):
+    for path in (FANG_JSON, FANG_SOURCE_JSON, AREAS_JSON, PLACES_JSON, STREETS_JSON, WATER_JSON, BEILI_JSON, EXTERNAL_JSON, RUIBIAN_JSON):
         if not path.exists():
             print(f"ERROR: 必要なファイルがない: {path}")
             return 1
@@ -2465,6 +2808,7 @@ def main() -> int:
     check_linear(v, streets_doc, water_doc, fang)
     check_beili(v, fang, places_doc)
     check_external_sources(v, places_doc)
+    check_ruibian(v, fang, places_doc)
     check_public_data(v)
     check_ui_wiring(v)
     check_pages(v)
@@ -2491,6 +2835,9 @@ def main() -> int:
         ec = load_json(EXTERNAL_JSON).get("counts", {})
         print(f"『寺塔記』『両京新記』出典（既存施設カードへの出典追加・新規マーカーなし）: {ec.get('places_total')}施設（{ec.get('by_source')}）／原文句 {ec.get('citations')}／壁画・塑像の記載 {ec.get('art_places')}施設")
         print(f"同定区分: {ec.get('by_ident')}")
+    if RUIBIAN_JSON.exists():
+        rc = load_json(RUIBIAN_JSON).get("counts", {})
+        print(f"『類編長安志』出典（既存施設・坊カードへの出典追加・新規マーカーなし）: {rc.get('items')}件（{rc.get('by_kind')}）／{rc.get('by_status')}／原文句 {rc.get('citations')}（{rc.get('by_citation_kind')}）")
     if v.errors:
         print(f"RESULT: NG — エラー {len(v.errors)} 件")
         return 1
