@@ -1,7 +1,8 @@
-/* 唐長安ミクロGIS — Phase 3 (T2-3/T2-4 + T3-1 街路・水系レイヤー)
+/* 唐長安ミクロGIS — Phase 3 + Issue #5 外郭城門 (T2-3/T2-4 + T3-1 街路・水系レイヤー)
  * データは data/areas.json・data/fang.json・data/places.json・data/streets.json・data/water.json を fetch して描画する。
  * 座標は朱雀門を原点とする城内ローカル座標（メートル、x東・y南）をそのまま SVG viewBox に使う。
  * 施設マーカーは坊/区域の矩形と rx/ry から絶対座標を計算し、拡大に応じて間引く。
+ * 外郭城門（area-outer・kind=門）は間引き対象外・常時表示とし、門名ラベルを付ける。
  * 街路は採用幅の帯、水系は全線が推定経路のため破線で描画する。
  * 検索の字形正規化は js/search_norm.js（太平寰宇記方式を参考）を使う。
  */
@@ -39,6 +40,27 @@
     "area-daming": { x: 2247.0, y: -4580.7, size: 300, text: "大明宮" },
     "area-xingqing": { x: 4273.0, y: -127.225, size: 210, text: "興慶宮" }
   };
+
+  // 外郭城門の門名ラベル（Issue #5）。dx/dy は画面ピクセル基準のオフセット（更新時に worldPerPx を乗じる）。
+  // 画面端でラベルが収まらない場合は updateMarkerScaleAndVisibility が壁の内側へ反転する。
+  const OUTER_GATE_LABELS = {
+    "明徳門": { side: "S", dx: 0, dy: 22, anchor: "middle" },
+    "啓夏門": { side: "S", dx: 0, dy: 22, anchor: "middle" },
+    "安化門": { side: "S", dx: 0, dy: 22, anchor: "middle" },
+    "通化門": { side: "E", dx: 14, dy: 0, anchor: "start" },
+    "春明門": { side: "E", dx: 14, dy: 0, anchor: "start" },
+    "延興門": { side: "E", dx: 14, dy: 0, anchor: "start" },
+    "開逺門": { side: "W", dx: -14, dy: 0, anchor: "end" },
+    "金光門": { side: "W", dx: -14, dy: 0, anchor: "end" },
+    "延平門": { side: "W", dx: -14, dy: 0, anchor: "end" },
+    "光化門": { side: "N", dx: 0, dy: -22, anchor: "middle" }
+  };
+  const GATE_LABEL_PX = 13;
+  const GATE_HALO_PX = 4.2;
+
+  function isOuterGate(p) {
+    return p.area === "area-outer" && p.kind === "門";
+  }
 
   // 種別色・アイコン（T2-3）
   const KIND_META = {
@@ -411,35 +433,48 @@
       );
     }
 
-    // 5. 施設マーカー（T2-3）
+    // 5. 施設マーカー（T2-3）。外郭城門（Issue #5）は城壁線の上に別レイヤーで描き、門名ラベルを付ける。
     const gPlaces = svgEl("g", { class: "layer-places" });
+    const gGates = svgEl("g", { class: "layer-gates" });
     for (const p of placesData.places) {
       const pos = absolutePosition(p);
       if (!pos) continue;
+      const gate = isOuterGate(p);
       const meta = kindMeta(p.kind);
       const g = svgEl("g", {
-        class: `place-marker conf-${confClass(p.confidence)}`,
+        class: `place-marker conf-${confClass(p.confidence)}${gate ? " outer-gate gate-marker" : ""}`,
         "data-place-id": p.id,
         "data-kind": p.kind,
         "data-confidence": p.confidence,
         role: "button",
-        "aria-label": `${p.name}（${p.kind}・確度: ${p.confidence}）`,
+        "aria-label": `${p.name}（${gate ? "外郭城門・" : ""}${p.kind}・確度: ${p.confidence}）`,
         transform: `translate(${pos.x.toFixed(2)} ${pos.y.toFixed(2)})`
       });
       const hit = svgEl("circle", { class: "place-hit", r: 14 });
       const circle = svgEl("circle", { class: "place-dot", r: 10, fill: meta.color });
       const glyph = svgEl("text", { class: "place-glyph", x: 0, y: 0 }, meta.icon);
-      const titles = `施設: ${p.name}（${p.kind}・確度: ${p.confidence}）\n${placePositionText(p)}`;
+      const titles = `施設: ${p.name}（${gate ? "外郭城門・" : ""}${p.kind}・確度: ${p.confidence}）\n${placePositionText(p)}`;
       g.append(svgEl("title", {}, titles), hit, circle, glyph);
+      let label = null;
+      let labelCfg = null;
+      if (gate) {
+        labelCfg = OUTER_GATE_LABELS[p.name] || { side: "N", dx: 0, dy: -22, anchor: "middle" };
+        label = svgEl("text", { class: "gate-label", x: 0, y: 0 }, p.name);
+        g.append(label);
+      }
       g.addEventListener("click", (ev) => {
         ev.stopPropagation();
         showPlaceInfo(p, { focus: false });
       });
-      markerNodes.set(p.id, { g, hit, circle, glyph, place: p, x: pos.x, y: pos.y, lastR: null, lastHitR: null, lastFont: null });
-      gPlaces.append(g);
+      markerNodes.set(p.id, {
+        g, hit, circle, glyph, place: p, x: pos.x, y: pos.y,
+        lastR: null, lastHitR: null, lastFont: null,
+        isOuterGate: gate, label, labelCfg
+      });
+      (gate ? gGates : gPlaces).append(g);
     }
 
-    // 6. 外郭の城壁線（最前面）
+    // 6. 外郭の城壁線（施設より前面、外郭城門はその上）
     const outerWall = svgEl("rect", {
       class: "outer-wall",
       x: outer.rect.x,
@@ -448,7 +483,7 @@
       height: outer.rect.h
     });
 
-    svg.append(outerBase, gFangs, gAreas, gStreets, gWater, gAreaLabels, gPlaces, outerWall);
+    svg.append(outerBase, gFangs, gAreas, gStreets, gWater, gAreaLabels, gPlaces, outerWall, gGates);
   }
 
   function computeInitialView() {
@@ -514,7 +549,9 @@
     for (const entry of markerNodes.values()) {
       const p = entry.place;
       let visible = false;
-      if (p.confidence === "高") visible = true;
+      // 外郭城門（area-outer・kind=門）は間引き対象外・常時表示（Issue #5）
+      if (entry.isOuterGate) visible = true;
+      else if (p.confidence === "高") visible = true;
       else if (p.confidence === "中") visible = showMid;
       else visible = showLow;
       if (selFang && p.fang_id === selFang) visible = true;
@@ -537,13 +574,32 @@
         entry.glyph.setAttribute("font-size", glyphSize.toFixed(3));
         entry.lastFont = glyphSize;
       }
+      if (entry.label && entry.labelCfg) {
+        const cfg = entry.labelCfg;
+        let dx = cfg.dx, dy = cfg.dy, anchor = cfg.anchor;
+        // 全体表示や画面端でラベルが外へはみ出す場合は、壁の内側へ反転する
+        const rightPx = (view.x + view.w - entry.x) / worldPerPx;
+        const leftPx = (entry.x - view.x) / worldPerPx;
+        const topPx = (entry.y - view.y) / worldPerPx;
+        const bottomPx = (view.y + view.h - entry.y) / worldPerPx;
+        if (cfg.side === "E" && rightPx < 72) { dx = -Math.abs(cfg.dx); anchor = "end"; }
+        else if (cfg.side === "W" && leftPx < 72) { dx = Math.abs(cfg.dx); anchor = "start"; }
+        else if (cfg.side === "N" && topPx < 36) { dy = Math.abs(cfg.dy); }
+        else if (cfg.side === "S" && bottomPx < 36) { dy = -Math.abs(cfg.dy); }
+        const cls = `gate-label ${anchor}`;
+        if (entry.label.getAttribute("class") !== cls) entry.label.setAttribute("class", cls);
+        entry.label.setAttribute("x", (dx * worldPerPx).toFixed(2));
+        entry.label.setAttribute("y", (dy * worldPerPx).toFixed(2));
+        entry.label.setAttribute("font-size", (GATE_LABEL_PX * worldPerPx).toFixed(3));
+        entry.label.setAttribute("stroke-width", (GATE_HALO_PX * worldPerPx).toFixed(3));
+      }
     }
 
     if (zoomLegend) {
       const total = placesData ? placesData.places.length : markerNodes.size;
-      let tier = "高のみ（拡大で中・低を表示）";
-      if (showLow) tier = "高・中・低（全施設）";
-      else if (showMid) tier = "高・中（拡大で低を表示）";
+      let tier = "高＋外郭城門10（拡大で中・低を表示）";
+      if (showLow) tier = "高・中・低＋外郭城門10（全件）";
+      else if (showMid) tier = "高・中＋外郭城門10（拡大で低を表示）";
       zoomLegend.textContent = `表示: ${tier} — ${visibleCount} / ${total}`;
     }
   }
@@ -772,7 +828,7 @@
     const p = htmlEl(
       "p",
       "info-default",
-      "坊・区域・施設マーカー・主要街路・水系をクリックすると、『長安志』の原文・校注・確度を表示します。ドラッグで移動、ホイールで拡大・縮小できます。施設マーカーは拡大に応じて間引きます。街路は採用幅の帯、水系は推定経路の破線で描画します。"
+      "坊・区域・施設マーカー・主要街路・水系をクリックすると、『長安志』の原文・校注・確度を表示します。ドラッグで移動、ホイールで拡大・縮小できます。施設マーカーは拡大に応じて間引きますが、外郭城門10門は門名ラベル付きで常時表示します。街路は採用幅の帯、水系は推定経路の破線で描画します。"
     );
     info.replaceChildren(p);
   }
@@ -1048,7 +1104,7 @@
         label: p.name,
         sub: `${p.kind}・${anchorLabel(p)}・確度: ${p.confidence}${p.fang_id && p.pos_in_fang && p.pos_in_fang !== "記載なし" ? "・" + p.pos_in_fang : ""}${p.area && p.pos_in_area && p.pos_in_area !== "記載なし" ? "・" + p.pos_in_area : ""}`,
         primary: normalizeSearchText(p.name),
-        hay: normalizeSearchText([p.name, p.kind, p.id].join(" ")),
+        hay: normalizeSearchText([p.name, p.kind, p.note || "", p.id].join(" ")),
         order: searchIndex.length
       });
     }
@@ -1173,7 +1229,7 @@
     searchActive = -1;
     searchResults.replaceChildren();
     if (!items.length) {
-      searchResults.append(htmlEl("p", "search-empty", "該当する坊・施設・街路・水系はありません。新字体・異体字（観/觀、徳/德 など）も吸収して検索します。"));
+      searchResults.append(htmlEl("p", "search-empty", "該当する坊・施設・街路・水系はありません。新字体・異体字（観/觀、徳/德、逺/遠 など）も吸収して検索します。"));
       searchResults.hidden = false;
       return;
     }
@@ -1327,6 +1383,7 @@
       stats.title =
         `施設は T2-1/T2-2 抽出 ${pc.total}件（確度 高${pc.by_confidence.高}・中${pc.by_confidence.中}・低${pc.by_confidence.低}）。` +
         "未配置は四坊別見・失坊名・城外の14件。区域は外郭・宮城・皇城・大明宮・興慶宮・東西市・入苑・曲江・芙蓉園の10区域。" +
+        "外郭城門10門（明徳門・啓夏門・安化門・通化門・春明門・延興門・開逺門・金光門・延平門・光化門）は常時表示・門名ラベル付き。" +
         `主要街路は${sc.total}本（確度 高${sc.by_confidence.高}・中${sc.by_confidence.中}・低${sc.by_confidence.低}）、水系は${wc.total}本（すべて推定経路の破線）。`;
       loading.hidden = true;
       document.body.dataset.ready = "true";

@@ -1,4 +1,4 @@
-/* 唐長安ミクロGIS — Phase 1 最小表示 + Phase 2 施設データ */
+/* 唐長安ミクロGIS — Phase 1 最小表示 + Phase 2 施設データ + Phase 3 街路・水系 + Issue #5 外郭城門 */
 :root {
   --ink: #2c261f;
   --paper: #f4eee2;
@@ -634,6 +634,29 @@ html, body {
 .place-marker.conf-mid .place-dot { stroke-dasharray: 4 2; }
 .place-marker.conf-low .place-dot { fill-opacity: 0.58; stroke-dasharray: 1.5 2; stroke-opacity: 0.9; }
 .place-marker.conf-low .place-glyph { fill-opacity: 0.88; }
+
+/* ---- Issue #5: outer gate markers and labels (always visible) ---- */
+.layer-gates { pointer-events: none; }
+.outer-gate .place-dot { stroke-width: 1.9px; }
+.gate-label {
+  fill: #4a2412;
+  font-family: var(--cjk-serif);
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  paint-order: stroke;
+  stroke: #fffaf0;
+  stroke-linejoin: round;
+  stroke-opacity: 0.96;
+  letter-spacing: 0.02em;
+}
+.gate-label.start { text-anchor: start; }
+.gate-label.end { text-anchor: end; }
+.outer-gate:hover .gate-label,
+.outer-gate.selected .gate-label { fill: #8c3510; }
 
 .legend-cols { display: flex; align-items: flex-start; gap: 14px; }
 .legend-places { padding-left: 12px; border-left: 1px solid rgba(150, 130, 100, 0.35); }

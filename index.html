@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>唐長安ミクロGIS — 坊・宮城・皇城・施設・街路・水系（『長安志』）</title>
-  <meta name="description" content="宋・宋敏求『長安志』をもとに、唐長安城の外郭・宮城・皇城・坊109・区域10・施設690・未配置14・主要街路・水系を城内ローカル座標（メートル）で描くミクロGIS。">
+  <meta name="description" content="宋・宋敏求『長安志』をもとに、唐長安城の外郭・外郭城門10・宮城・皇城・坊109・区域10・施設700・未配置14・主要街路・水系を城内ローカル座標（メートル）で描くミクロGIS。">
   <link rel="canonical" href="https://aki-asahi.com/hobby/史書/長安志/map/index.html">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ja_JP">
   <meta property="og:site_name" content="唐長安ミクロGIS">
   <meta property="og:title" content="唐長安ミクロGIS — 『長安志』による唐長安城の坊・施設・街路・水系">
-  <meta property="og:description" content="宋・宋敏求『長安志』をもとに、唐長安城の坊109・区域10・施設690・未配置14・主要街路・水系を城内ローカル座標で描くインタラクティブ地図。">
+  <meta property="og:description" content="宋・宋敏求『長安志』をもとに、唐長安城の坊109・区域10・施設700・外郭城門10・未配置14・主要街路・水系を城内ローカル座標で描くインタラクティブ地図。">
   <meta property="og:url" content="https://aki-asahi.com/hobby/史書/長安志/map/index.html">
   <meta property="og:image" content="https://aki-asahi.com/hobby/史書/長安志/map/assets/ogp.png">
   <meta property="og:image:width" content="1200">
@@ -18,7 +18,7 @@
   <meta property="og:image:alt" content="唐長安ミクロGISの地図画面。坊・皇城・宮城・主要街路・水系を描いた全体図">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="唐長安ミクロGIS — 『長安志』による唐長安城の坊・施設・街路・水系">
-  <meta name="twitter:description" content="坊109・区域10・施設690・未配置14・主要街路・水系を『長安志』の原文と確度付きで読む唐長安城ミクロGIS。">
+  <meta name="twitter:description" content="坊109・区域10・施設700・外郭城門10・未配置14・主要街路・水系を『長安志』の原文と確度付きで読む唐長安城ミクロGIS。">
   <meta name="twitter:image" content="https://aki-asahi.com/hobby/史書/長安志/map/assets/ogp.png">
   <meta name="theme-color" content="#2c261f">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
@@ -57,7 +57,7 @@
       </div>
 
       <aside id="info" class="info" aria-live="polite">
-        <p class="info-default">坊・区域・施設マーカー・街路・水系をクリックすると、『長安志』の原文・校注・確度を表示します。<br>ドラッグで移動、ホイールで拡大・縮小できます。施設マーカーは拡大に応じて間引きます。街路は採用幅の帯、水系は推定経路の破線で描画します。</p>
+        <p class="info-default">坊・区域・施設マーカー・街路・水系をクリックすると、『長安志』の原文・校注・確度を表示します。<br>ドラッグで移動、ホイールで拡大・縮小できます。施設マーカーは拡大に応じて間引きますが、外郭城門10門は門名ラベル付きで常時表示します。街路は採用幅の帯、水系は推定経路の破線で描画します。</p>
       </aside>
 
       <div id="scalebar" class="scalebar" aria-label="スケールバー">
@@ -91,7 +91,7 @@
           <label><input type="checkbox" id="toggle-streets" checked> 街路</label>
           <label><input type="checkbox" id="toggle-water" checked> 水系</label>
         </div>
-        <div class="legend-zoom" id="zoom-legend">表示: 高のみ（拡大で中・低を表示）</div>
+        <div class="legend-zoom" id="zoom-legend">表示: 高＋外郭城門10（拡大で中・低を表示）</div>
       </div>
     </main>
   </div>

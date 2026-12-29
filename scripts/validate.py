@@ -54,15 +54,38 @@ EXPECTED_WEST = 55
 EXPECTED_EAST_BY_STREET = [9, 9, 15, 11, 10]   # 東第一街〜第五街
 EXPECTED_WEST_BY_STREET = [9, 9, 13, 11, 13]   # 西第一街〜第五街
 EXPECTED_AREA_COUNT = 10
-EXPECTED_PLACES_TOTAL = 690
+EXPECTED_PLACES_TOTAL = 700
 EXPECTED_FANG_PLACES = 540
-EXPECTED_AREA_PLACES = 150
+EXPECTED_AREA_PLACES = 160
 EXPECTED_UNPLACED = 14
-EXPECTED_PLACE_CONFIDENCE = {"高": 132, "中": 172, "低": 386}
+EXPECTED_PLACE_CONFIDENCE = {"高": 133, "中": 181, "低": 386}
 EXPECTED_PLACE_KINDS = {
     "宮殿": 38, "官署": 95, "寺": 113, "観": 41, "邸宅": 273,
-    "市場": 1, "祠廟": 43, "池園": 26, "門": 42, "その他": 18,
+    "市場": 1, "祠廟": 43, "池園": 26, "門": 52, "その他": 18,
 }
+# Issue #5: 外郭城門10門（area-outer・kind=門）。
+# (name, vol, line, source_text, abs_x, abs_y, confidence, basis_keyword)
+EXPECTED_OUTER_GATES = [
+    ("明徳門", 7, 45, "正中曰明徳門", 0.0, 5321.0, "高", "朱雀門街"),
+    ("啓夏門", 7, 45, "東曰啓夏門", 1425.375, 5321.0, "中", "x=1425.375"),
+    ("安化門", 7, 45, "西曰安化門", -1425.375, 5321.0, "中", "x=-1425.375"),
+    ("通化門", 7, 46, "北曰通化門", 4860.5, -1590.85, "中", "y=-1590.85"),
+    ("春明門", 7, 46, "中曰春明門", 4860.5, 34.525, "中", "y=34.525"),
+    ("延興門", 7, 46, "南曰延興門", 4860.5, 2952.275, "中", "y=2952.275"),
+    ("開逺門", 7, 47, "北曰開逺門", -4860.5, -1590.85, "中", "y=-1590.85"),
+    ("金光門", 7, 47, "中曰金光門", -4860.5, 34.525, "中", "y=34.525"),
+    ("延平門", 7, 47, "南曰延平門", -4860.5, 2368.725, "中", "y=2368.725"),
+    ("光化門", 7, 47, "北靣一門曰光化門", -2504.625, -3330.7, "中", "x=-2504.625"),
+]
+OUTER_GATE_SIDE = {
+    "明徳門": "south", "啓夏門": "south", "安化門": "south",
+    "通化門": "east", "春明門": "east", "延興門": "east",
+    "開逺門": "west", "金光門": "west", "延平門": "west",
+    "光化門": "north",
+}
+OUTER_GATE_ALIAS_NOTES = {"明徳門": "明德門", "開逺門": "開遠門"}
+# 任意掲載を見送った門（配置根拠が本文にない、または別門の可能性）
+OPTIONAL_GATES_SKIPPED = {"進芳門", "芳林門"}
 EXPECTED_STREETS = [
     ("street-zhuque", "朱雀門街（朱雀大街）", 155.0, "高"),
     ("street-danfengmen", "丹鳳門街", 176.0, "高"),
@@ -649,12 +672,93 @@ def check_places(v: Validator, doc: dict, fang: dict, areas_doc: dict) -> None:
     v.end()
 
 
+def check_outer_gates(v: Validator, doc: dict, areas_doc: dict) -> None:
+    v.begin("Issue #5 外郭城門: 10門の原文・壁辺・街路軸整合・確度・根拠・表示名")
+    places = doc.get("places", [])
+    outer = next((a for a in areas_doc.get("areas", []) if a.get("id") == "area-outer"), None)
+    if not outer or not isinstance(outer.get("rect"), dict):
+        v.err("area-outer の矩形がない")
+        v.end()
+        return
+    rect = outer["rect"]
+    by_name: dict[str, list[dict]] = {}
+    for p in places:
+        by_name.setdefault(p.get("name"), []).append(p)
+    gates = [p for p in places if p.get("area") == "area-outer" and p.get("kind") == "門"]
+    expected_names = [g[0] for g in EXPECTED_OUTER_GATES]
+    if len(gates) != len(EXPECTED_OUTER_GATES):
+        v.err(f"area-outer の門が {len(gates)} 件 != 期待値 {len(EXPECTED_OUTER_GATES)} 件")
+    got_names = [p.get("name") for p in gates]
+    if got_names != expected_names:
+        v.err(f"外郭城門の名称/並びが期待値と不一致: {got_names!r}")
+    for name in expected_names:
+        recs = by_name.get(name, [])
+        if len(recs) != 1:
+            v.err(f"{name}: places に {len(recs)} 件ある（期待 1 件）")
+            continue
+        p = recs[0]
+        spec = next(g for g in EXPECTED_OUTER_GATES if g[0] == name)
+        _, vol, line, src, ex, ey, conf, basis_key = spec
+        pid = p.get("id", "?")
+        if p.get("area") != "area-outer" or p.get("kind") != "門":
+            v.err(f"{pid} {name}: area=area-outer・kind=門 でない")
+        if p.get("vol") != vol or p.get("line") != line:
+            v.err(f"{pid} {name}: 巻/行が 巻{vol} L{line} でない: 巻{p.get('vol')} L{p.get('line')}")
+        if p.get("source_text") != src:
+            v.err(f"{pid} {name}: source_text が {src!r} でない: {p.get('source_text')!r}")
+        if p.get("confidence") != conf:
+            v.err(f"{pid} {name}: confidence が {conf!r} でない: {p.get('confidence')!r}")
+        rx, ry = p.get("rx"), p.get("ry")
+        if not (is_number(rx) and is_number(ry)):
+            v.err(f"{pid} {name}: rx/ry が数値でない")
+            continue
+        ax = rect["x"] + rx * rect["w"]
+        ay = rect["y"] + ry * rect["h"]
+        if abs(ax - ex) > 1e-3 or abs(ay - ey) > 1e-3:
+            v.err(f"{pid} {name}: 絶対座標 ({ax:.4f}, {ay:.4f}) が期待 ({ex}, {ey}) と不一致")
+        side = OUTER_GATE_SIDE[name]
+        if side == "south" and abs(ay - (rect["y"] + rect["h"])) > 1e-3:
+            v.err(f"{pid} {name}: 南壁（y={rect['y'] + rect['h']}）上にない: y={ay:.4f}")
+        if side == "north" and abs(ay - rect["y"]) > 1e-3:
+            v.err(f"{pid} {name}: 北壁（y={rect['y']}）上にない: y={ay:.4f}")
+        if side == "east" and abs(ax - (rect["x"] + rect["w"])) > 1e-3:
+            v.err(f"{pid} {name}: 東壁（x={rect['x'] + rect['w']}）上にない: x={ax:.4f}")
+        if side == "west" and abs(ax - rect["x"]) > 1e-3:
+            v.err(f"{pid} {name}: 西壁（x={rect['x']}）上にない: x={ax:.4f}")
+        basis = p.get("basis") or ""
+        if "長安志 巻7 line" not in basis or basis_key not in basis:
+            v.err(f"{pid} {name}: basis に原文行と街路軸の根拠 {basis_key!r} がない")
+        if len(basis) < 60:
+            v.err(f"{pid} {name}: basis の根拠記述が短すぎる")
+        if name in OUTER_GATE_ALIAS_NOTES:
+            alias = OUTER_GATE_ALIAS_NOTES[name]
+            note = p.get("note") or ""
+            if alias not in note or "原文" not in note:
+                v.err(f"{pid} {name}: 表示名と原文表記の関係（{alias}）が note に明記されていない")
+        if name == "光化門":
+            note = p.get("note") or ""
+            if "L48" not in basis or "解釈" not in note:
+                v.err(f"{pid} 光化門: L47北面一門とL48皇城西二門の解釈が basis/note に明記されていない")
+    for skipped in sorted(OPTIONAL_GATES_SKIPPED):
+        if skipped in by_name:
+            v.err(f"任意掲載を見送った門 {skipped} が places に含まれている")
+    counts = doc.get("counts", {})
+    if counts.get("by_area", {}).get("area-outer") != len(EXPECTED_OUTER_GATES):
+        v.err(f"counts.by_area.area-outer {counts.get('by_area', {}).get('area-outer')!r} != {len(EXPECTED_OUTER_GATES)}")
+    # 外郭城門以外の門は 42 件（52 − 10）
+    non_outer_gates = [p for p in places if p.get("kind") == "門" and p.get("area") != "area-outer"]
+    if len(non_outer_gates) != 42:
+        v.err(f"外郭城門以外の門が {len(non_outer_gates)} 件 != 42 件")
+    v.end()
+
+
 def check_ui_wiring(v: Validator) -> None:
-    v.begin("T2-3/T2-4/T3-1 UI・検索・レイヤー配線（index.html / app.js / search_norm.js）")
+    v.begin("T2-3/T2-4/T3-1/Issue #5 UI・検索・レイヤー配線（index.html / app.js / search_norm.js / style.css）")
     index_path = ROOT / "index.html"
     app_path = ROOT / "js" / "app.js"
     norm_path = ROOT / "js" / "search_norm.js"
-    for path in (index_path, app_path, norm_path):
+    css_path = ROOT / "css" / "style.css"
+    for path in (index_path, app_path, norm_path, css_path):
         if not path.exists():
             v.err(f"必要なファイルがない: {path.relative_to(ROOT)}")
     if index_path.exists():
@@ -674,18 +778,28 @@ def check_ui_wiring(v: Validator) -> None:
             "js/public_data/streets.json", "js/public_data/water.json",
             "../和訳/巻", "showPlaceInfo", "showStreetInfo", "showWaterInfo",
             "updateMarkerScaleAndVisibility", "search-input", "setupLayerToggles",
+            "OUTER_GATE_LABELS", "layer-gates", "gate-label", "isOuterGate",
+            "if (entry.isOuterGate) visible = true;", 'p.note || ""',
         ):
             if needle not in js:
                 v.err(f"js/app.js に {needle} がない")
+        for gate_name in ("明徳門", "開逺門", "光化門"):
+            if gate_name not in js:
+                v.err(f"js/app.js の門名ラベル定義に {gate_name} がない")
         if re.search(r"""["'`](?:\./)?data/[A-Za-z_]+\.json""", js):
             v.err("js/app.js が data/ 配下の JSON を直接参照している（公開時は js/public_data/）")
     if norm_path.exists():
         norm = norm_path.read_text(encoding="utf-8")
         if "太平寰宇記" not in norm:
             v.err("js/search_norm.js に太平寰宇記方式の出典表記がない")
-        for needle in ("CHAR_MAP", "normalize", "NFKC"):
+        for needle in ("CHAR_MAP", "normalize", "NFKC", '"逺":"遠"'):
             if needle not in norm:
                 v.err(f"js/search_norm.js に {needle} がない")
+    if css_path.exists():
+        css = css_path.read_text(encoding="utf-8")
+        for needle in (".layer-gates", ".outer-gate", ".gate-label", "paint-order: stroke"):
+            if needle not in css:
+                v.err(f"css/style.css に {needle} がない")
     v.end()
 
 
@@ -978,7 +1092,8 @@ def check_pages(v: Validator) -> None:
             if f'id="{sid}"' not in html:
                 v.err(f"guide.html に id=\"{sid}\" のセクションがない")
         for needle in ("概要", "確定値", "画面の見方", "確度の読み方", "109坊", "補完3坊", "校注", "出典", "注意",
-                       'href="index.html"', 'href="LICENSE"', "assets/screenshots/phase3_overview.png"):
+                       'href="index.html"', 'href="LICENSE"', "assets/screenshots/issue5_overview.png",
+                       "外郭城門", "明徳門", "開逺門", "明德門", "開遠門", "進芳門", "芳林門"):
             if needle not in html:
                 v.err(f"guide.html に {needle} がない")
         for needle in ("Wikisource", "CC BY-SA", "長安地図.pdf", "太平寰宇記", "LICENSE", "和訳"):
@@ -1051,7 +1166,7 @@ def check_displayed_counts(v: Validator, fang: dict, areas_doc: dict, places_doc
         if cards != expected_cards:
             v.err(f"guide.html の確定値カードが data/確定値と不一致: {cards!r} != {expected_cards!r}")
         hero = re.findall(r'<div class="hero-stat"><strong>(\d+)</strong>', guide)
-        if hero != [str(x) for x in (109, 690, 14, 10, 5, 7)]:
+        if hero != [str(x) for x in (109, 700, 14, 10, 5, 7)]:
             v.err(f"guide.html のヒーロー件数が確定値と不一致: {hero!r}")
         conf = pc.get("by_confidence", {})
         kinds = pc.get("by_kind", {})
@@ -1062,7 +1177,9 @@ def check_displayed_counts(v: Validator, fang: dict, areas_doc: dict, places_doc
             "採用幅は 155m・176m・69.05m・155m・441m",
             "高2・中3",
             "中4・低3",
-            "坊内540＋区域150",
+            "坊内540＋区域160",
+            "外郭城門10",
+            "明徳門・啓夏門・安化門・通化門・春明門・延興門・開逺門・金光門・延平門・光化門",
         ]
         for needle in needles:
             if needle not in guide:
@@ -1070,19 +1187,26 @@ def check_displayed_counts(v: Validator, fang: dict, areas_doc: dict, places_doc
     index_path = ROOT / "index.html"
     if index_path.exists():
         html = index_path.read_text(encoding="utf-8")
-        for needle in ("坊109", "区域10", "施設690", "未配置14"):
+        for needle in ("坊109", "区域10", "施設700", "未配置14", "外郭城門"):
             if needle not in html:
                 v.err(f"index.html の説明に確定値 {needle!r} がない")
     readme_path = ROOT / "README.md"
     if readme_path.exists():
         readme = readme_path.read_text(encoding="utf-8")
         for needle in (
-            "坊109（東54・西55）", "区域10", "施設690（坊内540・区域150）", "未配置14", "主要街路5", "水系7",
+            "坊109（東54・西55）", "区域10", "施設700（坊内540・区域160）", "未配置14", "主要街路5", "水系7",
             "Phase 2", "bc2ef03", "T3-1", "T3-2", "T3-3", "T3-4", "js/public_data/", "ホワイトリスト",
-            "dry-run", "guide.html", "LICENSE",
+            "dry-run", "guide.html", "LICENSE", "Issue #5", "外郭城門10", "assets/screenshots/issue5_overview.png",
+            "assets/screenshots/issue5_gate_card.png", "assets/screenshots/issue5_search.png",
         ):
             if needle not in readme:
                 v.err(f"README.md に {needle!r} がない")
+        for gate in EXPECTED_OUTER_GATES:
+            if gate[0] not in readme:
+                v.err(f"README.md に外郭城門 {gate[0]!r} の記載がない")
+        for needle in ("明德門", "開遠門", "進芳門", "芳林門"):
+            if needle not in readme:
+                v.err(f"README.md に表示名・任意門の記載 {needle!r} がない")
         # 街路・水系の名称と採用幅が README に記載されているか
         for sid, name, width, conf in EXPECTED_STREETS:
             if name not in readme:
@@ -1096,12 +1220,16 @@ def check_displayed_counts(v: Validator, fang: dict, areas_doc: dict, places_doc
 
     # 古い件数・古い進捗表現が残っていないこと
     stale = [
-        "Phase 3 は未着手", "T3-1 で作成予定", "T3-3 で完成予定", "18チェック",
+        "Phase 3 は未着手", "T3-1 で作成予定", "T3-3 で完成予定", "18チェック", "29チェック",
         "Phase 2（T2-1〜T2-4）のローカル実装・検証まで完了",
         "Phase 2 の変更はローカルにのみ存在",
         "Phase 2 分はローカルにのみ存在",
         "LICENSE・guide.html で明記予定",
     ]
+    stale_counts = re.compile(
+        r"施設[ \t]*690|690[ \t]*(?:件|/|／|（|）|\))|区域[ \t]*150|門[ \t]*42|高[ \t]*132|中[ \t]*172|"
+        r"施設[ \t]*(?:132|172)|19\.1%|24\.9%|55\.9%|132[ \t]*/|172[ \t]*/|304[ \t]*/|高のみ"
+    )
     for path in (index_path, guide_path, readme_path):
         if not path.exists():
             continue
@@ -1109,6 +1237,9 @@ def check_displayed_counts(v: Validator, fang: dict, areas_doc: dict, places_doc
         for pat in stale:
             if pat in text:
                 v.err(f"{path.name} に古い表現/件数が残っている: {pat!r}")
+        m = stale_counts.search(text)
+        if m:
+            v.err(f"{path.name} に古い件数/表現が残っている: {m.group(0)!r}")
     v.end()
 
 
@@ -1167,6 +1298,8 @@ def check_ftp_whitelist(v: Validator) -> None:
         "js/public_data/fang.json", "js/public_data/areas.json", "js/public_data/places.json",
         "js/public_data/streets.json", "js/public_data/water.json",
         "assets/favicon.svg", "assets/ogp.png", "assets/screenshots/phase3_overview.png",
+        "assets/screenshots/issue5_overview.png", "assets/screenshots/issue5_gate_card.png",
+        "assets/screenshots/issue5_search.png",
     }
     missing = sorted(required - set(rels))
     if missing:
@@ -1201,7 +1334,7 @@ def check_ftp_whitelist(v: Validator) -> None:
 def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    print("=== scripts/validate.py — 唐長安ミクロGIS Phase 3 (T1-4 + T2-1〜T2-4 + T3-1〜T3-3) ===")
+    print("=== scripts/validate.py — 唐長安ミクロGIS Phase 3 + Issue #5 外郭城門 (T1-4 + T2-1〜T2-4 + T3-1〜T3-3 + #5) ===")
     v = Validator()
     for path in (FANG_JSON, FANG_SOURCE_JSON, AREAS_JSON, PLACES_JSON, STREETS_JSON, WATER_JSON):
         if not path.exists():
@@ -1217,6 +1350,7 @@ def main() -> int:
     check_fang(v, fang, areas_doc)
     check_fang_area(v, fang, areas_doc)
     check_places(v, places_doc, fang, areas_doc)
+    check_outer_gates(v, places_doc, areas_doc)
     check_linear(v, streets_doc, water_doc, fang)
     check_public_data(v)
     check_ui_wiring(v)
@@ -1231,6 +1365,7 @@ def main() -> int:
     print(f"区域: {len(areas_doc.get('areas', []))}")
     pc = places_doc.get("counts", {})
     print(f"施設: {pc.get('total')}（坊内 {pc.get('fang_places')}・区域 {pc.get('area_places')}）／未配置 {pc.get('unplaced')}")
+    print(f"外郭城門: {pc.get('by_area', {}).get('area-outer', 0)}（area-outer・門）")
     sc = streets_doc.get("counts", {})
     wc = water_doc.get("counts", {})
     print(f"街路: {sc.get('total')}（{sc.get('by_confidence')}）")
