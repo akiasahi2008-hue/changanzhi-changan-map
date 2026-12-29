@@ -7,8 +7,8 @@
 - 設計方針: [DESIGN.md](DESIGN.md)
 - 段階タスク: [TASKS.md](TASKS.md)
 - 作業ルール: [AGENTS.md](AGENTS.md)
-- 現在の状態: **Phase 3（T3-1〜T3-4）の公開まで完了し、Issue #5「外郭城門の追加」をローカルで実装・検証済み（FTP・commit・push は所有者指示待ち）**。Phase 3 は 2026-12-29 に所有者の公開指示で commit・push し、ホワイトリスト方式の24ファイルを FTP 公開しました（リモートサイズ 24/24 一致）。Issue #5 の公開ファイルはまだアップロードしていません。ポータル掲載は所有者/Muse側です。
-- Git: Phase 0（`1187702`）・Phase 1（`c2038a0`）・Phase 2（`bc2ef03`）・Phase 3（`f71b13b`）は commit・push 済み。Issue #5 は未 commit・未 push です。
+- 現在の状態: **Phase 3（T3-1〜T3-4）に続き、Issue #5「外郭城門の追加」の実装・検証・公開まで完了**。Phase 3 は 2026-12-29 に所有者の公開指示で commit・push し、ホワイトリスト方式の24ファイルを FTP 公開しました（リモートサイズ 24/24 一致）。Issue #5 も 2026-12-29 に所有者の公開指示で commit・push し、27ファイルを FTP 公開しました（リモートサイズ 27/27 一致）。ポータル掲載は所有者/Muse側です。
+- Git: Phase 0（`1187702`）・Phase 1（`c2038a0`）・Phase 2（`bc2ef03`）・Phase 3（`f71b13b`）・Issue #5（`dda9b7e`）は commit・push 済みです。
 - 公開範囲: ルートの `index.html`・`guide.html`・`LICENSE` と `css/`・`js/`（`js/public_data/` を含む）・`assets/` のみ。`data/`・`scripts/`・親フォルダ（原文・和訳・解説・參考圖）は公開しない。
 
 ## 確定値（2026-12-29 時点）
@@ -295,9 +295,9 @@ Phase 2 は 2026-12-29 に実装・検証まで完了し、commit `bc2ef03` と�
 - 公開確認（2026-12-29、Phase 3 公開時点）: 公開URL `https://aki-asahi.com/hobby/史書/長安志/map/index.html` は ready で、街路5本・水系7本を描画し、清明渠カードも開けました。`guide.html` は確定値カード・目次・ヒーロー画像が表示されました。両ページともコンソールエラー0です。相対リンク `../和訳/巻6.html`〜`../和訳/巻10.html` はすべて HTTP 200、`LICENSE`・`assets/ogp.png`・`assets/favicon.svg`・`js/public_data/*.json` も HTTP 200 を確認しました。
 - 未解決・要確認（T3-3/T3-4）: コンテンツ上の未確定事項（T3-1 の模式化の範囲、109坊説・補完3坊、Phase 1 からの坊配置・入苑/曲江の扱い）は従来どおりで、公開をブロックしません。ポータル掲載は所有者/Muse側です。
 
-## Issue #5 外郭城門（ローカル実装・検証済み、公開指示待ち）
+## Issue #5 外郭城門（実装・検証・公開済み）
 
-GitHub Issue #5「[AI連携] 外郭城門の追加」に対応し、巻7 L45〜L47の外郭城門10門を `area-outer`・種別「門」として追加しました。**ローカル実装と検証のみで、FTP アップロード・git commit・push は所有者の明示指示待ちです。**
+GitHub Issue #5「[AI連携] 外郭城門の追加」に対応し、巻7 L45〜L47の外郭城門10門を `area-outer`・種別「門」として追加しました。2026-12-29 に所有者の公開指示で commit・push（`dda9b7e`）と FTP 公開（27ファイル、リモートサイズ 27/27 一致）を実施しました。
 
 ### 追加した10門（原文・位置・確度）
 
@@ -339,8 +339,9 @@ GitHub Issue #5「[AI連携] 外郭城門の追加」に対応し、巻7 L45〜L
 - 既存の施設マーカーは `.place-marker` のまま。外郭城門だけ `.outer-gate` を追加し、クリックで情報カード（原文・巻/行・根拠・校注・和訳リンク）を開きます。検索結果からは地図の該当門へフォーカスします。
 - 最も外側の凡例（`#zoom-legend`）は「表示: 高＋外郭城門10（拡大で中・低を表示） — 可視件数 / 700」に更新。初期全体表示は 142/700（高133＋中確度の外郭城門9）、中倍率は 314/700、拡大は 700/700 です。
 - Issue #5 スクリーンショット: `assets/screenshots/issue5_overview.png`（全体・外郭城門10門の門名ラベルが読めること）、`assets/screenshots/issue5_gate_card.png`（明徳門カード）、`assets/screenshots/issue5_search.png`（「開遠」検索）。ガイドのヒーロー画像も `issue5_overview.png` に差し替えました。
-- Issue #5 適用後の `scripts/ftp_upload.py --dry-run`（接続なし）: **27ファイル・11.64 MB**（Phase 3 の24ファイルに `issue5_*.png` 3枚を追加）。`data/`・`scripts/`・Markdown・親フォルダは一覧に含まれず、実際のアップロードはまだ行っていません。
+- `scripts/ftp_upload.py --dry-run`（接続なし）: **27ファイル・11.64 MB**（Phase 3 の24ファイルに `issue5_*.png` 3枚を追加）。`data/`・`scripts/`・Markdown・親フォルダは一覧に含まれません。2026-12-29 の所有者公開指示で同じ27ファイルを FTP 公開し、リモートサイズ 27/27 一致を確認しました。
 - 確定値の更新: 施設 **700**、門 **52**（外郭城門10を含む）、区域施設 **160**、確度内訳 **高133・中181・低386**、巻7施設 **158**（区域59・門17）。`index.html`・`guide.html`・`README.md`・`scripts/validate.py` の表示件数と検証定数をすべて同期しました。
+- 公開確認（2026-12-29）: FTP で27ファイルをアップロードし、リモートサイズ 27/27 一致。公開URLの主要16ファイル（`index.html`・`guide.html`・CSS/JS・公開JSON・`issue5_*.png` 3枚・OGP・favicon・`LICENSE`）が HTTP 200。`places.json` は total 700・area 160・門52・外郭10・確度 133/181/386 で一致、`index.html`/`guide.html` に旧件数なし。和訳リンク巻6〜10も HTTP 200。公開地図（OpenCode 内蔵 Chromium）で外郭城門10門・門名ラベル10件・凡例「142 / 700」・コンソールエラー0を確認しました。
 
 ## 検証・表示
 
@@ -398,7 +399,7 @@ python -X utf8 scripts/ftp_upload.py --dry-run
 | はじめに・出典・注意 | `guide.html`／`LICENSE` | T3-2 で作成済み |
 | 巻別目次・唐長安城関係巻の一覧 | `data/volumes.md` | T0-2 で作成済み |
 | 検証結果・確定値チェック | `scripts/validate.py` | T1-4 で初版、T2 で施設・UI/検索、T3 で街路・水系・公開データ・表示件数・FTP範囲、Issue #5 で外郭城門・門名ラベル・表示名まで拡張済み（30チェック） |
-| 外郭城門10門 | `data/places.json`（自動生成）／編集元 `data/places_specs/areas.json` | Issue #5 で追加（ローカル実装・検証済み、公開指示待ち） |
+| 外郭城門10門 | `data/places.json`（自動生成）／編集元 `data/places_specs/areas.json` | Issue #5 で追加・公開済み（2026-12-29、commit `dda9b7e`・FTP 27ファイル） |
 
 ## データ生成・公開ルール
 
@@ -406,6 +407,6 @@ python -X utf8 scripts/ftp_upload.py --dry-run
 - `data/places.json` を更新するときは `data/places_specs/` を編集し、`python -X utf8 scripts/generate_places.py` で再生成します。`data/streets.json`・`data/water.json` は `data/streets_spec.json`・`data/water_spec.json` を編集し、`python -X utf8 scripts/generate_linear.py` で再生成します。生成時に全 `source_text` を原文と照合し、不一致があれば書き出しません。
 - `data/` のランタイム JSON を更新したら `python -X utf8 scripts/build_public.py` で `js/public_data/` に複製し、`--check` と `scripts/validate.py` で一致を確認します。`js/public_data/` は手編集禁止です。
 - 公開ファイルはホワイトリスト方式（ルート `index.html`・`guide.html`・`LICENSE`、`css/`、`js/`［`js/public_data/` を含む］、`assets/`）のみです。`data/`・`scripts/`・Markdown・親フォルダ（`../原文`・`../和訳`・`../解説`・`../長安地図.pdf`）は公開対象に含めません。FTPスクリプトは `scripts/ftp_upload.py`、確認は `python -X utf8 scripts/ftp_upload.py --dry-run`（接続なし）。
-- FTP アップロード・git commit・push は、所有者の明示指示があるまで行いません。Phase 0（`1187702`）・Phase 1（`c2038a0`）・Phase 2（`bc2ef03`）・Phase 3（`f71b13b`）は許可済みで push 済み、Phase 3 は 2026-12-29 に所有者の公開指示で FTP 公開済みです。Issue #5 はローカル実装・検証済みで、commit・push・FTP 公開は行っていません。今後の更新・再アップロードは所有者の明示指示に従います。
+- FTP アップロード・git commit・push は、所有者の明示指示があるまで行いません。Phase 0（`1187702`）・Phase 1（`c2038a0`）・Phase 2（`bc2ef03`）・Phase 3（`f71b13b`）・Issue #5（`dda9b7e`）は許可済みで push 済み、Phase 3 と Issue #5 は 2026-12-29 に所有者の公開指示で FTP 公開済みです。今後の更新・再アップロードは所有者の明示指示に従います。
 - FTP 認証情報は環境変数 `FTP_HOST` / `FTP_USER` / `FTP_PASS` から読む既存方式のみを使い、ファイル・ログ・報告には書きません。
 - 公開URL: https://aki-asahi.com/hobby/史書/長安志/map/index.html（ガイド: https://aki-asahi.com/hobby/史書/長安志/map/guide.html）
