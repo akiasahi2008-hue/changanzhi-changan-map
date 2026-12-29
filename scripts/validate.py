@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""長安志 唐長安ミクロGIS 検証スクリプト（Phase 1 初版: T1-4／Phase 2: T2-1〜T2-4／Phase 3: T3-1〜T3-3）
+"""長安志 唐長安ミクロGIS 検証スクリプト（Phase 1 初版: T1-4／Phase 2: T2-1〜T2-4／Phase 3: T3-1〜T3-3／Issue #5・#6）
 
 対象:
   data/fang.json   — 坊109・重なりなし・外郭内包・格子位置の過不足なし
@@ -8,11 +8,13 @@
   data/fang_source.json との一致
   data/places.json — T2-1/T2-2 施設レコードの必須項目・原文照合・相対位置・区域/坊内包・件数整合・未配置
   data/streets.json / data/water.json — T3-1 街路5・水系7の必須項目・原文照合・形状・幅・確度・件数
+  data/beili.json / data/beili_spec.json — Issue #6 北里（三曲）3区画・人物31名・エピソード60件・
+                      『北里志』原文（行対応表）と和訳JSONの照合・和訳行アンカー・菩提寺（保唐寺）への出典追加
   js/public_data/  — T3-3 公開用ランタイム JSON が data/ とバイト一致
   guide.html / index.html — T3-2 OGP・canonical・noscript・ヘッダーリンク・確定値表示・古い件数なし
   LICENSE          — T3-2 ライセンスと出典表記
   scripts/ftp_upload.py — T3-3 ホワイトリスト方式・dry-run 一覧の範囲
-  UI/検索配線     — T2-3/T2-4/T3-1 の必要ファイル・参照
+  UI/検索配線     — T2-3/T2-4/T3-1/Issue #5・#6 の必要ファイル・参照
 
 使い方: python -X utf8 scripts/validate.py
 終了コード: 0 = エラーなし / 1 = エラーあり
@@ -38,13 +40,66 @@ WATER_JSON = ROOT / "data" / "water.json"
 STREETS_SPEC = ROOT / "data" / "streets_spec.json"
 WATER_SPEC = ROOT / "data" / "water_spec.json"
 STREETS_GENERATOR = ROOT / "scripts" / "generate_linear.py"
+BEILI_JSON = ROOT / "data" / "beili.json"
+BEILI_SPEC = ROOT / "data" / "beili_spec.json"
+BEILI_GENERATOR = ROOT / "scripts" / "generate_beili.py"
+BEILI_TRANSLATION_BASE = "../../北里志/index.html"
+BEILI_SOURCE_TABLE = ROOT.parent.parent / "北里志" / "原文" / "行対応表.json"
+BEILI_TRANSLATION_JSON = ROOT.parent.parent / "北里志" / "和訳" / "北里志_和訳.json"
 PUBLIC_DATA_DIR = ROOT / "js" / "public_data"
 PLACES_SPECS_DIR = ROOT / "data" / "places_specs"
 PLACES_GENERATOR = ROOT / "scripts" / "generate_places.py"
 PLACES_SPEC_FILES = ["vol7.json", "vol8.json", "vol9.json", "vol10.json", "areas.json", "unplaced.json"]
 SOURCE_DIR = ROOT.parent / "原文"
 ALLOWED_KINDS = ["宮殿", "官署", "寺", "観", "邸宅", "市場", "祠廟", "池園", "門", "橋", "その他"]
-RUNTIME_FILES = ["fang.json", "areas.json", "places.json", "streets.json", "water.json"]
+RUNTIME_FILES = ["fang.json", "areas.json", "places.json", "streets.json", "water.json", "beili.json"]
+# Issue #6: 北里（三曲）レイヤー（『北里志』由来・別レイヤー）
+EXPECTED_BEILI_ZONES = [
+    # (id, name, grade, confidence)
+    ("beili-nanqu", "南曲", "上等", "中"),
+    ("beili-zhongqu", "中曲", "上等", "中"),
+    ("beili-beiqu", "北曲", "下等", "低"),
+]
+EXPECTED_BEILI_ZONE_POLYGONS = {
+    "beili-nanqu": [[0.655, 0.33], [0.915, 0.33], [0.915, 0.465], [0.655, 0.465]],
+    "beili-zhongqu": [[0.655, 0.20], [0.915, 0.20], [0.915, 0.29], [0.655, 0.29]],
+    "beili-beiqu": [[0.655, 0.07], [0.915, 0.07], [0.915, 0.165], [0.655, 0.165]],
+}
+EXPECTED_BEILI_ZONE_LABELS = {
+    "beili-nanqu": (0.663, 0.457, "#c8557a", "#9c2f55"),
+    "beili-zhongqu": (0.663, 0.282, "#a85fc0", "#7a3c96"),
+    "beili-beiqu": (0.663, 0.157, "#6b7f9e", "#44566f"),
+}
+EXPECTED_BEILI_NAMES = [
+    "天水仙哥", "楚兒", "鄭舉舉", "牙娘", "顏令賓", "鄭休範", "劉覃", "鄭光業", "趙為山",
+    "孫龍光", "李文遠", "李標", "胡證", "裴思謙", "裴度", "楊妙兒", "王團兒", "萊兒",
+    "永兒", "迎兒", "桂兒", "小潤", "福娘", "小福（能之）", "俞洛真", "王蘇蘇", "王蓮蓮",
+    "小仙", "劉泰娘", "張住住", "小福（北曲王團兒の假女）",
+]
+EXPECTED_BEILI_EPISODE_COUNTS = {
+    "天水仙哥": 3, "楚兒": 3, "鄭舉舉": 3, "牙娘": 2, "顏令賓": 3, "鄭休範": 2, "劉覃": 2,
+    "鄭光業": 2, "趙為山": 2, "孫龍光": 1, "李文遠": 1, "李標": 2, "胡證": 2, "裴思謙": 1,
+    "裴度": 1, "楊妙兒": 2, "王團兒": 2, "萊兒": 2, "永兒": 1, "迎兒": 1, "桂兒": 1,
+    "小潤": 2, "福娘": 3, "小福（能之）": 2, "俞洛真": 3, "王蘇蘇": 2, "王蓮蓮": 2,
+    "小仙": 1, "劉泰娘": 2, "張住住": 3, "小福（北曲王團兒の假女）": 1,
+}
+EXPECTED_BEILI_ROLES = ("妓女", "假母", "客・官人・文人")
+EXPECTED_BEILI_BY_ROLE = {"妓女": 19, "假母": 2, "客・官人・文人": 10}
+EXPECTED_BEILI_BY_CONFIDENCE = {"高": 0, "中": 6, "低": 25}
+EXPECTED_BEILI_BY_ZONE = {"beili-nanqu": 4, "beili-zhongqu": 0, "beili-beiqu": 2, "unassigned": 25}
+EXPECTED_BEILI_ZONES_BY_CONFIDENCE = {"高": 0, "中": 2, "低": 1}
+EXPECTED_BEILI_ZONE_MEMBERS = {
+    "beili-nanqu": ["天水仙哥", "顏令賓", "王蘇蘇", "張住住"],
+    "beili-zhongqu": [],
+    "beili-beiqu": ["劉泰娘", "小福（北曲王團兒の假女）"],
+}
+EXPECTED_BEILI_ROLE_SHORTS = {
+    "妓女": {"妓女"}, "假母": {"假母"}, "客・官人・文人": {"官人", "客", "文人"},
+}
+EXPECTED_BEILI_EPISODES = 60
+EXPECTED_BEILI_PLACE_CITATIONS = 1
+BEILI_PLACE_ID = "place-0242"
+BEILI_FANG_ID = "fang-025"
 
 EPS = 1e-6
 OUTER_MARGIN = 800.0
@@ -753,7 +808,7 @@ def check_outer_gates(v: Validator, doc: dict, areas_doc: dict) -> None:
 
 
 def check_ui_wiring(v: Validator) -> None:
-    v.begin("T2-3/T2-4/T3-1/Issue #5 UI・検索・レイヤー配線（index.html / app.js / search_norm.js / style.css）")
+    v.begin("T2-3/T2-4/T3-1/Issue #5・#6 UI・検索・レイヤー配線（index.html / app.js / search_norm.js / style.css）")
     index_path = ROOT / "index.html"
     app_path = ROOT / "js" / "app.js"
     norm_path = ROOT / "js" / "search_norm.js"
@@ -766,6 +821,9 @@ def check_ui_wiring(v: Validator) -> None:
         for needle in (
             'id="search-input"', "js/search_norm.js", "js/app.js", "js/public_data/",
             'id="toggle-streets"', 'id="toggle-water"', "guide.html", "guide.html#sources",
+            'id="toggle-beili"', 'id="beili-zoom-btn"', 'id="beili-zoom-legend"',
+            "legend-beili", "北里（三曲）", "『北里志』", "三曲3区画", "人物31名", "エピソード60件",
+            "菩提寺＝保唐寺",
         ):
             if needle not in html:
                 v.err(f"index.html に {needle} がない")
@@ -775,11 +833,19 @@ def check_ui_wiring(v: Validator) -> None:
         js = app_path.read_text(encoding="utf-8")
         for needle in (
             "js/public_data/fang.json", "js/public_data/areas.json", "js/public_data/places.json",
-            "js/public_data/streets.json", "js/public_data/water.json",
+            "js/public_data/streets.json", "js/public_data/water.json", "js/public_data/beili.json",
             "../和訳/巻", "showPlaceInfo", "showStreetInfo", "showWaterInfo",
             "updateMarkerScaleAndVisibility", "search-input", "setupLayerToggles",
             "OUTER_GATE_LABELS", "layer-gates", "gate-label", "isOuterGate",
             "if (entry.isOuterGate) visible = true;", 'p.note || ""',
+            "renderBeiliLayer", "updateBeiliScaleAndVisibility", "BEILI_ROLE_META",
+            "showBeiliPersonInfo", "showBeiliZoneInfo", "showBeiliLayerInfo",
+            "setBeiliLayerVisible", "focusOnBeili", "focusOnBeiliPerson", "focusOnBeiliZone",
+            "toggle-beili", "beili-zoom-btn", "beili-zoom-legend", "layer-beili",
+            "beili-person", "beili-zone", "beili-cite", "beili-place-citations",
+            "beili-person-item", "beili-zone-item", "beili-episodes",
+            "translation_url", "beili-source-tag", "北里（三曲）の人物（『北里志』由来）",
+            "北里（三曲）の区画（『北里志』由来）",
         ):
             if needle not in js:
                 v.err(f"js/app.js に {needle} がない")
@@ -797,7 +863,10 @@ def check_ui_wiring(v: Validator) -> None:
                 v.err(f"js/search_norm.js に {needle} がない")
     if css_path.exists():
         css = css_path.read_text(encoding="utf-8")
-        for needle in (".layer-gates", ".outer-gate", ".gate-label", "paint-order: stroke"):
+        for needle in (".layer-gates", ".outer-gate", ".gate-label", "paint-order: stroke",
+                       ".layer-beili", ".beili-frame", ".beili-zone", ".beili-person", ".beili-dot",
+                       ".beili-person-label", ".beili-cite", ".beili-episodes", ".beili-source-tag",
+                       ".beili-place-citations", ".legend-beili", ".mark-beili", ".mark-beili-zone"):
             if needle not in css:
                 v.err(f"css/style.css に {needle} がない")
     v.end()
@@ -999,8 +1068,536 @@ def check_linear(v: Validator, streets_doc: dict | None, water_doc: dict | None,
     v.end()
 
 
+def point_in_polygon(px: float, py: float, poly: list[list[float]]) -> bool:
+    inside = False
+    j = len(poly) - 1
+    for i in range(len(poly)):
+        xi, yi = poly[i]
+        xj, yj = poly[j]
+        if ((yi > py) != (yj > py)) and (px < (xj - xi) * (py - yi) / (yj - yi + 1e-15) + xi):
+            inside = not inside
+        j = i
+    return inside
+
+
+def check_beili(v: Validator, fang: dict, places_doc: dict) -> None:
+    """Issue #6: 平康坊「北里（三曲）」レイヤー（『北里志』由来・別レイヤー）の検証。"""
+    docs_ok = True
+    for path in (BEILI_JSON, BEILI_SPEC, BEILI_GENERATOR, BEILI_SOURCE_TABLE, BEILI_TRANSLATION_JSON):
+        if not path.exists():
+            v.err(f"必要なファイルがない: {path}")
+            docs_ok = False
+    doc = load_json(BEILI_JSON) if BEILI_JSON.exists() else None
+    spec = load_json(BEILI_SPEC) if BEILI_SPEC.exists() else None
+    source_doc = load_json(BEILI_SOURCE_TABLE) if BEILI_SOURCE_TABLE.exists() else None
+    trans_doc = load_json(BEILI_TRANSLATION_JSON) if BEILI_TRANSLATION_JSON.exists() else None
+    source_rows = source_doc.get("rows", []) if isinstance(source_doc, dict) else []
+    trans_rows = trans_doc.get("rows", []) if isinstance(trans_doc, dict) else []
+    source_by_id = {r.get("line_id"): r for r in source_rows if isinstance(r, dict)}
+    trans_by_id = {r.get("line_id"): r for r in trans_rows if isinstance(r, dict)}
+    fang_rec = next((f for f in fang.get("fangs", []) if f.get("id") == BEILI_FANG_ID), None)
+    if fang_rec is None:
+        v.err(f"fang.json に {BEILI_FANG_ID}（平康坊）がない")
+    places = places_doc.get("places", []) if isinstance(places_doc, dict) else []
+
+    def same_polygon(a, b) -> bool:
+        if not isinstance(a, list) or len(a) != len(b):
+            return False
+        try:
+            sa = sorted((round(float(x), 6), round(float(y), 6)) for x, y in a)
+            sb = sorted((round(float(x), 6), round(float(y), 6)) for x, y in b)
+        except (TypeError, ValueError):
+            return False
+        return sa == sb
+
+    def verify_citation(cite, owner: str) -> bool:
+        """『北里志』行対応表・和訳JSON・和訳行アンカーの整合を確認する。"""
+        if not isinstance(cite, dict):
+            v.err(f"{owner}: citation がオブジェクトでない")
+            return False
+        line_id = cite.get("line_id")
+        if not isinstance(line_id, str) or not re.fullmatch(r"L\d{3}", line_id):
+            v.err(f"{owner}: line_id の形式が不正: {line_id!r}")
+            return False
+        src = source_by_id.get(line_id)
+        tr = trans_by_id.get(line_id)
+        if src is None:
+            v.err(f"{owner}: {line_id} が『北里志』行対応表にない")
+        if tr is None:
+            v.err(f"{owner}: {line_id} が『北里志』和訳JSONにない")
+        if src is None or tr is None:
+            return False
+        if cite.get("line") != int(line_id[1:]):
+            v.err(f"{owner}: line {cite.get('line')!r} が {line_id} と不一致")
+        if cite.get("chapter") != (src.get("chapter") or ""):
+            v.err(f"{owner}: chapter {cite.get('chapter')!r} が行対応表と不一致（{src.get('chapter')!r}）")
+        if cite.get("subsection") != (src.get("subsection") or ""):
+            v.err(f"{owner}: subsection {cite.get('subsection')!r} が行対応表と不一致（{src.get('subsection')!r}）")
+        if cite.get("kind") != (src.get("kind") or ""):
+            v.err(f"{owner}: kind {cite.get('kind')!r} が行対応表と不一致（{src.get('kind')!r}）")
+        quote = cite.get("source_text")
+        if not isinstance(quote, str) or not quote:
+            v.err(f"{owner}: source_text（原文句）が空")
+        else:
+            if quote not in (src.get("text") or ""):
+                v.err(f"{owner}: 原文句が行対応表 {line_id} の原文に含まれない: {quote!r}")
+            if quote not in (tr.get("original") or ""):
+                v.err(f"{owner}: 原文句が和訳JSON {line_id} の原文に含まれない: {quote!r}")
+        expected_url = f"{BEILI_TRANSLATION_BASE}#{line_id}"
+        if cite.get("translation_url") != expected_url:
+            v.err(f"{owner}: translation_url が {expected_url!r} でない: {cite.get('translation_url')!r}")
+        return True
+
+    # 1) 生成スクリプト・仕様・自動生成マーカー・スキーマ・レイヤー/模式枠
+    v.begin("Issue #6 北里（三曲）: 生成スクリプト・自動生成マーカー・スキーマ・レイヤー/模式枠")
+    if BEILI_GENERATOR.exists():
+        gen_src = BEILI_GENERATOR.read_text(encoding="utf-8")
+        for needle in ("beili_spec.json", "行対応表.json", "北里志_和訳.json", "自動生成", "手編集禁止", "TRANSLATION_BASE"):
+            if needle not in gen_src:
+                v.err(f"scripts/generate_beili.py に {needle!r} がない")
+    if isinstance(doc, dict):
+        gen = doc.get("_generated", "")
+        for needle in ("自動生成", "手編集禁止", "generate_beili.py"):
+            if needle not in gen:
+                v.err(f"beili.json の _generated に {needle!r} がない")
+        note = doc.get("_note", "")
+        if "北里志" not in note or "重複マーカー" not in note:
+            v.err("beili.json の _note に『北里志』由来・重複マーカーなしの注記がない")
+        if doc.get("schema_version") != "1.0":
+            v.err(f"beili.json: schema_version が 1.0 でない: {doc.get('schema_version')!r}")
+        if doc.get("generated_at") != "2026-12-29":
+            v.err(f"beili.json: generated_at が 2026-12-29 でない: {doc.get('generated_at')!r}")
+        source = doc.get("source", {})
+        for key, expected in (
+            ("title", "北里志"), ("author", "唐・孫棨"),
+            ("original_table", "../../北里志/原文/行対応表.json"),
+            ("translation_json", "../../北里志/和訳/北里志_和訳.json"),
+            ("translation_page", BEILI_TRANSLATION_BASE),
+        ):
+            if source.get(key) != expected:
+                v.err(f"beili.json source.{key} が {expected!r} でない: {source.get(key)!r}")
+        if "#L###" not in (source.get("anchor_scheme") or ""):
+            v.err("beili.json source.anchor_scheme に行アンカー #L### の説明がない")
+        layer = doc.get("layer", {})
+        for key, expected in (
+            ("id", "beili"), ("source_title", "北里志"), ("label", "北里（三曲）"),
+            ("short_label", "北里"), ("confidence_range", "中〜低"), ("fang_id", BEILI_FANG_ID),
+            ("translation_base", BEILI_TRANSLATION_BASE),
+        ):
+            if layer.get(key) != expected:
+                v.err(f"beili.json layer.{key} が {expected!r} でない: {layer.get(key)!r}")
+        if fang_rec is not None and layer.get("fang_name") != fang_rec.get("name"):
+            v.err(f"beili.json layer.fang_name が fang.json の {fang_rec.get('name')!r} と不一致")
+        for key in ("note", "basis"):
+            if not isinstance(layer.get(key), str) or not layer.get(key).strip():
+                v.err(f"beili.json layer.{key} が空")
+        if "推定" not in (layer.get("basis", "") + layer.get("note", "")):
+            v.err("beili.json layer の basis/note に模式推定の明記がない")
+        if not isinstance(layer.get("citations"), list) or len(layer.get("citations", [])) < 5:
+            v.err("beili.json layer.citations が不足")
+        frame = doc.get("frame", {})
+        for key, expected in (
+            ("rx", 0.56), ("ry", 0.055), ("rw", 0.36), ("rh", 0.46),
+            ("label", "北里（三曲）模式区画"), ("label_rx", 0.74), ("label_ry", 0.044), ("confidence", "低"),
+        ):
+            got = frame.get(key)
+            if key in ("rx", "ry", "rw", "rh", "label_rx", "label_ry"):
+                if not is_number(got) or abs(float(got) - expected) > 1e-9:
+                    v.err(f"beili.json frame.{key} が {expected} でない: {got!r}")
+            elif got != expected:
+                v.err(f"beili.json frame.{key} が {expected!r} でない: {got!r}")
+        for key in ("rx", "ry"):
+            if is_number(frame.get(key)) and not (0.0 <= frame[key] <= 1.0):
+                v.err(f"beili.json frame.{key} が 0〜1 の範囲外: {frame[key]!r}")
+        if all(is_number(frame.get(k)) for k in ("rx", "rw")) and frame["rx"] + frame["rw"] > 1.0 + 1e-9:
+            v.err("beili.json frame が平康坊の矩形（rx+rw）をはみ出す")
+        if all(is_number(frame.get(k)) for k in ("ry", "rh")) and frame["ry"] + frame["rh"] > 1.0 + 1e-9:
+            v.err("beili.json frame が平康坊の矩形（ry+rh）をはみ出す")
+        if "推定" not in (frame.get("basis", "") + frame.get("note", "")):
+            v.err("beili.json frame の basis/note に模式推定の明記がない")
+        if not all(isinstance(source_by_id.get(c.get("line_id")), dict)
+                   for c in layer.get("citations", []) if isinstance(c, dict)):
+            v.err("beili.json layer.citations の行IDが『北里志』行対応表にない")
+    else:
+        v.err("data/beili.json が読み込めない")
+    v.end()
+
+    # 2) 三曲3区画
+    v.begin("Issue #6 beili.json: 三曲3区画（南曲・中曲・北曲）の形状・確度・色・重なりなし・件数")
+    if isinstance(doc, dict):
+        zones = doc.get("zones", [])
+        frame = doc.get("frame", {})
+        if not isinstance(zones, list) or len(zones) != 3:
+            v.err(f"beili.json zones が3件でない: {len(zones) if isinstance(zones, list) else type(zones).__name__}")
+            zones = []
+        actual_zone_meta = [(z.get("id"), z.get("name"), z.get("grade"), z.get("confidence")) for z in zones]
+        if actual_zone_meta != EXPECTED_BEILI_ZONES:
+            v.err(f"beili.json 三曲の id/name/grade/confidence が不一致: {actual_zone_meta!r} != {EXPECTED_BEILI_ZONES!r}")
+        fr = None
+        if all(is_number(frame.get(k)) for k in ("rx", "ry", "rw", "rh")):
+            fr = (frame["rx"], frame["ry"], frame["rx"] + frame["rw"], frame["ry"] + frame["rh"])
+        zone_bboxes = []
+        for z in zones:
+            zid = z.get("id", "?")
+            poly = z.get("polygon")
+            if not isinstance(poly, list) or len(poly) != 4 or not all(
+                    isinstance(pt, list) and len(pt) == 2 and all(is_number(v) for v in pt) for pt in poly):
+                v.err(f"beili.json {zid}: polygon が4頂点の数値配列でない")
+                continue
+            if zid in EXPECTED_BEILI_ZONE_POLYGONS and not same_polygon(poly, EXPECTED_BEILI_ZONE_POLYGONS[zid]):
+                v.err(f"beili.json {zid}: polygon が模式帯の期待値と不一致: {poly!r}")
+            if fr is not None:
+                for px, py in poly:
+                    if not (fr[0] - EPS <= px <= fr[2] + EPS and fr[1] - EPS <= py <= fr[3] + EPS):
+                        v.err(f"beili.json {zid}: 頂点 ({px}, {py}) が模式枠の外")
+            bbox = polygon_bbox(poly)
+            zone_bboxes.append((zid, bbox))
+            if zid in EXPECTED_BEILI_ZONE_LABELS:
+                lrx, lry, fill, stroke = EXPECTED_BEILI_ZONE_LABELS[zid]
+                if not (is_number(z.get("label_rx")) and abs(float(z["label_rx"]) - lrx) < 1e-9):
+                    v.err(f"beili.json {zid}: label_rx が {lrx} でない: {z.get('label_rx')!r}")
+                if not (is_number(z.get("label_ry")) and abs(float(z["label_ry"]) - lry) < 1e-9):
+                    v.err(f"beili.json {zid}: label_ry が {lry} でない: {z.get('label_ry')!r}")
+                if z.get("fill") != fill or z.get("stroke") != stroke:
+                    v.err(f"beili.json {zid}: 色が期待値（{fill}/{stroke}）と不一致: {z.get('fill')!r}/{z.get('stroke')!r}")
+                if lrx < bbox["x"] or lrx > bbox["x"] + bbox["w"] or lry < bbox["y"] or lry > bbox["y"] + bbox["h"]:
+                    v.err(f"beili.json {zid}: 曲ラベル位置 ({lrx}, {lry}) が模式帯の外")
+            label = z.get("label") or ""
+            if z.get("name") not in label or "推定" not in label:
+                v.err(f"beili.json {zid}: label に曲名と「推定」がない: {label!r}")
+            if not isinstance(z.get("grade_label"), str) or not z.get("grade_label").strip():
+                v.err(f"beili.json {zid}: grade_label が空")
+            for key in ("basis", "note"):
+                if not isinstance(z.get(key), str) or not z.get(key).strip():
+                    v.err(f"beili.json {zid}: {key} が空")
+            if not isinstance(z.get("citations"), list) or not z.get("citations"):
+                v.err(f"beili.json {zid}: citations が空")
+            if z.get("confidence") == "高":
+                v.err(f"beili.json {zid}: 区画の確度に「高」は使えない")
+        for (a_id, a_bb), (b_id, b_bb) in combinations(zone_bboxes, 2):
+            if rects_overlap(a_bb, b_bb):
+                v.err(f"beili.json 三曲の模式帯が重なる: {a_id} × {b_id}")
+        by_conf = {}
+        for z in zones:
+            c = z.get("confidence")
+            by_conf[c] = by_conf.get(c, 0) + 1
+        by_conf = {k: by_conf.get(k, 0) for k in ("高", "中", "低")}
+        if by_conf != EXPECTED_BEILI_ZONES_BY_CONFIDENCE:
+            v.err(f"beili.json 区画の確度内訳が不一致: {by_conf!r} != {EXPECTED_BEILI_ZONES_BY_CONFIDENCE!r}")
+        counts = doc.get("counts", {})
+        if counts.get("zones") != 3:
+            v.err(f"beili.json counts.zones が 3 でない: {counts.get('zones')!r}")
+        if counts.get("zones_by_confidence") != EXPECTED_BEILI_ZONES_BY_CONFIDENCE:
+            v.err(f"beili.json counts.zones_by_confidence が不一致: {counts.get('zones_by_confidence')!r}")
+        if counts.get("place_citations") != EXPECTED_BEILI_PLACE_CITATIONS:
+            v.err(f"beili.json counts.place_citations が {EXPECTED_BEILI_PLACE_CITATIONS} でない: {counts.get('place_citations')!r}")
+    else:
+        v.err("data/beili.json が読み込めない")
+    v.end()
+
+    # 3) 人物31名・エピソード60件・配置整合
+    v.begin("Issue #6 beili.json: 人物31名・役割/確度/曲別配置・エピソード60件・配置整合")
+    if isinstance(doc, dict):
+        frame = doc.get("frame", {})
+        fr = None
+        if all(is_number(frame.get(k)) for k in ("rx", "ry", "rw", "rh")):
+            fr = (frame["rx"], frame["ry"], frame["rx"] + frame["rw"], frame["ry"] + frame["rh"])
+        zones = doc.get("zones", []) if isinstance(doc.get("zones"), list) else []
+        zone_by_id = {z.get("id"): z for z in zones if isinstance(z, dict)}
+        persons = doc.get("persons", [])
+        if not isinstance(persons, list) or len(persons) != len(EXPECTED_BEILI_NAMES):
+            v.err(f"beili.json persons が {len(EXPECTED_BEILI_NAMES)} 名でない: {len(persons) if isinstance(persons, list) else type(persons).__name__}")
+            persons = []
+        if [p.get("name") for p in persons] != EXPECTED_BEILI_NAMES:
+            v.err(f"beili.json 人物の並び・名称が期待値と不一致: {[p.get('name') for p in persons]!r}")
+        ids = [p.get("id") for p in persons]
+        if len(ids) != len(set(ids)):
+            v.err("beili.json 人物 id が重複")
+        if ids != [f"beili-person-{i + 1:03d}" for i in range(len(persons))]:
+            v.err(f"beili.json 人物 id が連番でない: {ids[:3]!r}…")
+        role_counts: dict[str, int] = {}
+        conf_counts: dict[str, int] = {}
+        zone_counts: dict[str, int] = {}
+        zone_members: dict[str, list[str]] = {zid: [] for zid in EXPECTED_BEILI_ZONE_POLYGONS}
+        unassigned_members: list[str] = []
+        ep_ids: list[str] = []
+        ep_total = 0
+        ep_by_person: dict[str, int] = {}
+        for p in persons:
+            pid = p.get("id", "?")
+            name = p.get("name", "?")
+            role = p.get("role")
+            if role not in EXPECTED_BEILI_ROLES:
+                v.err(f"beili.json {pid}: role が不正: {role!r}")
+            else:
+                role_counts[role] = role_counts.get(role, 0) + 1
+                if p.get("role_short") not in EXPECTED_BEILI_ROLE_SHORTS[role]:
+                    v.err(f"beili.json {pid}: role_short {p.get('role_short')!r} が role {role!r} と不整合")
+            conf = p.get("confidence")
+            if conf not in ("中", "低"):
+                v.err(f"beili.json {pid}: 人物の confidence は中〜低（高は不可）: {conf!r}")
+            else:
+                conf_counts[conf] = conf_counts.get(conf, 0) + 1
+            zid = p.get("zone_id")
+            zone = zone_by_id.get(zid) if zid is not None else None
+            if zid is not None and zone is None:
+                v.err(f"beili.json {pid}: zone_id {zid!r} が存在しない")
+            if zid is None:
+                if conf != "低":
+                    v.err(f"beili.json {pid}（{name}）: 三曲帯外（zone_id なし）の人物は確度 低とする: {conf!r}")
+                if not isinstance(p.get("zone_name"), str) or not p.get("zone_name").strip():
+                    v.err(f"beili.json {pid}: zone_name が空")
+                zone_counts["unassigned"] = zone_counts.get("unassigned", 0) + 1
+                unassigned_members.append(name)
+            else:
+                if conf != "中":
+                    v.err(f"beili.json {pid}（{name}）: 曲名記載のある人物は確度 中とする: {conf!r}")
+                if zone is not None and p.get("zone_name") != zone.get("name"):
+                    v.err(f"beili.json {pid}: zone_name {p.get('zone_name')!r} が区画名 {zone.get('name')!r} と不一致")
+                zone_counts[zid] = zone_counts.get(zid, 0) + 1
+                zone_members.setdefault(zid, []).append(name)
+            rx, ry = p.get("rx"), p.get("ry")
+            if not (is_number(rx) and is_number(ry)):
+                v.err(f"beili.json {pid}: rx/ry が数値でない")
+            else:
+                rx_f, ry_f = float(rx), float(ry)
+                if not (0.0 <= rx_f <= 1.0 and 0.0 <= ry_f <= 1.0):
+                    v.err(f"beili.json {pid}: rx/ry が 0〜1 の範囲外: ({rx_f}, {ry_f})")
+                if fr is not None and not (fr[0] - EPS <= rx_f <= fr[2] + EPS and fr[1] - EPS <= ry_f <= fr[3] + EPS):
+                    v.err(f"beili.json {pid}: 配置 ({rx_f}, {ry_f}) が模式枠の外")
+                if zone is not None and isinstance(zone.get("polygon"), list) and not point_in_polygon(rx_f, ry_f, zone["polygon"]):
+                    v.err(f"beili.json {pid}: 配置 ({rx_f}, {ry_f}) が {zid} の polygon 外")
+                if zid is None:
+                    for z_id2, z2 in zone_by_id.items():
+                        if isinstance(z2.get("polygon"), list) and point_in_polygon(rx_f, ry_f, z2["polygon"]):
+                            v.err(f"beili.json {pid}: 三曲帯外の人物が {z_id2} の polygon 内に置かれている")
+            for key in ("basis", "bio"):
+                if not isinstance(p.get(key), str) or not p.get(key).strip():
+                    v.err(f"beili.json {pid}: {key} が空")
+            if not isinstance(p.get("alias"), str):
+                v.err(f"beili.json {pid}: alias が文字列でない")
+            eps = p.get("episodes")
+            if not isinstance(eps, list) or not eps:
+                v.err(f"beili.json {pid}: episodes が空")
+                eps = []
+            ep_by_person[name] = len(eps)
+            ep_total += len(eps)
+            for ep in eps:
+                eid = ep.get("id")
+                ep_ids.append(eid)
+                if not isinstance(eid, str) or not re.fullmatch(r"beili-ep-\d{3}", eid):
+                    v.err(f"beili.json {pid}: エピソード id が不正: {eid!r}")
+                for key in ("title", "summary"):
+                    if not isinstance(ep.get(key), str) or not ep.get(key).strip():
+                        v.err(f"beili.json {eid}: {key} が空")
+        if len(ep_ids) != len(set(ep_ids)):
+            v.err("beili.json エピソード id が重複")
+        if ep_ids != [f"beili-ep-{i + 1:03d}" for i in range(len(ep_ids))]:
+            v.err("beili.json エピソード id が連番でない")
+        if ep_by_person != EXPECTED_BEILI_EPISODE_COUNTS:
+            v.err(f"beili.json 人物別エピソード件数が不一致: {ep_by_person!r}")
+        if ep_total != EXPECTED_BEILI_EPISODES:
+            v.err(f"beili.json エピソード総数 {ep_total} != {EXPECTED_BEILI_EPISODES}")
+        for zid, expected_names in EXPECTED_BEILI_ZONE_MEMBERS.items():
+            if zone_members.get(zid) != expected_names:
+                v.err(f"beili.json {zid} の配置人物が不一致: {zone_members.get(zid)!r} != {expected_names!r}")
+        if len(unassigned_members) != 25:
+            v.err(f"beili.json 三曲帯外の人物が 25 名でない: {len(unassigned_members)}")
+        recomputed = {
+            "persons": len(persons),
+            "by_role": {r: role_counts.get(r, 0) for r in EXPECTED_BEILI_ROLES},
+            "by_confidence": {k: conf_counts.get(k, 0) for k in ("高", "中", "低")},
+            "by_zone": {
+                **{zid: zone_counts.get(zid, 0) for zid in EXPECTED_BEILI_ZONE_POLYGONS},
+                "unassigned": zone_counts.get("unassigned", 0),
+            },
+            "episodes": ep_total,
+        }
+        if recomputed["by_role"] != EXPECTED_BEILI_BY_ROLE:
+            v.err(f"beili.json 役割内訳が不一致: {recomputed['by_role']!r} != {EXPECTED_BEILI_BY_ROLE!r}")
+        if recomputed["by_confidence"] != EXPECTED_BEILI_BY_CONFIDENCE:
+            v.err(f"beili.json 人物確度内訳が不一致: {recomputed['by_confidence']!r} != {EXPECTED_BEILI_BY_CONFIDENCE!r}")
+        if recomputed["by_zone"] != EXPECTED_BEILI_BY_ZONE:
+            v.err(f"beili.json 曲別配置が不一致: {recomputed['by_zone']!r} != {EXPECTED_BEILI_BY_ZONE!r}")
+        if recomputed["persons"] != 31 or recomputed["episodes"] != EXPECTED_BEILI_EPISODES:
+            v.err(f"beili.json 人物/エピソード件数が不一致: {recomputed['persons']}/{recomputed['episodes']}")
+        counts = doc.get("counts", {})
+        for key in ("persons", "by_role", "by_confidence", "by_zone", "episodes"):
+            if counts.get(key) != recomputed.get(key):
+                v.err(f"beili.json counts.{key} が実数と不一致: {counts.get(key)!r} != {recomputed.get(key)!r}")
+    else:
+        v.err("data/beili.json が読み込めない")
+    v.end()
+
+    # 4) 原文照合・和訳行アンカー・既存施設への出典追加
+    v.begin("Issue #6 北里（三曲）: 『北里志』原文句・和訳JSON照合・和訳行アンカー・菩提寺（保唐寺）への出典追加")
+    cite_ok = 0
+    cite_total = 0
+    if not source_by_id or not trans_by_id:
+        v.err("『北里志』行対応表または和訳JSONが空/読み込み不可のため原文句を照合できない")
+    if isinstance(doc, dict):
+        layer = doc.get("layer", {})
+        for i, c in enumerate(layer.get("citations", []) if isinstance(layer.get("citations"), list) else []):
+            cite_total += 1
+            cite_ok += 1 if verify_citation(c, f"layer:{i + 1}") else 0
+        for z in doc.get("zones", []) if isinstance(doc.get("zones"), list) else []:
+            zid = z.get("id", "?")
+            cites = z.get("citations")
+            if not isinstance(cites, list) or not cites:
+                v.err(f"beili.json {zid}: citations が空")
+                continue
+            for i, c in enumerate(cites):
+                cite_total += 1
+                cite_ok += 1 if verify_citation(c, f"{zid}:{i + 1}") else 0
+        for p in doc.get("persons", []) if isinstance(doc.get("persons"), list) else []:
+            pid = p.get("id", "?")
+            cite_total += 1
+            cite_ok += 1 if verify_citation(p.get("anchor"), f"{pid}:anchor") else 0
+            for ep in p.get("episodes", []) if isinstance(p.get("episodes"), list) else []:
+                eid = ep.get("id", pid)
+                cite_total += 1
+                cite_ok += 1 if verify_citation(ep.get("anchor"), f"{eid}:anchor") else 0
+                if (ep.get("anchor") or {}).get("line_id", "").strip() == "":
+                    v.err(f"beili.json {eid}: 行IDが空")
+        pcs = doc.get("place_citations")
+        if not isinstance(pcs, list) or len(pcs) != EXPECTED_BEILI_PLACE_CITATIONS:
+            v.err(f"beili.json place_citations が {EXPECTED_BEILI_PLACE_CITATIONS} 件でない: {len(pcs) if isinstance(pcs, list) else type(pcs).__name__}")
+            pcs = pcs if isinstance(pcs, list) else []
+        place_by_id = {p.get("id"): p for p in places if isinstance(p, dict)}
+        beili_person_names = {p.get("name") for p in doc.get("persons", []) if isinstance(p, dict)}
+        zone_names = {z.get("name") for z in doc.get("zones", []) if isinstance(z, dict)}
+        for pc in pcs:
+            pc_keys = set(pc.keys()) if isinstance(pc, dict) else set()
+            if pc_keys != {"place_id", "place_name", "beili_name", "relation", "citations"}:
+                v.err(f"beili.json place_citations のキーが想定外（重複マーカー用の座標等を持たない）: {sorted(pc_keys)}")
+            if pc.get("place_id") != BEILI_PLACE_ID:
+                v.err(f"beili.json place_citations の place_id が {BEILI_PLACE_ID!r} でない: {pc.get('place_id')!r}")
+            if pc.get("place_name") != "菩提寺" or pc.get("beili_name") != "保唐寺":
+                v.err(f"beili.json place_citations が 菩提寺＝保唐寺 でない: {pc.get('place_name')!r} / {pc.get('beili_name')!r}")
+            if not isinstance(pc.get("relation"), str) or not pc.get("relation").strip():
+                v.err("beili.json place_citations.relation が空")
+            place = place_by_id.get(BEILI_PLACE_ID)
+            if place is None:
+                v.err(f"places.json に {BEILI_PLACE_ID} が存在しない")
+            else:
+                if place.get("name") != "菩提寺":
+                    v.err(f"places.json {BEILI_PLACE_ID} の名称が 菩提寺 でない: {place.get('name')!r}")
+                if place.get("kind") != "寺" or place.get("fang_id") != BEILI_FANG_ID:
+                    v.err(f"places.json {BEILI_PLACE_ID} が 寺・{BEILI_FANG_ID} でない: {place.get('kind')!r}/{place.get('fang_id')!r}")
+                if "保唐寺" not in (place.get("note") or ""):
+                    v.err(f"places.json {BEILI_PLACE_ID} の note に保唐寺（改称）の記載がない")
+            if any(p.get("name") == "保唐寺" for p in places if isinstance(p, dict)):
+                v.err("places.json に 保唐寺 の別マーカー（重複施設）が存在する")
+            if "保唐寺" in beili_person_names or "保唐寺" in zone_names:
+                v.err("beili.json の人物/区画に 保唐寺 の重複マーカーがある")
+            cites = pc.get("citations")
+            if not isinstance(cites, list) or not cites:
+                v.err("beili.json place_citations.citations が空")
+                cites = []
+            for i, c in enumerate(cites):
+                cite_total += 1
+                cite_ok += 1 if verify_citation(c, f"{BEILI_PLACE_ID}:{i + 1}") else 0
+            if {c.get("line_id") for c in cites if isinstance(c, dict)} != {"L049", "L052"}:
+                v.err(f"beili.json 菩提寺（保唐寺）の出典行が L049・L052 でない: {sorted(str(c.get('line_id')) for c in cites if isinstance(c, dict))!r}")
+        if cite_total == 0 or cite_ok != cite_total:
+            v.err(f"beili.json の原文句照合が全件 OK でない: {cite_ok}/{cite_total}")
+        # 最低件数（人物31+エピソード60+区画+レイヤー+施設）
+        if cite_total < 31 + 60:
+            v.err(f"beili.json の照合対象 citation が少なすぎる: {cite_total}")
+    else:
+        v.err("data/beili.json が読み込めない")
+    v.end()
+
+    # 5) 仕様と生成物の一致
+    v.begin("Issue #6 data/beili_spec.json と data/beili.json の一致（仕様・生成物）")
+    if isinstance(spec, dict) and isinstance(doc, dict):
+        if spec.get("fang_id") != BEILI_FANG_ID:
+            v.err(f"beili_spec.json の fang_id が {BEILI_FANG_ID!r} でない: {spec.get('fang_id')!r}")
+        if not isinstance(spec.get("_note"), str) or not spec.get("_note").strip():
+            v.err("beili_spec.json に _note がない")
+
+        def cmp_citations(spec_cites, gen_cites, owner: str) -> None:
+            spec_cites = spec_cites if isinstance(spec_cites, list) else []
+            gen_cites = gen_cites if isinstance(gen_cites, list) else []
+            if len(spec_cites) != len(gen_cites):
+                v.err(f"{owner}: citation 件数が仕様 {len(spec_cites)} / 生成 {len(gen_cites)} で不一致")
+                return
+            for i, (sc, gc) in enumerate(zip(spec_cites, gen_cites)):
+                if not isinstance(sc, dict) or not isinstance(gc, dict):
+                    v.err(f"{owner}: citation[{i}] がオブジェクトでない")
+                    continue
+                if sc.get("anchor") != gc.get("line_id") or sc.get("quote") != gc.get("source_text"):
+                    v.err(f"{owner}: citation[{i}] が仕様と不一致（anchor/quote）")
+
+        slayer, glayer = spec.get("layer", {}), doc.get("layer", {})
+        for key in ("note", "basis"):
+            if slayer.get(key) != glayer.get(key):
+                v.err(f"layer.{key} が仕様と不一致")
+        cmp_citations(slayer.get("citations"), glayer.get("citations"), "layer")
+        sframe, gframe = spec.get("frame", {}), doc.get("frame", {})
+        for key in ("rx", "ry", "rw", "rh", "label", "label_rx", "label_ry", "confidence", "basis", "note"):
+            if sframe.get(key) != gframe.get(key):
+                v.err(f"frame.{key} が仕様と不一致: {sframe.get(key)!r} != {gframe.get(key)!r}")
+        szones, gzones = spec.get("zones", []), doc.get("zones", [])
+        if len(szones) != len(gzones):
+            v.err(f"zones 件数が仕様 {len(szones)} / 生成 {len(gzones)} で不一致")
+        else:
+            for sz, gz in zip(szones, gzones):
+                zid = sz.get("id", "?")
+                for key in ("id", "name", "grade", "grade_label", "confidence", "polygon", "label_rx",
+                            "label_ry", "label", "fill", "stroke", "basis", "note"):
+                    if sz.get(key) != gz.get(key):
+                        v.err(f"zone {zid}: {key} が仕様と不一致")
+                cmp_citations(sz.get("citations"), gz.get("citations"), f"zone {zid}")
+        spersons, gpersons = spec.get("persons", []), doc.get("persons", [])
+        if len(spersons) != len(gpersons):
+            v.err(f"persons 件数が仕様 {len(spersons)} / 生成 {len(gpersons)} で不一致")
+        else:
+            gzone_by_id = {z.get("id"): z for z in gzones if isinstance(z, dict)}
+            for i, (sp, gp) in enumerate(zip(spersons, gpersons)):
+                expected_id = sp.get("id") or f"beili-person-{i + 1:03d}"
+                if expected_id != gp.get("id"):
+                    v.err(f"person[{i}]: id が仕様と不一致: {expected_id!r} != {gp.get('id')!r}")
+                zid = sp.get("zone_id")
+                expected_zone_name = sp.get("zone_name") or (gzone_by_id[zid]["name"] if zid in gzone_by_id else "曲名記載なし")
+                checks = {
+                    "name": sp.get("name"), "alias": sp.get("alias") or "", "role": sp.get("role"),
+                    "role_short": sp.get("role_short"), "zone_id": zid, "zone_name": expected_zone_name,
+                    "rx": float(sp.get("rx")), "ry": float(sp.get("ry")), "confidence": sp.get("confidence"),
+                    "basis": sp.get("basis"), "bio": sp.get("bio"),
+                }
+                for key, expected in checks.items():
+                    if gp.get(key) != expected:
+                        v.err(f"person[{i}] {sp.get('name')!r}: {key} が仕様と不一致: {gp.get(key)!r} != {expected!r}")
+                sa, ga = sp.get("anchor") or {}, gp.get("anchor") or {}
+                if sa.get("anchor") != ga.get("line_id") or sa.get("quote") != ga.get("source_text"):
+                    v.err(f"person[{i}] {sp.get('name')!r}: anchor が仕様と不一致")
+                seps, geps = sp.get("episodes") or [], gp.get("episodes") or []
+                if len(seps) != len(geps):
+                    v.err(f"person[{i}] {sp.get('name')!r}: episodes 件数が仕様と不一致")
+                else:
+                    for j, (se, ge) in enumerate(zip(seps, geps)):
+                        if se.get("title") != ge.get("title") or se.get("summary") != ge.get("summary"):
+                            v.err(f"person[{i}] {sp.get('name')!r}: episode[{j}] の title/summary が仕様と不一致")
+                        sea, gea = se.get("anchor") or {}, ge.get("anchor") or {}
+                        if sea != gea.get("line_id") or se.get("quote") != gea.get("source_text"):
+                            v.err(f"person[{i}] {sp.get('name')!r}: episode[{j}] の anchor が仕様と不一致")
+        spcs, gpcs = spec.get("place_citations", []) or [], doc.get("place_citations", []) or []
+        if len(spcs) != len(gpcs):
+            v.err(f"place_citations 件数が仕様 {len(spcs)} / 生成 {len(gpcs)} で不一致")
+        else:
+            for i, (spc, gpc) in enumerate(zip(spcs, gpcs)):
+                for key in ("place_id", "place_name", "beili_name", "relation"):
+                    if spc.get(key) != gpc.get(key):
+                        v.err(f"place_citations[{i}]: {key} が仕様と不一致")
+                cmp_citations(spc.get("citations"), gpc.get("citations"), f"place_citations[{i}]")
+    else:
+        v.err("beili_spec.json または beili.json が読み込めない")
+    v.end()
+
+
 def check_public_data(v: Validator) -> None:
-    v.begin("T3-3 公開用データ: js/public_data/ の5ファイルが data/ とバイト一致・余分なし")
+    v.begin("T3-3 公開用データ: js/public_data/ の6ファイルが data/ とバイト一致・余分なし")
     if not PUBLIC_DATA_DIR.is_dir():
         v.err("js/public_data/ がない（scripts/build_public.py を実行）")
         v.end()
@@ -1093,10 +1690,13 @@ def check_pages(v: Validator) -> None:
                 v.err(f"guide.html に id=\"{sid}\" のセクションがない")
         for needle in ("概要", "確定値", "画面の見方", "確度の読み方", "109坊", "補完3坊", "校注", "出典", "注意",
                        'href="index.html"', 'href="LICENSE"', "assets/screenshots/issue5_overview.png",
-                       "外郭城門", "明徳門", "開逺門", "明德門", "開遠門", "進芳門", "芳林門"):
+                       "外郭城門", "明徳門", "開逺門", "明德門", "開遠門", "進芳門", "芳林門",
+                       "assets/screenshots/issue6_overview.png", "北里（三曲）", "『北里志』",
+                       "菩提寺（保唐寺）", "../../北里志/index.html", "北里志プロジェクト",
+                       "三曲3区画", "人物31名", "エピソード60件"):
             if needle not in html:
                 v.err(f"guide.html に {needle} がない")
-        for needle in ("Wikisource", "CC BY-SA", "長安地図.pdf", "太平寰宇記", "LICENSE", "和訳"):
+        for needle in ("Wikisource", "CC BY-SA", "長安地図.pdf", "太平寰宇記", "LICENSE", "和訳", "北里志"):
             if needle not in html:
                 v.err(f"guide.html の出典表記に {needle} がない")
     if not (ROOT / "assets" / "favicon.svg").is_file():
@@ -1112,7 +1712,7 @@ def check_pages(v: Validator) -> None:
 
 
 def check_license(v: Validator) -> None:
-    v.begin("T3-2 LICENSE: MIT ライセンスと出典表記（Wikisource CC BY-SA・参考図・検索正規化）")
+    v.begin("T3-2 LICENSE: MIT ライセンスと出典表記（Wikisource CC BY-SA・北里志・参考図・検索正規化）")
     path = ROOT / "LICENSE"
     if not path.exists():
         v.err("LICENSE がない")
@@ -1121,7 +1721,8 @@ def check_license(v: Validator) -> None:
     text = path.read_text(encoding="utf-8")
     for needle in (
         "MIT License", "Copyright (c) 2026 akiasahi2008-hue", "Wikisource", "CC BY-SA", "四庫全書本",
-        "長安志", "長安地図.pdf", "太平寰宇記", "search_norm", "和訳", "data/", "scripts/", "js/public_data/",
+        "長安志", "北里志", "data/beili.json", "../../北里志/index.html#L###", "北里志_和訳.json",
+        "長安地図.pdf", "太平寰宇記", "search_norm", "和訳", "data/", "scripts/", "js/public_data/",
     ):
         if needle not in text:
             v.err(f"LICENSE に {needle} がない")
@@ -1158,15 +1759,18 @@ def check_displayed_counts(v: Validator, fang: dict, areas_doc: dict, places_doc
     guide_path = ROOT / "guide.html"
     if guide_path.exists():
         guide = guide_path.read_text(encoding="utf-8")
-        cards = re.findall(r'<article class="value-card">\s*<strong>(\d+)</strong>\s*<h3>([^<]+)</h3>', guide)
+        cards = re.findall(r'<article class="value-card(?: is-beili)?">\s*<strong>(\d+)</strong>\s*<h3>([^<]+)</h3>', guide)
         expected_cards = [
             (str(EXPECTED_TOTAL), "坊"), (str(EXPECTED_PLACES_TOTAL), "施設"), (str(EXPECTED_UNPLACED), "未配置"),
             (str(EXPECTED_AREA_COUNT), "区域"), (str(len(EXPECTED_STREETS)), "主要街路"), (str(len(EXPECTED_WATER)), "水系"),
+            ("3", "北里（三曲）区画（『北里志』由来）"),
+            ("31", "北里（三曲）人物（『北里志』由来）"),
+            ("60", "北里（三曲）エピソード（『北里志』由来）"),
         ]
         if cards != expected_cards:
             v.err(f"guide.html の確定値カードが data/確定値と不一致: {cards!r} != {expected_cards!r}")
-        hero = re.findall(r'<div class="hero-stat"><strong>(\d+)</strong>', guide)
-        if hero != [str(x) for x in (109, 700, 14, 10, 5, 7)]:
+        hero = re.findall(r'<div class="hero-stat(?: hero-stat-beili)?"><strong>(\d+)</strong>', guide)
+        if hero != [str(x) for x in (109, 700, 14, 10, 5, 7, 3, 31, 60)]:
             v.err(f"guide.html のヒーロー件数が確定値と不一致: {hero!r}")
         conf = pc.get("by_confidence", {})
         kinds = pc.get("by_kind", {})
@@ -1180,6 +1784,10 @@ def check_displayed_counts(v: Validator, fang: dict, areas_doc: dict, places_doc
             "坊内540＋区域160",
             "外郭城門10",
             "明徳門・啓夏門・安化門・通化門・春明門・延興門・開逺門・金光門・延平門・光化門",
+            # Issue #6 北里（三曲）: 『北里志』由来の別レイヤー
+            "三曲3区画", "人物31名", "エピソード60件", "妓女19名・假母2名・客／官人／文人10名",
+            "確度は 中6（南曲4・北曲2）・低25", "確度 中〜低", "菩提寺＝保唐寺",
+            "『長安志』の施設700件とは", "『北里志』", "北里志プロジェクト",
         ]
         for needle in needles:
             if needle not in guide:
@@ -1187,9 +1795,33 @@ def check_displayed_counts(v: Validator, fang: dict, areas_doc: dict, places_doc
     index_path = ROOT / "index.html"
     if index_path.exists():
         html = index_path.read_text(encoding="utf-8")
-        for needle in ("坊109", "区域10", "施設700", "未配置14", "外郭城門"):
+        for needle in (
+            "坊109", "区域10", "施設700", "未配置14", "外郭城門",
+            "北里（三曲）", "『北里志』", "三曲3区画", "人物31名", "エピソード60件",
+            "妓女19", "假母2", "客・官人・文人10", "菩提寺＝保唐寺", "別レイヤー",
+        ):
             if needle not in html:
                 v.err(f"index.html の説明に確定値 {needle!r} がない")
+        # index.html のヘッダーは app.js が data から組み立てる。JS に北里件数の表示があること
+        app_path = ROOT / "js" / "app.js"
+        if app_path.exists():
+            js = app_path.read_text(encoding="utf-8")
+            for needle in ("北里", "三曲", "人物", "エピソード", "beiliData.counts"):
+                if needle not in js:
+                    v.err(f"js/app.js のヘッダー/件数表示に {needle!r} がない")
+    # 北里（三曲）の確定値（data/beili.json 実数）
+    if BEILI_JSON.exists():
+        bc = load_json(BEILI_JSON).get("counts", {})
+        if (bc.get("zones"), bc.get("persons"), bc.get("episodes"), bc.get("place_citations")) != (3, 31, 60, 1):
+            v.err(f"data 実数: 北里（三曲） (zones,persons,episodes,place_citations) が確定値 (3,31,60,1) でない: {bc!r}")
+        if bc.get("by_role") != EXPECTED_BEILI_BY_ROLE:
+            v.err(f"data 実数: 北里 人物役割内訳が確定値と不一致: {bc.get('by_role')!r}")
+        if bc.get("by_confidence") != EXPECTED_BEILI_BY_CONFIDENCE:
+            v.err(f"data 実数: 北里 人物確度内訳が確定値と不一致: {bc.get('by_confidence')!r}")
+        if bc.get("by_zone") != EXPECTED_BEILI_BY_ZONE:
+            v.err(f"data 実数: 北里 曲別配置が確定値と不一致: {bc.get('by_zone')!r}")
+        if bc.get("zones_by_confidence") != EXPECTED_BEILI_ZONES_BY_CONFIDENCE:
+            v.err(f"data 実数: 北里 区画確度内訳が確定値と不一致: {bc.get('zones_by_confidence')!r}")
     readme_path = ROOT / "README.md"
     if readme_path.exists():
         readme = readme_path.read_text(encoding="utf-8")
@@ -1198,6 +1830,14 @@ def check_displayed_counts(v: Validator, fang: dict, areas_doc: dict, places_doc
             "Phase 2", "bc2ef03", "T3-1", "T3-2", "T3-3", "T3-4", "js/public_data/", "ホワイトリスト",
             "dry-run", "guide.html", "LICENSE", "Issue #5", "外郭城門10", "assets/screenshots/issue5_overview.png",
             "assets/screenshots/issue5_gate_card.png", "assets/screenshots/issue5_search.png",
+            # Issue #6 北里（三曲）
+            "Issue #6", "北里（三曲）", "『北里志』", "data/beili_spec.json", "data/beili.json",
+            "scripts/generate_beili.py", "js/public_data/beili.json", "三曲3区画", "人物31名",
+            "エピソード60件", "妓女19", "假母2", "客・官人・文人10", "確度 中6", "低25",
+            "南曲4", "北曲2", "中曲0", "菩提寺＝保唐寺", "重複マーカー",
+            "assets/screenshots/issue6_overview.png", "assets/screenshots/issue6_beili_zoom.png",
+            "assets/screenshots/issue6_person_card.png", "assets/screenshots/issue6_search.png",
+            "行対応表.json", "北里志_和訳.json", "../../北里志/index.html#L###", "同名の別人",
         ):
             if needle not in readme:
                 v.err(f"README.md に {needle!r} がない")
@@ -1221,6 +1861,7 @@ def check_displayed_counts(v: Validator, fang: dict, areas_doc: dict, places_doc
     # 古い件数・古い進捗表現が残っていないこと
     stale = [
         "Phase 3 は未着手", "T3-1 で作成予定", "T3-3 で完成予定", "18チェック", "29チェック",
+        "30チェック", "30 チェック", "Issue #5 適用後",
         "Phase 2（T2-1〜T2-4）のローカル実装・検証まで完了",
         "Phase 2 の変更はローカルにのみ存在",
         "Phase 2 分はローカルにのみ存在",
@@ -1296,10 +1937,12 @@ def check_ftp_whitelist(v: Validator) -> None:
         "css/style.css", "css/guide.css",
         "js/app.js", "js/search_norm.js",
         "js/public_data/fang.json", "js/public_data/areas.json", "js/public_data/places.json",
-        "js/public_data/streets.json", "js/public_data/water.json",
+        "js/public_data/streets.json", "js/public_data/water.json", "js/public_data/beili.json",
         "assets/favicon.svg", "assets/ogp.png", "assets/screenshots/phase3_overview.png",
         "assets/screenshots/issue5_overview.png", "assets/screenshots/issue5_gate_card.png",
         "assets/screenshots/issue5_search.png",
+        "assets/screenshots/issue6_overview.png", "assets/screenshots/issue6_beili_zoom.png",
+        "assets/screenshots/issue6_person_card.png", "assets/screenshots/issue6_search.png",
     }
     missing = sorted(required - set(rels))
     if missing:
@@ -1334,9 +1977,9 @@ def check_ftp_whitelist(v: Validator) -> None:
 def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    print("=== scripts/validate.py — 唐長安ミクロGIS Phase 3 + Issue #5 外郭城門 (T1-4 + T2-1〜T2-4 + T3-1〜T3-3 + #5) ===")
+    print("=== scripts/validate.py — 唐長安ミクロGIS Phase 3 + Issue #5 外郭城門 + Issue #6 北里（三曲） ===")
     v = Validator()
-    for path in (FANG_JSON, FANG_SOURCE_JSON, AREAS_JSON, PLACES_JSON, STREETS_JSON, WATER_JSON):
+    for path in (FANG_JSON, FANG_SOURCE_JSON, AREAS_JSON, PLACES_JSON, STREETS_JSON, WATER_JSON, BEILI_JSON):
         if not path.exists():
             print(f"ERROR: 必要なファイルがない: {path}")
             return 1
@@ -1352,6 +1995,7 @@ def main() -> int:
     check_places(v, places_doc, fang, areas_doc)
     check_outer_gates(v, places_doc, areas_doc)
     check_linear(v, streets_doc, water_doc, fang)
+    check_beili(v, fang, places_doc)
     check_public_data(v)
     check_ui_wiring(v)
     check_pages(v)
@@ -1370,6 +2014,10 @@ def main() -> int:
     wc = water_doc.get("counts", {})
     print(f"街路: {sc.get('total')}（{sc.get('by_confidence')}）")
     print(f"水系: {wc.get('total')}（{wc.get('by_confidence')}）")
+    if BEILI_JSON.exists():
+        bc = load_json(BEILI_JSON).get("counts", {})
+        print(f"北里（三曲）: 区画 {bc.get('zones')}（{bc.get('zones_by_confidence')}）／人物 {bc.get('persons')}（{bc.get('by_role')}・確度 {bc.get('by_confidence')}）")
+        print(f"北里 エピソード: {bc.get('episodes')}／既存施設への出典追加: {bc.get('place_citations')}（菩提寺＝保唐寺）")
     if v.errors:
         print(f"RESULT: NG — エラー {len(v.errors)} 件")
         return 1

@@ -1,9 +1,11 @@
-/* 唐長安ミクロGIS — Phase 3 + Issue #5 外郭城門 (T2-3/T2-4 + T3-1 街路・水系レイヤー)
- * データは data/areas.json・data/fang.json・data/places.json・data/streets.json・data/water.json を fetch して描画する。
+/* 唐長安ミクロGIS — Phase 3 + Issue #5 外郭城門 + Issue #6 北里（三曲）レイヤー
+ * データは js/public_data/ の fang.json・areas.json・places.json・streets.json・water.json・beili.json を fetch して描画する。
  * 座標は朱雀門を原点とする城内ローカル座標（メートル、x東・y南）をそのまま SVG viewBox に使う。
  * 施設マーカーは坊/区域の矩形と rx/ry から絶対座標を計算し、拡大に応じて間引く。
  * 外郭城門（area-outer・kind=門）は間引き対象外・常時表示とし、門名ラベルを付ける。
  * 街路は採用幅の帯、水系は全線が推定経路のため破線で描画する。
+ * 北里（三曲）は『北里志』由来の別レイヤーとして、平康坊（fang-025）内に三曲の模式区画と人物・エピソードを重ねる。
+ * 北里の区画・人物配置は原典に座標がなく模式推定（確度 中〜低）であり、『長安志』由来の施設700件とは区別して描画する。
  * 検索の字形正規化は js/search_norm.js（太平寰宇記方式を参考）を使う。
  */
 (() => {
@@ -22,12 +24,32 @@
   const kindLegend = document.getElementById("kind-legend");
   const toggleStreets = document.getElementById("toggle-streets");
   const toggleWater = document.getElementById("toggle-water");
+  const toggleBeili = document.getElementById("toggle-beili");
+  const beiliZoomLegend = document.getElementById("beili-zoom-legend");
+  const beiliZoomBtn = document.getElementById("beili-zoom-btn");
 
   const MIN_VIEW_WIDTH = 260;
   const MAX_VIEW_WIDTH = 24000;
   const PADDING = 430;
   const ZOOM_MID_MAX = 6500;   // これ以下で中確度も表示
   const ZOOM_LOW_MAX = 3200;   // これ以下で低確度も表示
+  // 北里（三曲）レイヤーの表示段階（view.w の閾値）
+  const BEILI_ALL_MAX = 1450;    // これ以下で人物31名を全表示
+  const BEILI_LABELS_MAX = 950;  // これ以下で曲名記載のある人物（確度 中）の名前ラベルを常時表示
+  const BEILI_LOW_LABELS_MAX = 460; // これ以下で曲名記載のない人物（確度 低）の名前ラベルも常時表示
+  const BEILI_MID_MAX = 3600;    // これ以下で曲名記載のある人物（確度 中）を表示
+  const BEILI_LABEL_MAX = 4600;  // これ以下で曲名ラベルを表示
+  const BEILI_FANG_LABEL_HIDE_MAX = 2000; // これ以下では平康坊の巨大な坊名ラベルを隠す（北里の模式帯・人物・菩提寺マーカーと重なるため）
+  const BEILI_FOCUS_WIDTH = 700; // 平康坊の北里へズームするときの viewBox 幅
+  const BEILI_FOCUS_OFFSET_X = 50; // 画面右上の情報カード・右下の凡例を避けるため、視点を東へ寄せる（m）
+  const BEILI_FOCUS_OFFSET_Y = 45; // 同上、南へ寄せる（m）。北里枠は画面の左上寄りに収まる
+
+  // 北里人物の役割色（『長安志』施設の種別色とは別系統）
+  const BEILI_ROLE_META = {
+    "妓女": { color: "#c2185b" },
+    "假母": { color: "#8d6e63" },
+    "客・官人・文人": { color: "#00838f" }
+  };
 
   const AREA_LABEL_POS = {
     "area-ruyuan": { x: 4273.0, y: -2896.45, size: 190, text: "入苑" },
@@ -83,16 +105,24 @@
   let placesData = null;
   let streetsData = null;
   let waterData = null;
+  let beiliData = null;
   let fangById = new Map();
   let areaById = new Map();
   let placeById = new Map();
   let streetById = new Map();
   let waterById = new Map();
+  let beiliPersonById = new Map();
+  let beiliZoneById = new Map();
+  let beiliPlaceCitationsByPlace = new Map();
   let placesByFang = new Map();
   let placesByArea = new Map();
   let markerNodes = new Map();
   let streetNodes = new Map();
   let waterNodes = new Map();
+  let beiliMarkerNodes = new Map();
+  let beiliZoneNodes = new Map();
+  let beiliLabelNodes = [];
+  let beiliFrameLabelNode = null;
   let searchIndex = [];
   let currentSearchItems = [];
   let searchActive = -1;
@@ -211,6 +241,69 @@
     return a;
   }
 
+  // ---------- 北里（三曲）レイヤー（Issue #6・『北里志』由来） ----------
+
+  function beiliFangRect() {
+    if (!beiliData) return null;
+    const f = fangById.get(beiliData.layer.fang_id);
+    return f && f.rect ? f.rect : null;
+  }
+
+  function beiliAbsPoint(rx, ry) {
+    const r = beiliFangRect();
+    if (!r) return null;
+    return { x: r.x + rx * r.w, y: r.y + ry * r.h };
+  }
+
+  function beiliRoleMeta(person) {
+    return BEILI_ROLE_META[person.role] || BEILI_ROLE_META["客・官人・文人"];
+  }
+
+  function beiliGlyph(person) {
+    if (person.role === "妓女") return "妓";
+    if (person.role === "假母") return "母";
+    if (person.role_short === "官人") return "官";
+    if (person.role_short === "文人") return "文";
+    return "客";
+  }
+
+  function beiliTranslationLink(citation, text = null) {
+    const a = document.createElement("a");
+    a.href = citation.translation_url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.className = "info-link beili-link";
+    a.textContent = text || `北里志 和訳 ${citation.line_id}`;
+    return a;
+  }
+
+  function beiliCitationLoc(citation) {
+    return `${citation.chapter}${citation.subsection ? "「" + citation.subsection + "」" : ""}・${citation.line_id}（行${citation.line}）`;
+  }
+
+  function beiliCitationNode(citation) {
+    const wrap = htmlEl("div", "beili-cite");
+    const head = htmlEl("div", "beili-cite-head");
+    head.append(htmlEl("span", "beili-cite-loc", beiliCitationLoc(citation)));
+    head.append(beiliTranslationLink(citation, `和訳 ${citation.line_id} を開く`));
+    wrap.append(head);
+    wrap.append(htmlEl("blockquote", "beili-cite-quote", citation.source_text));
+    return wrap;
+  }
+
+  function beiliCitationsBlock(title, citations) {
+    const sec = htmlEl("section", "beili-section");
+    sec.append(htmlEl("h3", "beili-section-heading", title));
+    const list = htmlEl("div", "beili-citations");
+    for (const c of citations) list.append(beiliCitationNode(c));
+    sec.append(list);
+    return sec;
+  }
+
+  function beiliSourceTag() {
+    return htmlEl("p", "source-tag beili-source-tag", "『北里志』由来 — 『長安志』の施設700件とは別レイヤー");
+  }
+
   function pathD(points) {
     return points.map((p, i) => `${i === 0 ? "M" : "L"} ${p[0]} ${p[1]}`).join(" ");
   }
@@ -251,6 +344,10 @@
     svg.replaceChildren();
     labelNodes.clear();
     markerNodes.clear();
+    beiliMarkerNodes.clear();
+    beiliZoneNodes.clear();
+    beiliLabelNodes = [];
+    beiliFrameLabelNode = null;
 
     // 1. 外郭の内側（街路の地色）
     const outerBase = svgEl("rect", {
@@ -474,6 +571,9 @@
       (gate ? gGates : gPlaces).append(g);
     }
 
+    // 5b. 北里（三曲）レイヤー（Issue #6）。平康坊の模式区画・人物を『長安志』施設とは別レイヤーで重ねる。
+    const gBeili = renderBeiliLayer();
+
     // 6. 外郭の城壁線（施設より前面、外郭城門はその上）
     const outerWall = svgEl("rect", {
       class: "outer-wall",
@@ -483,7 +583,116 @@
       height: outer.rect.h
     });
 
-    svg.append(outerBase, gFangs, gAreas, gStreets, gWater, gAreaLabels, gPlaces, outerWall, gGates);
+    svg.append(outerBase, gFangs, gAreas, gStreets, gWater, gAreaLabels, gPlaces, gBeili, outerWall, gGates);
+  }
+
+  function renderBeiliLayer() {
+    const g = svgEl("g", {
+      class: "layer-beili",
+      "data-source-layer": "beili",
+      "aria-label": "北里（三曲）レイヤー（『北里志』由来）"
+    });
+    if (!beiliData) return g;
+    const r = beiliFangRect();
+    if (!r) return g;
+    const frame = beiliData.frame;
+    const fx = r.x + frame.rx * r.w;
+    const fy = r.y + frame.ry * r.h;
+    const fw = frame.rw * r.w;
+    const fh = frame.rh * r.h;
+
+    // 三曲の模式枠（枠は推定範囲・クリック対象にしない）
+    g.append(svgEl("rect", {
+      class: "beili-frame",
+      x: fx.toFixed(2),
+      y: fy.toFixed(2),
+      width: fw.toFixed(2),
+      height: fh.toFixed(2)
+    }));
+    beiliFrameLabelNode = svgEl("text", {
+      class: "beili-frame-label",
+      x: (r.x + frame.label_rx * r.w).toFixed(2),
+      y: (r.y + frame.label_ry * r.h).toFixed(2)
+    }, frame.label);
+    g.append(beiliFrameLabelNode);
+
+    // 南曲・中曲・北曲の模式帯（曲名の位置は推定・確度 中〜低）
+    for (const z of beiliData.zones) {
+      const pts = z.polygon.map(([px, py]) => [r.x + px * r.w, r.y + py * r.h]);
+      const polygon = svgEl("polygon", {
+        class: `beili-zone conf-${confClass(z.confidence)}`,
+        points: pts.map((p) => p.join(",")).join(" "),
+        fill: z.fill,
+        stroke: z.stroke,
+        "data-zone-id": z.id,
+        "data-confidence": z.confidence,
+        role: "button",
+        tabindex: "0",
+        "aria-label": `北里 ${z.name}（${z.grade}・模式区画・確度: ${z.confidence}）`
+      });
+      polygon.append(svgEl("title", {}, `北里（三曲）: ${z.name}（${z.grade}・模式区画）\n${z.grade_label}\n確度: ${z.confidence}（位置は模式推定）`));
+      polygon.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        showBeiliZoneInfo(z, { focus: false });
+      });
+      polygon.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          showBeiliZoneInfo(z, { focus: false });
+        }
+      });
+      const label = svgEl("text", {
+        class: "beili-zone-label",
+        x: (r.x + z.label_rx * r.w).toFixed(2),
+        y: (r.y + z.label_ry * r.h).toFixed(2),
+        fill: z.stroke
+      }, z.name);
+      beiliZoneNodes.set(z.id, polygon);
+      beiliLabelNodes.push({ node: label, zone: z });
+      g.append(polygon, label);
+    }
+
+    // 主要人物31名。曲名を特定できない人物（zone_id なし）は白抜き＋破線の縁取りで区別する。
+    for (const p of beiliData.persons) {
+      const pos = beiliAbsPoint(p.rx, p.ry);
+      if (!pos) continue;
+      const meta = beiliRoleMeta(p);
+      const unassigned = !p.zone_id;
+      const pg = svgEl("g", {
+        class: `beili-person${unassigned ? " unassigned" : ""} conf-${confClass(p.confidence)}`,
+        "data-person-id": p.id,
+        "data-role": p.role,
+        "data-zone-id": p.zone_id || "unassigned",
+        "data-confidence": p.confidence,
+        style: `--role-color: ${meta.color}`,
+        role: "button",
+        tabindex: "0",
+        "aria-label": `北里人物: ${p.name}（${p.role}・${p.zone_name}・確度: ${p.confidence}）`,
+        transform: `translate(${pos.x.toFixed(2)} ${pos.y.toFixed(2)})`
+      });
+      const hit = svgEl("circle", { class: "beili-hit", r: 11 });
+      const dot = svgEl("circle", { class: "beili-dot", r: 5, fill: meta.color });
+      const glyph = svgEl("text", { class: "beili-glyph", x: 0, y: 0, "font-size": 6 }, beiliGlyph(p));
+      const label = svgEl("text", { class: "beili-person-label", x: 8, y: -6, "font-size": 11 }, p.name);
+      const titles = `北里人物: ${p.name}${p.alias ? "（" + p.alias + "）" : ""}\n${p.role}${p.role_short !== p.role ? "（" + p.role_short + "）" : ""}・${p.zone_name}・確度: ${p.confidence}\n${p.anchor.chapter}${p.anchor.subsection ? "「" + p.anchor.subsection + "」" : ""}・${p.anchor.line_id}`;
+      pg.append(svgEl("title", {}, titles), hit, dot, glyph, label);
+      pg.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        showBeiliPersonInfo(p, { focus: false });
+      });
+      pg.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          showBeiliPersonInfo(p, { focus: false });
+        }
+      });
+      beiliMarkerNodes.set(p.id, {
+        g: pg, hit, dot, glyph, label, person: p, x: pos.x, y: pos.y,
+        lastR: null, lastHitR: null, lastFont: null, lastLabelFont: null
+      });
+      g.append(pg);
+    }
+    return g;
   }
 
   function computeInitialView() {
@@ -529,7 +738,7 @@
   // ---------- marker scale & zoom-linked thinning (T2-3) ----------
 
   function updateMarkerScaleAndVisibility() {
-    if (!markerNodes.size) return;
+    if (!markerNodes.size && !beiliMarkerNodes.size) return;
     const box = svg.getBoundingClientRect();
     const worldPerPx = (box.width > 0 && box.height > 0)
       ? Math.max(view.w / box.width, view.h / box.height)
@@ -601,6 +810,85 @@
       if (showLow) tier = "高・中・低＋外郭城門10（全件）";
       else if (showMid) tier = "高・中＋外郭城門10（拡大で低を表示）";
       zoomLegend.textContent = `表示: ${tier} — ${visibleCount} / ${total}`;
+    }
+    updateBeiliScaleAndVisibility(worldPerPx);
+  }
+
+  function updateBeiliScaleAndVisibility(worldPerPx) {
+    if (!beiliData) return;
+    const layerOn = !toggleBeili || toggleBeili.checked;
+    // 北里へ拡大したときは、坊名（平康坊）の巨大ラベルが三曲の模式帯と人物に重なるため隠す
+    const pkLabel = labelNodes.get(beiliData.layer.fang_id);
+    if (pkLabel) pkLabel.style.display = layerOn && view.w <= BEILI_FANG_LABEL_HIDE_MAX ? "none" : "";
+    if (!layerOn) {
+      if (beiliZoomLegend) beiliZoomLegend.textContent = "北里表示: 非表示（凡例のチェックで表示）";
+      return;
+    }
+    const showAll = view.w <= BEILI_ALL_MAX;
+    const showMidLabels = view.w <= BEILI_LABELS_MAX;
+    const showLowLabels = view.w <= BEILI_LOW_LABELS_MAX;
+    const showMidPersons = view.w <= BEILI_MID_MAX;
+    const showZoneLabels = view.w <= BEILI_LABEL_MAX;
+
+    if (beiliFrameLabelNode) {
+      const far = view.w > BEILI_LABEL_MAX;
+      const text = far ? "北里" : beiliData.frame.label;
+      if (beiliFrameLabelNode.textContent !== text) beiliFrameLabelNode.textContent = text;
+      beiliFrameLabelNode.setAttribute("font-size", ((far ? 9.5 : 11.5) * worldPerPx).toFixed(3));
+      beiliFrameLabelNode.setAttribute("stroke-width", ((far ? 2.8 : 3.6) * worldPerPx).toFixed(3));
+    }
+
+    for (const { node, zone } of beiliLabelNodes) {
+      node.style.display = showZoneLabels ? "" : "none";
+      if (!showZoneLabels) continue;
+      const full = view.w <= BEILI_ALL_MAX;
+      const text = full ? zone.label : zone.name;
+      if (node.textContent !== text) node.textContent = text;
+      node.setAttribute("font-size", ((full ? 11.5 : 10.5) * worldPerPx).toFixed(3));
+      node.setAttribute("stroke-width", (3.6 * worldPerPx).toFixed(3));
+    }
+
+    const r = (showAll ? 5.0 : 4.0) * worldPerPx;
+    const hitR = (showAll ? 11.0 : 9.0) * worldPerPx;
+    const glyphSize = (showAll ? 6.2 : 5.0) * worldPerPx;
+    const labelSize = 11.0 * worldPerPx;
+    let shown = 0;
+    for (const entry of beiliMarkerNodes.values()) {
+      const p = entry.person;
+      const personVisible = showAll || (showMidPersons && p.zone_id !== null);
+      const display = personVisible ? "" : "none";
+      if (entry.g.style.display !== display) entry.g.style.display = display;
+      if (!personVisible) continue;
+      // 名前ラベルは混雑を避けるため段階表示（広い表示では隠し、ホバー・選択時だけ出す）
+      const hideLabel = p.zone_id === null ? !showLowLabels : !showMidLabels;
+      entry.g.classList.toggle("label-hidden", hideLabel);
+      shown += 1;
+      if (entry.lastR === null || Math.abs(entry.lastR - r) > 1e-9) {
+        entry.dot.setAttribute("r", r.toFixed(3));
+        entry.lastR = r;
+      }
+      if (entry.lastHitR === null || Math.abs(entry.lastHitR - hitR) > 1e-9) {
+        entry.hit.setAttribute("r", hitR.toFixed(3));
+        entry.lastHitR = hitR;
+      }
+      if (entry.lastFont === null || Math.abs(entry.lastFont - glyphSize) > 1e-9) {
+        entry.glyph.setAttribute("font-size", glyphSize.toFixed(3));
+        entry.lastFont = glyphSize;
+      }
+      if (entry.lastLabelFont === null || Math.abs(entry.lastLabelFont - labelSize) > 1e-9) {
+        entry.label.setAttribute("font-size", labelSize.toFixed(3));
+        entry.label.setAttribute("x", (8.0 * worldPerPx).toFixed(2));
+        entry.label.setAttribute("y", (-6.0 * worldPerPx).toFixed(2));
+        entry.label.setAttribute("stroke-width", (3.2 * worldPerPx).toFixed(3));
+        entry.lastLabelFont = labelSize;
+      }
+    }
+
+    if (beiliZoomLegend) {
+      let tier = "三曲模式区画のみ（拡大で人物を表示）";
+      if (showAll) tier = "三曲模式区画＋人物31名（全件・確度 中〜低）";
+      else if (showMidPersons) tier = "三曲模式区画＋曲名記載のある人物6名（拡大で全31名）";
+      beiliZoomLegend.textContent = `北里表示: ${tier} — ${shown} / ${beiliData.counts.persons}`;
     }
   }
 
@@ -679,6 +967,39 @@
     if (!inView || view.w > 2600) {
       setViewCenter(pos.x, pos.y, 1600);
     }
+  }
+
+  function setBeiliLayerVisible(flag) {
+    if (!beiliData) return;
+    if (toggleBeili) toggleBeili.checked = flag;
+    const layer = svg.querySelector(".layer-beili");
+    if (layer) layer.style.display = flag ? "" : "none";
+    updateMarkerScaleAndVisibility();
+  }
+
+  function focusOnBeili() {
+    const r = beiliFangRect();
+    if (!r) return;
+    const frame = beiliData.frame;
+    const cx = r.x + (frame.rx + frame.rw / 2) * r.w;
+    const cy = r.y + (frame.ry + frame.rh / 2) * r.h;
+    setViewCenter(cx + BEILI_FOCUS_OFFSET_X, cy + BEILI_FOCUS_OFFSET_Y, BEILI_FOCUS_WIDTH);
+  }
+
+  function focusOnBeiliPerson(p) {
+    const pos = beiliAbsPoint(p.rx, p.ry);
+    if (!pos) return;
+    setViewCenter(pos.x + BEILI_FOCUS_OFFSET_X, pos.y + BEILI_FOCUS_OFFSET_Y, BEILI_FOCUS_WIDTH);
+  }
+
+  function focusOnBeiliZone(z) {
+    const r = beiliFangRect();
+    if (!r) return;
+    const xs = z.polygon.map((pt) => pt[0]);
+    const ys = z.polygon.map((pt) => pt[1]);
+    const cx = r.x + ((Math.min(...xs) + Math.max(...xs)) / 2) * r.w;
+    const cy = r.y + ((Math.min(...ys) + Math.max(...ys)) / 2) * r.h;
+    setViewCenter(cx + BEILI_FOCUS_OFFSET_X, cy + BEILI_FOCUS_OFFSET_Y, BEILI_FOCUS_WIDTH);
   }
 
   function clientToSvgPoint(clientX, clientY) {
@@ -828,7 +1149,7 @@
     const p = htmlEl(
       "p",
       "info-default",
-      "坊・区域・施設マーカー・主要街路・水系をクリックすると、『長安志』の原文・校注・確度を表示します。ドラッグで移動、ホイールで拡大・縮小できます。施設マーカーは拡大に応じて間引きますが、外郭城門10門は門名ラベル付きで常時表示します。街路は採用幅の帯、水系は推定経路の破線で描画します。"
+      "坊・区域・施設マーカー・主要街路・水系・北里（三曲）の曲や人物をクリックすると、『長安志』または『北里志』の原文・校注・確度を表示します。ドラッグで移動、ホイールで拡大・縮小できます。施設マーカーは拡大に応じて間引きますが、外郭城門10門は門名ラベル付きで常時表示します。街路は採用幅の帯、水系は推定経路の破線で描画します。北里（三曲）は『北里志』由来の別レイヤーで、凡例のチェックで表示を切り替えられます。"
     );
     info.replaceChildren(p);
   }
@@ -856,6 +1177,12 @@
       if (entry) entry.classList.add("selected");
     } else if (type === "water") {
       const entry = waterNodes.get(id);
+      if (entry) entry.classList.add("selected");
+    } else if (type === "beili-person") {
+      const entry = beiliMarkerNodes.get(id);
+      if (entry) entry.g.classList.add("selected");
+    } else if (type === "beili-zone") {
+      const entry = beiliZoneNodes.get(id);
       if (entry) entry.classList.add("selected");
     }
     updateMarkerScaleAndVisibility();
@@ -999,6 +1326,19 @@
     }
     addInfoRowNode(dl, "和訳", translationLink(p.vol));
     frag.append(dl);
+
+    // Issue #6: 『北里志』の関連地点（例: 菩提寺＝保唐寺）。既存カードに出典のみ追加し、重複マーカーは置かない。
+    const beiliCites = beiliPlaceCitationsByPlace.get(p.id);
+    if (beiliCites) {
+      const sec = htmlEl("section", "beili-section beili-place-citations");
+      sec.append(beiliSourceTag());
+      sec.append(htmlEl("h3", "beili-section-heading", `『北里志』の関連地点: ${beiliCites.beili_name}`));
+      sec.append(htmlEl("p", "beili-relation", beiliCites.relation));
+      const cites = htmlEl("div", "beili-citations");
+      for (const c of beiliCites.citations) cites.append(beiliCitationNode(c));
+      sec.append(cites);
+      frag.append(sec);
+    }
     info.replaceChildren(frag);
     info.scrollTop = 0;
   }
@@ -1081,6 +1421,185 @@
     info.scrollTop = 0;
   }
 
+  // ---------- 北里（三曲）情報カード（Issue #6・『北里志』由来） ----------
+
+  function beiliBackLink(text, handler) {
+    const back = htmlEl("button", "back-link", text);
+    back.type = "button";
+    back.addEventListener("click", handler);
+    return back;
+  }
+
+  function showBeiliPersonInfo(p, opts = {}) {
+    if (opts.focus) focusOnBeiliPerson(p);
+    select("beili-person", p.id);
+    const frag = document.createDocumentFragment();
+    const roleText = p.role_short === p.role ? p.role : `${p.role}（${p.role_short}）`;
+    frag.append(
+      htmlEl("p", "info-title beili-title", p.name),
+      htmlEl("p", "info-subtitle", `${roleText} ／ ${p.zone_name} ／ ${p.id}`),
+      htmlEl("span", `info-badge conf-${confClass(p.confidence)}`, `確度: ${p.confidence}`),
+      beiliSourceTag()
+    );
+    frag.append(beiliBackLink("← 北里（三曲）レイヤーへ", () => showBeiliLayerInfo()));
+
+    const dl = document.createElement("dl");
+    addInfoRow(dl, "役割", roleText);
+    if (p.alias) addInfoRow(dl, "字号・別称", p.alias);
+    addInfoRow(
+      dl,
+      "三曲",
+      p.zone_id
+        ? `${p.zone_name}（曲名の記載あり・確度 ${p.confidence}）`
+        : `${p.zone_name}（曲名を特定できないため確度 低。三曲帯の外の模式枠内に配置）`
+    );
+    addInfoRow(dl, "配置（模式）", `平康坊内 rx=${fmt(p.rx * 100)}%・ry=${fmt(p.ry * 100)}%（原典に座標なし・推定）`);
+    addInfoRow(dl, "根拠", p.basis);
+    frag.append(dl);
+
+    const bioSec = htmlEl("section", "beili-section");
+    bioSec.append(htmlEl("h3", "beili-section-heading", "人物概説"));
+    bioSec.append(htmlEl("p", "beili-bio", p.bio));
+    frag.append(bioSec);
+
+    frag.append(beiliCitationsBlock("『北里志』人物記載（原文句・和訳）", [p.anchor]));
+
+    const epSec = htmlEl("section", "beili-section beili-episodes");
+    epSec.append(htmlEl("h3", "beili-section-heading", `エピソード（${p.episodes.length}件）`));
+    for (const ep of p.episodes) {
+      const card = htmlEl("article", "beili-episode");
+      card.append(htmlEl("h4", "beili-episode-title", ep.title));
+      card.append(htmlEl("p", "beili-episode-summary", ep.summary));
+      card.append(beiliCitationNode(ep.anchor));
+      epSec.append(card);
+    }
+    frag.append(epSec);
+
+    info.replaceChildren(frag);
+    info.scrollTop = 0;
+  }
+
+  function beiliPersonListButtons(persons) {
+    const list = htmlEl("div", "beili-person-list");
+    for (const p of persons) {
+      const meta = beiliRoleMeta(p);
+      const btn = htmlEl("button", "beili-person-item");
+      btn.type = "button";
+      btn.title = `${p.name}（${p.role}・${p.zone_name}・確度: ${p.confidence}）`;
+      const chip = htmlEl("span", "beili-dot-chip", beiliGlyph(p));
+      chip.style.background = meta.color;
+      btn.append(chip);
+      btn.append(htmlEl("span", "bp-name", p.name));
+      btn.append(htmlEl("span", "bp-meta", `${p.role_short}・確度 ${p.confidence}`));
+      btn.addEventListener("click", () => {
+        setBeiliLayerVisible(true);
+        focusOnBeiliPerson(p);
+        showBeiliPersonInfo(p, { focus: false });
+      });
+      list.append(btn);
+    }
+    return list;
+  }
+
+  function showBeiliZoneInfo(z, opts = {}) {
+    if (opts.focus) focusOnBeiliZone(z);
+    select("beili-zone", z.id);
+    const frag = document.createDocumentFragment();
+    frag.append(
+      htmlEl("p", "info-title", `${z.name}（${z.grade}）`),
+      htmlEl("p", "info-subtitle", `北里（三曲）模式区画 ／ ${z.id}`),
+      htmlEl("span", `info-badge conf-${confClass(z.confidence)}`, `確度: ${z.confidence}（模式推定）`),
+      beiliSourceTag()
+    );
+    const r = beiliFangRect();
+    if (r) {
+      const f = fangById.get(beiliData.layer.fang_id);
+      if (f) frag.append(beiliBackLink(`← 坊「${f.name}」へ`, () => showFangInfo(f)));
+    }
+    frag.append(beiliBackLink("← 北里（三曲）レイヤーへ", () => showBeiliLayerInfo()));
+
+    const dl = document.createElement("dl");
+    addInfoRow(dl, "格", z.grade_label);
+    addInfoRow(dl, "性格", "三曲の模式帯（原典に位置・範囲の記載なし。順序と「循牆」の語からの推定）");
+    addInfoRow(dl, "確度", `${z.confidence}（南曲・中曲＝中、北曲＝低）`);
+    addInfoRow(dl, "根拠", z.basis);
+    if (z.note) addInfoRow(dl, "校注", z.note);
+    frag.append(dl);
+
+    frag.append(beiliCitationsBlock("『北里志』該当原文句（原文句・和訳）", z.citations));
+
+    const persons = beiliData.persons.filter((p) => p.zone_id === z.id);
+    const sec = htmlEl("section", "beili-section beili-persons-in-zone");
+    sec.append(htmlEl("h3", "beili-section-heading", `この曲に配置した人物（${persons.length}名）`));
+    if (persons.length) {
+      sec.append(beiliPersonListButtons(persons));
+    } else {
+      sec.append(htmlEl("p", "beili-empty", "この曲に曲名の記載がある人物は収録されていない。中曲を曲名まで特定できる人物は原文になく、曲名記載なし・前曲・客の人物は確度 低として三曲帯の外（模式枠内）に置いている（人物カード参照）。"));
+    }
+    frag.append(sec);
+
+    info.replaceChildren(frag);
+    info.scrollTop = 0;
+  }
+
+  function showBeiliLayerInfo() {
+    clearSelectedClasses();
+    selected = { type: "beili-layer", id: "beili" };
+    if (!beiliData) {
+      resetInfoDefault();
+      return;
+    }
+    const layer = beiliData.layer;
+    const c = beiliData.counts;
+    const frag = document.createDocumentFragment();
+    frag.append(
+      htmlEl("p", "info-title beili-title", "北里（三曲）"),
+      htmlEl("p", "info-subtitle", `『北里志』由来（別レイヤー） ／ ${layer.fang_name}（${layer.fang_id}）`),
+      htmlEl("span", "info-badge conf-mid", `確度: ${layer.confidence_range}（模式推定）`),
+      beiliSourceTag()
+    );
+
+    const dl = document.createElement("dl");
+    addInfoRow(dl, "出典", "唐・孫棨『北里志』（原典テキストは北里志プロジェクトの和訳・行対応表を参照）");
+    addInfoRow(dl, "対象坊", `${layer.fang_name}（${layer.fang_id}）`);
+    addInfoRow(dl, "範囲", `坊内の北東部に模式枠を置く（rx=${fmt(beiliData.frame.rx * 100)}%〜${fmt((beiliData.frame.rx + beiliData.frame.rw) * 100)}%、ry=${fmt(beiliData.frame.ry * 100)}%〜${fmt((beiliData.frame.ry + beiliData.frame.rh) * 100)}%・原典に範囲の記載なし）`);
+    addInfoRow(dl, "収録内訳", `三曲 ${c.zones}区画（確度 中${c.zones_by_confidence.中}・低${c.zones_by_confidence.低}）／人物 ${c.persons}名（妓女${c.by_role.妓女}・假母${c.by_role.假母}・客・官人・文人${c.by_role["客・官人・文人"]}）／エピソード ${c.episodes}件`);
+    addInfoRow(dl, "人物の確度", `中${c.by_confidence.中}（南曲${c.by_zone["beili-nanqu"]}・北曲${c.by_zone["beili-beiqu"]}）・低${c.by_confidence.低}（曲名記載なし・前曲・客・中曲該当なし）`);
+    addInfoRow(dl, "既存施設", `『北里志』の保唐寺は『長安志』の菩提寺（place-0242）と同一施設として既存カードに出典を追加（${c.place_citations}件）。重複マーカーは置かない。`);
+    addInfoRow(dl, "根拠", layer.basis);
+    if (layer.note) addInfoRow(dl, "校注", layer.note);
+    frag.append(dl);
+
+    frag.append(beiliCitationsBlock("レイヤーの出典（『北里志』原文句・和訳）", layer.citations));
+
+    const zSec = htmlEl("section", "beili-section beili-zone-list-section");
+    zSec.append(htmlEl("h3", "beili-section-heading", "三曲（模式区画・確度 中〜低）"));
+    const zList = htmlEl("div", "beili-zone-list");
+    for (const z of beiliData.zones) {
+      const count = c.by_zone[z.id] || 0;
+      const btn = htmlEl("button", "beili-zone-item");
+      btn.type = "button";
+      btn.title = `${z.name}（${z.grade}・確度: ${z.confidence}）`;
+      const chip = htmlEl("span", "beili-zone-chip");
+      chip.style.background = z.fill;
+      btn.append(chip);
+      btn.append(htmlEl("span", "bz-name", `${z.name}（${z.grade}・推定）`));
+      btn.append(htmlEl("span", "bz-meta", `人物${count}名・確度${z.confidence}`));
+      btn.addEventListener("click", () => {
+        setBeiliLayerVisible(true);
+        focusOnBeiliZone(z);
+        showBeiliZoneInfo(z, { focus: false });
+      });
+      zList.append(btn);
+    }
+    zSec.append(zList);
+    zSec.append(htmlEl("p", "beili-empty", "人物カードには『北里志』の章・行、原文句、和訳ページの行アンカー（#L###）へのリンク、エピソード一覧を表示する。三曲の区画・人物配置はすべて模式推定であり、確定した位置ではない。"));
+    frag.append(zSec);
+
+    info.replaceChildren(frag);
+    info.scrollTop = 0;
+  }
+
   // ---------- search (T2-4) ----------
 
   function buildSearchIndex() {
@@ -1098,15 +1617,47 @@
       });
     }
     for (const p of placesData.places) {
+      const beiliCites = beiliPlaceCitationsByPlace.get(p.id);
+      const beiliHay = beiliCites
+        ? [beiliCites.beili_name, beiliCites.relation, ...beiliCites.citations.map((c) => c.source_text)].join(" ")
+        : "";
       searchIndex.push({
         type: "place",
         ref: p,
         label: p.name,
-        sub: `${p.kind}・${anchorLabel(p)}・確度: ${p.confidence}${p.fang_id && p.pos_in_fang && p.pos_in_fang !== "記載なし" ? "・" + p.pos_in_fang : ""}${p.area && p.pos_in_area && p.pos_in_area !== "記載なし" ? "・" + p.pos_in_area : ""}`,
+        sub: `${p.kind}・${anchorLabel(p)}・確度: ${p.confidence}${p.fang_id && p.pos_in_fang && p.pos_in_fang !== "記載なし" ? "・" + p.pos_in_fang : ""}${p.area && p.pos_in_area && p.pos_in_area !== "記載なし" ? "・" + p.pos_in_area : ""}${beiliCites ? "・『北里志』" + beiliCites.beili_name : ""}`,
         primary: normalizeSearchText(p.name),
-        hay: normalizeSearchText([p.name, p.kind, p.note || "", p.id].join(" ")),
+        hay: normalizeSearchText([p.name, p.kind, p.note || "", p.id, beiliHay].join(" ")),
         order: searchIndex.length
       });
+    }
+    if (beiliData) {
+      for (const p of beiliData.persons) {
+        searchIndex.push({
+          type: "beili-person",
+          ref: p,
+          label: p.name,
+          sub: `『北里志』人物・${p.role}${p.alias ? "（" + p.alias + "）" : ""}・${p.zone_name}・確度: ${p.confidence}`,
+          primary: normalizeSearchText(p.name),
+          hay: normalizeSearchText([
+            p.name, p.alias, p.role, p.role_short, p.zone_name, p.id, p.bio, p.anchor.source_text,
+            "北里 三曲 北里志 平康坊 妓女 假母 客 官人 文人",
+            ...p.episodes.map((e) => `${e.title} ${e.summary} ${e.anchor.source_text}`)
+          ].join(" ")),
+          order: searchIndex.length
+        });
+      }
+      for (const z of beiliData.zones) {
+        searchIndex.push({
+          type: "beili-zone",
+          ref: z,
+          label: `北里 ${z.name}（${z.grade}・推定）`,
+          sub: `『北里志』三曲模式区画・確度: ${z.confidence}・人物${beiliData.counts.by_zone[z.id] || 0}名`,
+          primary: normalizeSearchText(`北里 ${z.name}`),
+          hay: normalizeSearchText([z.name, z.grade, z.grade_label, z.id, z.basis, z.note, "北里 三曲 北里志 平康坊 曲 模式区画"].join(" ")),
+          order: searchIndex.length
+        });
+      }
     }
     for (const u of placesData.unplaced_entries || []) {
       searchIndex.push({
@@ -1156,12 +1707,14 @@
       return 3;
     };
     matched.sort((a, b) => score(a) - score(b) || a.order - b.order);
-    const limits = { fang: 12, place: 24, street: 6, water: 8, unplaced: 8 };
+    const limits = { fang: 12, place: 24, "beili-person": 40, "beili-zone": 6, street: 6, water: 8, unplaced: 8 };
     const groups = [];
     const items = [];
     for (const [type, title] of [
       ["fang", "坊"],
       ["place", "施設"],
+      ["beili-person", "北里（三曲）の人物（『北里志』由来）"],
+      ["beili-zone", "北里（三曲）の区画（『北里志』由来）"],
       ["street", "街路"],
       ["water", "水系"],
       ["unplaced", "未配置（四坊別見・失坊名・城外）"]
@@ -1207,6 +1760,14 @@
     } else if (item.type === "place") {
       focusOnPlace(item.ref);
       showPlaceInfo(item.ref, { focus: false });
+    } else if (item.type === "beili-person") {
+      setBeiliLayerVisible(true);
+      focusOnBeiliPerson(item.ref);
+      showBeiliPersonInfo(item.ref, { focus: false });
+    } else if (item.type === "beili-zone") {
+      setBeiliLayerVisible(true);
+      focusOnBeiliZone(item.ref);
+      showBeiliZoneInfo(item.ref, { focus: false });
     } else if (item.type === "street") {
       focusOnLine(item.ref.points);
       showStreetInfo(item.ref);
@@ -1229,7 +1790,7 @@
     searchActive = -1;
     searchResults.replaceChildren();
     if (!items.length) {
-      searchResults.append(htmlEl("p", "search-empty", "該当する坊・施設・街路・水系はありません。新字体・異体字（観/觀、徳/德、逺/遠 など）も吸収して検索します。"));
+      searchResults.append(htmlEl("p", "search-empty", "該当する坊・施設・北里（三曲）の人物・街路・水系はありません。新字体・異体字（観/觀、徳/德、逺/遠 など）も吸収して検索します。"));
       searchResults.hidden = false;
       return;
     }
@@ -1244,6 +1805,12 @@
         btn.dataset.index = String(idx);
         if (item.type === "place") {
           btn.append(kindChip(item.ref.kind, "chip-search"));
+        } else if (item.type === "beili-person") {
+          const mark = htmlEl("span", "search-mark mark-beili", beiliGlyph(item.ref));
+          mark.style.background = beiliRoleMeta(item.ref).color;
+          btn.append(mark);
+        } else if (item.type === "beili-zone") {
+          btn.append(htmlEl("span", "search-mark mark-beili-zone", "曲"));
         } else {
           const marks = {
             fang: ["mark-fang", "坊"],
@@ -1275,11 +1842,23 @@
     const apply = () => {
       const gs = svg.querySelector(".layer-streets");
       const gw = svg.querySelector(".layer-water");
+      const gb = svg.querySelector(".layer-beili");
       if (gs) gs.style.display = toggleStreets && toggleStreets.checked ? "" : "none";
       if (gw) gw.style.display = toggleWater && toggleWater.checked ? "" : "none";
+      if (gb) gb.style.display = toggleBeili && toggleBeili.checked ? "" : "none";
+      updateMarkerScaleAndVisibility();
     };
     if (toggleStreets) toggleStreets.addEventListener("change", apply);
     if (toggleWater) toggleWater.addEventListener("change", apply);
+    if (toggleBeili) toggleBeili.addEventListener("change", apply);
+    if (beiliZoomBtn) {
+      beiliZoomBtn.addEventListener("click", () => {
+        if (!beiliData) return;
+        setBeiliLayerVisible(true);
+        focusOnBeili();
+        showBeiliLayerInfo();
+      });
+    }
     apply();
   }
 
@@ -1335,7 +1914,8 @@
         ["areas", "js/public_data/areas.json"],
         ["places", "js/public_data/places.json"],
         ["streets", "js/public_data/streets.json"],
-        ["water", "js/public_data/water.json"]
+        ["water", "js/public_data/water.json"],
+        ["beili", "js/public_data/beili.json"]
       ];
       const responses = await Promise.all(files.map(([, path]) => fetch(path, { cache: "no-cache" })));
       for (let i = 0; i < files.length; i += 1) {
@@ -1346,12 +1926,16 @@
       placesData = await responses[2].json();
       streetsData = await responses[3].json();
       waterData = await responses[4].json();
+      beiliData = await responses[5].json();
 
       fangById = new Map(fangData.fangs.map((f) => [f.id, f]));
       areaById = new Map(areasData.areas.map((a) => [a.id, a]));
       placeById = new Map(placesData.places.map((p) => [p.id, p]));
       streetById = new Map(streetsData.streets.map((s) => [s.id, s]));
       waterById = new Map(waterData.waterways.map((w) => [w.id, w]));
+      beiliPersonById = new Map(beiliData.persons.map((p) => [p.id, p]));
+      beiliZoneById = new Map(beiliData.zones.map((z) => [z.id, z]));
+      beiliPlaceCitationsByPlace = new Map(beiliData.place_citations.map((pc) => [pc.place_id, pc]));
       placesByFang = new Map();
       placesByArea = new Map();
       for (const p of placesData.places) {
@@ -1378,13 +1962,15 @@
       const pc = placesData.counts;
       const sc = streetsData.counts;
       const wc = waterData.counts;
+      const bc = beiliData.counts;
       stats.textContent =
-        `坊 ${c.total}（東 ${c.east}・西 ${c.west}）／施設 ${pc.total}（坊内 ${pc.fang_places}・区域 ${pc.area_places}）／未配置 ${pc.unplaced}／街路 ${sc.total}・水系 ${wc.total}`;
+        `坊 ${c.total}（東 ${c.east}・西 ${c.west}）／施設 ${pc.total}（坊内 ${pc.fang_places}・区域 ${pc.area_places}）／未配置 ${pc.unplaced}／街路 ${sc.total}・水系 ${wc.total}／北里 ${bc.zones}区画・人物 ${bc.persons}名・エピソード ${bc.episodes}件`;
       stats.title =
-        `施設は T2-1/T2-2 抽出 ${pc.total}件（確度 高${pc.by_confidence.高}・中${pc.by_confidence.中}・低${pc.by_confidence.低}）。` +
-        "未配置は四坊別見・失坊名・城外の14件。区域は外郭・宮城・皇城・大明宮・興慶宮・東西市・入苑・曲江・芙蓉園の10区域。" +
+        `『長安志』由来: 施設 ${pc.total}件（坊内 ${pc.fang_places}・区域 ${pc.area_places}、確度 高${pc.by_confidence.高}・中${pc.by_confidence.中}・低${pc.by_confidence.低}）。` +
+        `未配置は四坊別見・失坊名・城外の${pc.unplaced}件。区域は外郭・宮城・皇城・大明宮・興慶宮・東西市・入苑・曲江・芙蓉園の${areasData.areas.length}区域。` +
         "外郭城門10門（明徳門・啓夏門・安化門・通化門・春明門・延興門・開逺門・金光門・延平門・光化門）は常時表示・門名ラベル付き。" +
-        `主要街路は${sc.total}本（確度 高${sc.by_confidence.高}・中${sc.by_confidence.中}・低${sc.by_confidence.低}）、水系は${wc.total}本（すべて推定経路の破線）。`;
+        `主要街路は${sc.total}本（確度 高${sc.by_confidence.高}・中${sc.by_confidence.中}・低${sc.by_confidence.低}）、水系は${wc.total}本（すべて推定経路の破線）。` +
+        `『北里志』由来（別レイヤー・平康坊）: 三曲${bc.zones}区画（確度 中${bc.zones_by_confidence.中}・低${bc.zones_by_confidence.低}）、主要人物${bc.persons}名（妓女${bc.by_role.妓女}・假母${bc.by_role.假母}・客・官人・文人${bc.by_role["客・官人・文人"]}）、エピソード${bc.episodes}件、既存施設への出典追加${bc.place_citations}件（菩提寺＝保唐寺）。人物確度は中${bc.by_confidence.中}・低${bc.by_confidence.低}。`;
       loading.hidden = true;
       document.body.dataset.ready = "true";
     } catch (err) {

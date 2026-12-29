@@ -336,6 +336,19 @@ code {
 }
 .value-card h3 { margin: 2px 0 8px; font-family: var(--serif); font-size: 16px; }
 .value-card p { margin: 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.82; }
+.value-card.is-beili {
+  border-color: rgba(123, 63, 107, 0.35);
+  background: linear-gradient(180deg, rgba(123, 63, 107, 0.06), transparent 100px), var(--card);
+}
+.value-card.is-beili strong { color: #6b355f; }
+.callout.callout-beili {
+  border-color: rgba(123, 63, 107, 0.3);
+  background: rgba(123, 63, 107, 0.055);
+}
+.callout.callout-beili .callout-mark { background: #7b3f6b; color: #fff; }
+.highlight-card.highlight-beili { border-top-color: #7b3f6b; }
+.hero-stat.hero-stat-beili strong { color: #6b355f; }
+.hero-stat.hero-stat-beili { border-color: rgba(123, 63, 107, 0.35); background: rgba(247, 238, 247, 0.92); }
 
 .callout {
   display: flex;
@@ -573,6 +586,15 @@ code {
 .reading-card.is-place { border-top: 3px solid var(--amber); }
 .reading-card.is-street { border-top: 3px solid #8b6d3f; }
 .reading-card.is-water { border-top: 3px solid var(--indigo); }
+.reading-card.is-beili {
+  grid-column: 1 / -1;
+  border-top: 3px solid #7b3f6b;
+  background: linear-gradient(180deg, rgba(123, 63, 107, 0.045), transparent 120px), var(--card);
+}
+.reading-card.is-beili .reading-kicker { color: #6b355f; }
+.reading-card.is-beili .reading-list { columns: 2; column-gap: 28px; }
+.reading-card.is-beili .reading-list li { break-inside: avoid; margin-bottom: 6px; }
+.reading-card.is-beili .reading-metric-box { border-color: rgba(123, 63, 107, 0.2); background: rgba(123, 63, 107, 0.05); }
 .reading-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--ink-3); margin-bottom: 4px; }
 .reading-card h3 { margin: 0 0 8px; font-family: var(--serif); font-size: 17px; }
 .reading-card p { margin: 0 0 10px; font-size: 13px; color: var(--ink-2); line-height: 1.85; }
@@ -728,6 +750,7 @@ code {
   .hero-float-card { position: static; width: 100%; margin-top: 10px; }
   .about-grid, .value-grid, .step-grid, .reading-grid, .fang-grid, .conf-grid,
   .highlight-grid, .note-grid, .screen-notes { grid-template-columns: 1fr; }
+  .reading-card.is-beili .reading-list { columns: 1; }
   .sm-main { grid-template-columns: 1fr; }
   .sm-panel { display: none; }
   .section { padding-top: 42px; padding-bottom: 42px; }

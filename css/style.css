@@ -346,7 +346,7 @@ html, body {
   right: 14px;
   top: 14px;
   width: min(350px, calc(100vw - 90px));
-  max-height: calc(100% - 205px);
+  max-height: calc(100% - 364px);
   overflow: auto;
   padding: 13px 15px;
   background: var(--panel-bg);
@@ -437,7 +437,7 @@ html, body {
 .north {
   position: absolute;
   right: 24px;
-  bottom: 148px;
+  bottom: 360px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -590,6 +590,8 @@ html, body {
 .mark-unplaced { background: #8a3f38; }
 .mark-street { background: #8b6d3f; }
 .mark-water { background: #2f6f8f; }
+.mark-beili { background: #7b3f6b; }
+.mark-beili-zone { background: #5b3f6b; }
 .search-empty, .search-more { margin: 0; padding: 10px; color: #6b5b47; font-size: 11px; line-height: 1.6; }
 
 /* ---- Phase 2: facility markers, kind chips, facility list (T2-3) ---- */
@@ -657,6 +659,293 @@ html, body {
 .gate-label.end { text-anchor: end; }
 .outer-gate:hover .gate-label,
 .outer-gate.selected .gate-label { fill: #8c3510; }
+
+/* ---- Issue #6: 北里（三曲）レイヤー（『北里志』由来・平康坊） ---- */
+.layer-beili { pointer-events: none; }
+.beili-frame {
+  fill: rgba(120, 70, 140, 0.04);
+  stroke: #6d4c7d;
+  stroke-width: 1.6px;
+  stroke-dasharray: 6 4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.beili-frame-label {
+  fill: #5a3a6b;
+  font-family: var(--cjk-serif);
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  paint-order: stroke;
+  stroke: #fffbf3;
+  stroke-linejoin: round;
+  stroke-opacity: 0.94;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.beili-zone {
+  stroke-width: 1.6px;
+  vector-effect: non-scaling-stroke;
+  fill-opacity: 0.26;
+  stroke-linejoin: round;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: fill-opacity 0.12s ease;
+}
+.beili-zone:hover { fill-opacity: 0.4; }
+.beili-zone.conf-mid { stroke-dasharray: 7 3; }
+.beili-zone.conf-low { stroke-dasharray: 3 3; fill-opacity: 0.18; }
+.beili-zone.selected { fill-opacity: 0.44; stroke-width: 3px; }
+.beili-zone:focus-visible { outline: none; stroke: #3a1c2b; stroke-width: 3px; }
+.beili-zone-label {
+  font-family: var(--cjk-serif);
+  font-weight: 700;
+  text-anchor: start;
+  dominant-baseline: central;
+  paint-order: stroke;
+  stroke: #fffbf3;
+  stroke-linejoin: round;
+  stroke-opacity: 0.94;
+  letter-spacing: 0.03em;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.beili-person { pointer-events: visiblePainted; cursor: pointer; }
+.beili-hit { fill: transparent; pointer-events: all; }
+.beili-dot {
+  stroke: #fffaf0;
+  stroke-width: 1.4px;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+  pointer-events: none;
+}
+.beili-person.conf-mid .beili-dot { stroke-dasharray: 3 1.5; }
+.beili-person.conf-low .beili-dot { fill-opacity: 0.58; stroke-dasharray: 1.2 1.5; }
+.beili-person.unassigned .beili-dot {
+  fill-opacity: 0.42;
+  stroke: #3d2c45;
+  stroke-width: 1.7px;
+  stroke-opacity: 0.9;
+  stroke-dasharray: 1.5 2;
+}
+.beili-glyph {
+  fill: #fff;
+  font-family: var(--cjk-sans);
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.beili-person-label {
+  fill: #3a263f;
+  font-family: var(--cjk-serif);
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: #fffbf3;
+  stroke-linejoin: round;
+  stroke-opacity: 0.95;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.beili-person.label-hidden .beili-person-label { opacity: 0; }
+.beili-person.label-hidden:hover .beili-person-label,
+.beili-person.label-hidden.selected .beili-person-label,
+.beili-person.label-hidden:focus-visible .beili-person-label { opacity: 1; }
+.beili-person:hover .beili-dot,
+.beili-person.selected .beili-dot {
+  stroke: #1a140d;
+  stroke-width: 2.4px;
+  stroke-opacity: 1;
+  fill-opacity: 1;
+}
+.beili-person:hover .beili-person-label,
+.beili-person.selected .beili-person-label { fill: #7a1f52; }
+.beili-person:focus-visible { outline: none; }
+.beili-person:focus-visible .beili-dot { stroke: #b0562a; stroke-width: 2.6px; stroke-opacity: 1; }
+
+/* 凡例（北里レイヤー） */
+.legend-beili {
+  margin-top: 5px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(150, 130, 100, 0.3);
+  max-width: 420px;
+}
+.legend-beili-grid {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 1px 14px;
+}
+.sw-beili-nan { background: rgba(200, 85, 122, 0.5); border-color: #9c2f55; }
+.sw-beili-zhong { background: rgba(168, 95, 192, 0.5); border-color: #7a3c96; }
+.sw-beili-bei { background: rgba(107, 127, 158, 0.5); border-color: #44566f; border-style: dashed; }
+.legend-role {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 1;
+  flex: 0 0 auto;
+}
+.legend-beili-note {
+  margin-top: 2px;
+  color: #5b4c3b;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.legend-beili-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-top: 3px;
+  pointer-events: auto;
+}
+.legend-beili-actions button {
+  padding: 2px 8px;
+  border: 1px solid #9b7fa5;
+  border-radius: 5px;
+  background: #f5eaf8;
+  color: #4d2c5c;
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.legend-beili-actions button:hover { background: #eddbf3; }
+.legend-beili-actions button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.legend-role-note { color: #6b5b47; font-size: 9.5px; }
+
+/* 情報カード（北里） */
+.source-tag.beili-source-tag {
+  margin: 0 0 8px;
+  padding: 4px 8px;
+  border-left: 3px solid #7b3f6b;
+  border-radius: 3px;
+  background: #f3e8f0;
+  color: #5a2a4a;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.beili-section {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #d9cbb5;
+}
+.beili-episodes { display: flex; flex-direction: column; gap: 0; }
+.beili-place-citations {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed #c9b4a0;
+}
+.beili-section-heading {
+  margin: 0 0 5px;
+  color: #4b2d5c;
+  font-size: 12px;
+  font-weight: 700;
+}
+.beili-citations { display: flex; flex-direction: column; gap: 6px; }
+.beili-cite {
+  padding: 6px 8px;
+  border: 1px solid #d9c6dd;
+  border-radius: 6px;
+  background: #fbf6fa;
+}
+.beili-cite-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 3px 8px;
+  margin-bottom: 3px;
+  font-size: 10.5px;
+  color: #6c5d6b;
+}
+.beili-cite-loc { font-weight: 600; }
+.beili-cite-quote {
+  margin: 0;
+  padding: 2px 0 2px 8px;
+  border-left: 2px solid #b48cba;
+  font-family: var(--cjk-serif);
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #2e2419;
+}
+.beili-link { color: #7a2a6c; font-weight: 600; }
+.beili-relation { margin: 0 0 6px; font-size: 11.5px; line-height: 1.65; color: #453b47; }
+.beili-bio { margin: 0; font-size: 12px; line-height: 1.7; }
+.beili-episode {
+  margin-bottom: 7px;
+  padding: 6px 8px;
+  border: 1px solid #e0d2d8;
+  border-radius: 6px;
+  background: #fffdf9;
+}
+.beili-episode-title { margin: 0 0 2px; font-size: 12px; color: #4b2d5c; }
+.beili-episode-summary { margin: 0 0 5px; font-size: 11.5px; line-height: 1.65; color: #4a4036; }
+.beili-person-list { display: flex; flex-direction: column; gap: 4px; }
+.beili-person-item,
+.beili-zone-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 5px 6px;
+  border: 1px solid #dbceb8;
+  border-radius: 6px;
+  background: #fffdf8;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.beili-person-item:hover { background: #f5e6d4; border-color: #b99b70; }
+.beili-zone-item { border-color: #cfc0d6; background: #fbf7fd; }
+.beili-zone-item:hover { background: #f3e8f8; border-color: #a98bb5; }
+.beili-person-item:focus-visible,
+.beili-zone-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.beili-dot-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  color: #fff;
+  font-family: var(--cjk-sans);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+.bp-name, .bz-name {
+  min-width: 0;
+  font-family: var(--cjk-serif);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.bp-meta, .bz-meta { margin-left: auto; color: #756451; font-size: 10.5px; white-space: nowrap; }
+.beili-zone-list { display: flex; flex-direction: column; gap: 5px; }
+.beili-zone-chip {
+  flex: 0 0 auto;
+  width: 15px;
+  height: 12px;
+  border: 1px dashed rgba(60, 30, 70, 0.55);
+  border-radius: 2px;
+}
+.beili-empty { margin: 6px 0 0; color: #6b5b47; font-size: 11px; line-height: 1.65; }
 
 .legend-cols { display: flex; align-items: flex-start; gap: 14px; }
 .legend-places { padding-left: 12px; border-left: 1px solid rgba(150, 130, 100, 0.35); }
@@ -748,6 +1037,7 @@ html, body {
   .info { width: min(300px, calc(100vw - 76px)); max-height: 42%; padding: 9px 11px; }
   .info-title { font-size: 17px; }
   .legend { font-size: 10px; padding: 6px 8px; }
+  .legend-beili { display: none; }
   .kind-legend-label { font-size: 10px; }
   .north { bottom: 136px; right: 16px; }
   .scalebar { left: 50px; }
