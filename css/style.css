@@ -346,7 +346,7 @@ html, body {
   right: 14px;
   top: 14px;
   width: min(350px, calc(100vw - 90px));
-  max-height: calc(100% - 486px);
+  max-height: calc(100% - 74px);
   overflow: auto;
   padding: 13px 15px;
   background: var(--panel-bg);
@@ -437,8 +437,8 @@ html, body {
 .north {
   position: absolute;
   right: 24px;
-  bottom: 470px;
-  /* 凡例の高さに合わせて JS（updateMarkerScaleAndVisibility）が bottom を調整 */
+  bottom: 58px;
+  /* 右下の操作バーの高さに合わせて JS（updateScaleBar）が bottom を調整 */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -452,19 +452,62 @@ html, body {
 .north-arrow { font-size: 25px; font-weight: 700; }
 .north-label { font-size: 12px; font-weight: 700; margin-top: 1px; }
 
-.legend {
+/* ---- 凡例パネルは普段は折りたたみ、右下の小さな操作バーだけ常時表示 ---- */
+.map-controls {
   position: absolute;
   right: 14px;
   bottom: 14px;
-  padding: 8px 10px;
-  background: rgba(255, 251, 243, 0.88);
-  border: 1px solid rgba(205, 191, 169, 0.8);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: calc(100vw - 28px);
+}
+.map-controls .quick-layer-toggle,
+.legend-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+  padding: 5px 10px;
+  border: 1px solid var(--panel-border);
   border-radius: 7px;
+  background: var(--panel-bg);
+  color: #3a2d1e;
+  font-family: var(--cjk-sans);
   font-size: 11px;
-  line-height: 1.5;
-  z-index: 2;
-  pointer-events: none;
-  box-shadow: 0 2px 8px rgba(50, 40, 25, 0.1);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(50, 40, 25, 0.16);
+  cursor: pointer;
+  user-select: none;
+}
+.map-controls .quick-layer-toggle:hover,
+.legend-toggle:hover { background: #fff; border-color: #a89173; }
+.map-controls input { margin: 0; accent-color: var(--accent); cursor: pointer; }
+.legend-toggle:focus-visible,
+.map-controls .quick-layer-toggle:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.legend.is-collapsed { display: none !important; }
+.legend {
+  position: absolute;
+  right: 14px;
+  bottom: 58px;
+  width: min(860px, calc(100vw - 28px));
+  max-height: calc(100% - 84px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 10px 12px;
+  background: rgba(255, 251, 243, 0.97);
+  border: 1px solid rgba(190, 172, 146, 0.95);
+  border-radius: 9px;
+  font-size: 11px;
+  line-height: 1.55;
+  z-index: 4;
+  pointer-events: auto;
+  box-shadow: 0 8px 26px rgba(50, 40, 25, 0.22);
 }
 .legend-row { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .swatch {
@@ -1145,7 +1188,7 @@ html, body {
   border-top: 1px solid rgba(150, 130, 100, 0.3);
   color: #5b4c3b;
   font-size: 10px;
-  white-space: nowrap;
+  line-height: 1.5;
 }
 
 .info-badge.conf-unplaced { background: #f3e1de; color: #7a302a; border-color: #d8aaa3; }
@@ -1222,16 +1265,30 @@ html, body {
   .search-results { width: 100%; min-width: 0; max-height: 52vh; }
   .info { width: min(300px, calc(100vw - 76px)); max-height: 42%; padding: 9px 11px; }
   .info-title { font-size: 17px; }
-  .legend { font-size: 10px; padding: 6px 8px; }
-  .legend-beili { display: none; }
+  .map-controls { right: 10px; bottom: 12px; gap: 4px; }
+  .map-controls .quick-layer-toggle,
+  .legend-toggle { padding: 4px 8px; font-size: 10px; }
+  .legend {
+    right: 10px;
+    bottom: 56px;
+    width: calc(100vw - 20px);
+    max-height: calc(100% - 80px);
+    font-size: 10px;
+    padding: 6px 8px;
+  }
+  .legend-cols { flex-wrap: wrap; }
+  .legend-places { padding-left: 0; border-left: 0; }
   .kind-legend-label { font-size: 10px; }
-  .north { bottom: 136px; right: 16px; }
+  .north { bottom: 56px; right: 16px; }
   .scalebar { left: 50px; }
 }
 
 @media (max-width: 520px) {
-  .legend { display: none; }
-  .north { bottom: 24px; }
+  .map-controls { max-width: calc(100vw - 16px); }
+  .map-controls .quick-layer-toggle,
+  .legend-toggle { padding: 4px 7px; font-size: 10px; }
+  .legend { right: 8px; width: calc(100vw - 16px); }
+  .north { bottom: 56px; }
   .info { width: min(280px, calc(100vw - 76px)); max-height: 38%; }
   .stats { max-width: 52vw; }
 }

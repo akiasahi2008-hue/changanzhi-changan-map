@@ -45,7 +45,7 @@
   const BEILI_LABEL_MAX = 4600;  // これ以下で曲名ラベルを表示
   const BEILI_FANG_LABEL_HIDE_MAX = 2000; // これ以下では平康坊の巨大な坊名ラベルを隠す（北里の模式帯・人物・菩提寺マーカーと重なるため）
   const BEILI_FOCUS_WIDTH = 700; // 平康坊の北里へズームするときの viewBox 幅
-  const BEILI_FOCUS_OFFSET_X = 50; // 画面右上の情報カード・右下の凡例を避けるため、視点を東へ寄せる（m）
+  const BEILI_FOCUS_OFFSET_X = 50; // 画面右上の情報カード・右下の凡例/操作バーを避けるため、視点を東へ寄せる（m）
   const BEILI_FOCUS_OFFSET_Y = 45; // 同上、南へ寄せる（m）。北里枠は画面の左上寄りに収まる
 
   // 北里人物の役割色（『長安志』施設の種別色とは別系統）
@@ -986,7 +986,7 @@
     const pkLabel = labelNodes.get(beiliData.layer.fang_id);
     if (pkLabel) pkLabel.style.display = layerOn && view.w <= BEILI_FANG_LABEL_HIDE_MAX ? "none" : "";
     if (!layerOn) {
-      if (beiliZoomLegend) beiliZoomLegend.textContent = "北里表示: 非表示（凡例のチェックで表示）";
+      if (beiliZoomLegend) beiliZoomLegend.textContent = "北里表示: 非表示（右下の操作バーで表示）";
       return;
     }
     const showAll = view.w <= BEILI_ALL_MAX;
@@ -1191,17 +1191,19 @@
     }
     scaleLine.style.width = `${Math.max(20, meters * pxPerMeter).toFixed(1)}px`;
     scaleLabel.textContent = meters >= 1000 ? `${meters / 1000} km` : `${meters} m`;
-    // 凡例の高さに合わせて北矢印と情報カードの高さを調整する（凡例が伸びても重ならないように）
-    const legendEl = document.getElementById("legend");
+    // 右下の操作バーの高さに合わせて、北矢印と情報カードが操作バーに重ならないようにする
+    // （凡例パネルは初期状態で折りたたみ。開いたときは右側の一時的なオーバーレイとして重ねる）
     const northEl = document.querySelector(".north");
-    if (legendEl && northEl) {
-      const stage = document.getElementById("stage");
+    const controlsEl = document.getElementById("map-controls");
+    const stage = document.getElementById("stage");
+    if (northEl && stage) {
       const stageRect = stage.getBoundingClientRect();
-      const legendRect = legendEl.getBoundingClientRect();
-      // 凡例の上端がステージの下端からどれだけ離れているか（= 凡例の高さ + 下余白）
-      const legendHeightFromBottom = stageRect.bottom - legendRect.top;
-      northEl.style.bottom = `${Math.max(24, legendHeightFromBottom + 8)}px`;
-      info.style.maxHeight = `${Math.max(150, legendRect.top - stageRect.top - 28)}px`;
+      const controlsRect = controlsEl ? controlsEl.getBoundingClientRect() : null;
+      const reserved = controlsRect && controlsRect.height
+        ? Math.max(24, stageRect.bottom - controlsRect.top + 8)
+        : 24;
+      northEl.style.bottom = `${reserved}px`;
+      info.style.maxHeight = `${Math.max(150, stageRect.height - reserved - 22)}px`;
     }
   }
 
@@ -1326,7 +1328,7 @@
     const p = htmlEl(
       "p",
       "info-default",
-      "坊・区域・施設マーカー・主要街路・水系・北里（三曲）の曲や人物をクリックすると、『長安志』または『北里志』の原文・校注・確度を表示します。『寺塔記』『両京新記』の出典は対応する既存施設カード（82施設）に、『類編長安志』（元代の増補）の出典は既存施設72施設・坊75坊のカードに、『唐兩京城坊考』（清・徐松／張穆校補／程鴻詔校補記の清代の考証書）の出典は既存施設486施設・坊106坊のカードに出典節として表示し、新規マーカーは置きません。ドラッグで移動、ホイールで拡大・縮小できます。施設マーカーは拡大に応じて間引きますが、外郭城門10門は門名ラベル付きで常時表示します。街路は採用幅の帯、水系は推定経路の破線で描画します。北里（三曲）は『北里志』由来の別レイヤーで、凡例のチェックで表示を切り替えられます。"
+      "坊・区域・施設マーカー・主要街路・水系・北里（三曲）の曲や人物をクリックすると、『長安志』または『北里志』の原文・校注・確度を表示します。『寺塔記』『両京新記』の出典は対応する既存施設カード（82施設）に、『類編長安志』（元代の増補）の出典は既存施設72施設・坊75坊のカードに、『唐兩京城坊考』（清・徐松／張穆校補／程鴻詔校補記の清代の考証書）の出典は既存施設486施設・坊106坊のカードに出典節として表示し、新規マーカーは置きません。ドラッグで移動、ホイールで拡大・縮小できます。施設マーカーは拡大に応じて間引きますが、外郭城門10門は門名ラベル付きで常時表示します。街路は採用幅の帯、水系は推定経路の破線で描画します。北里（三曲）は『北里志』由来の別レイヤーで、右下の操作バーで表示を切り替えられます。凡例・マーカーは右下の「凡例・マーカー ▾」ボタンで開閉できます（初期状態は折りたたみ）。"
     );
     info.replaceChildren(p);
   }
@@ -1336,6 +1338,9 @@
   }
 
   function select(type, id) {
+    // 凡例パネルを開いたまま検索結果などから項目を選んだときは、地図と情報カードが見えるよう凡例を閉じる
+    const legendPanel = document.getElementById("legend");
+    if (legendPanel && !legendPanel.classList.contains("is-collapsed")) setLegendOpen(false);
     clearSelectedClasses();
     selected = { type, id };
     if (type === "fang") {
@@ -2070,6 +2075,19 @@
     searchResults.hidden = false;
   }
 
+  function setLegendOpen(open) {
+    const panel = document.getElementById("legend");
+    const btn = document.getElementById("legend-toggle");
+    if (!panel) return;
+    const isOpen = !!open;
+    panel.classList.toggle("is-collapsed", !isOpen);
+    if (btn) {
+      btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      btn.textContent = isOpen ? "凡例を閉じる ▴" : "凡例・マーカー ▾";
+    }
+    updateScaleBar();
+  }
+
   function setupLayerToggles() {
     const apply = () => {
       const gs = svg.querySelector(".layer-streets");
@@ -2083,9 +2101,22 @@
     if (toggleStreets) toggleStreets.addEventListener("change", apply);
     if (toggleWater) toggleWater.addEventListener("change", apply);
     if (toggleBeili) toggleBeili.addEventListener("change", apply);
+    const legendPanel = document.getElementById("legend");
+    const legendToggleBtn = document.getElementById("legend-toggle");
+    if (legendToggleBtn) {
+      legendToggleBtn.addEventListener("click", () => {
+        setLegendOpen(!!legendPanel && legendPanel.classList.contains("is-collapsed"));
+      });
+    }
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && legendPanel && !legendPanel.classList.contains("is-collapsed")) {
+        setLegendOpen(false);
+      }
+    });
     if (beiliZoomBtn) {
       beiliZoomBtn.addEventListener("click", () => {
         if (!beiliData) return;
+        setLegendOpen(false);
         setBeiliLayerVisible(true);
         focusOnBeili();
         showBeiliLayerInfo();

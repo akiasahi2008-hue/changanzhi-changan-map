@@ -2687,6 +2687,69 @@ def png_size(path: Path) -> tuple[int, int] | None:
     return struct.unpack(">II", data[16:24])
 
 
+def check_legend_collapse(v: Validator) -> None:
+    v.begin("追加改善 凡例・マーカー: 初期状態で折りたたみ・右下の操作バー・開閉/Esc/自動クローズ・レイヤー切替常時表示")
+    index_path = ROOT / "index.html"
+    app_path = ROOT / "js" / "app.js"
+    css_path = ROOT / "css" / "style.css"
+    guide_path = ROOT / "guide.html"
+    readme_path = ROOT / "README.md"
+    html = index_path.read_text(encoding="utf-8") if index_path.exists() else ""
+    js = app_path.read_text(encoding="utf-8") if app_path.exists() else ""
+    css = css_path.read_text(encoding="utf-8") if css_path.exists() else ""
+    guide = guide_path.read_text(encoding="utf-8") if guide_path.exists() else ""
+    readme = readme_path.read_text(encoding="utf-8") if readme_path.exists() else ""
+
+    if 'id="legend" class="legend is-collapsed"' not in html:
+        v.err("index.html: 凡例パネルが初期状態で折りたたみになっていない（id=\"legend\" class=\"legend is-collapsed\"）")
+    if 'id="map-controls"' not in html or 'id="legend-toggle"' not in html:
+        v.err("index.html: 右下の操作バー（#map-controls）または凡例開閉ボタン（#legend-toggle）がない")
+    else:
+        m = re.search(r'<div id="map-controls".*?</div>', html, re.S)
+        block = m.group(0) if m else ""
+        for tid in ('id="toggle-streets"', 'id="toggle-water"', 'id="toggle-beili"', 'id="legend-toggle"'):
+            if tid not in block:
+                v.err(f"index.html: 操作バー内に {tid} がない")
+        for label in ("街路", "水系", "北里", "凡例・マーカー ▾"):
+            if label not in block:
+                v.err(f"index.html: 操作バーのラベル {label!r} がない")
+    for tid in ("toggle-streets", "toggle-water", "toggle-beili"):
+        n = html.count(f'id="{tid}"')
+        if n != 1:
+            v.err(f"index.html: id=\"{tid}\" が1つでない（重複/欠落）: {n}")
+    for needle in ('aria-controls="legend"', 'aria-expanded="false"', "凡例・マーカー ▾", "折りたたみ", "操作バー"):
+        if needle not in html:
+            v.err(f"index.html に {needle!r} がない")
+
+    for needle in ("setLegendOpen", "legend-toggle", "aria-expanded", "is-collapsed",
+                   "凡例を閉じる ▴", "凡例・マーカー ▾", 'ev.key === "Escape"',
+                   "setLegendOpen(false)", "map-controls", "controlsEl"):
+        if needle not in js:
+            v.err(f"js/app.js に {needle!r} がない")
+
+    for needle in (".legend.is-collapsed", ".map-controls", ".quick-layer-toggle", ".legend-toggle",
+                   "max-height: calc(100% - 84px)", "overscroll-behavior: contain"):
+        if needle not in css:
+            v.err(f"css/style.css に {needle!r} がない")
+    if "@media (max-width: 520px)" in css:
+        m520 = css[css.find("@media (max-width: 520px)"):]
+        if ".legend { display: none; }" in m520:
+            v.err("css/style.css: モバイル幅で凡例パネルが非表示のまま（開けない）")
+
+    for needle in ("凡例・マーカー ▾", "凡例を閉じる ▴", "折りたたまれて", "Esc", "操作バー", "平康坊の北里へ"):
+        if needle not in guide:
+            v.err(f"guide.html に {needle!r} がない")
+
+    for needle in ("追加改善", "凡例・マーカーの折りたたみ", "操作バー", "legend_collapsed_overview.png",
+                   "legend_expanded_overview.png", "49チェック", "53ファイル"):
+        if needle not in readme:
+            v.err(f"README.md に {needle!r} がない")
+    for shot in ("legend_collapsed_overview.png", "legend_expanded_overview.png"):
+        if not (ROOT / "assets" / "screenshots" / shot).is_file():
+            v.err(f"assets/screenshots/{shot} がない")
+    v.end()
+
+
 def check_pages(v: Validator) -> None:
     index_path = ROOT / "index.html"
     guide_path = ROOT / "guide.html"
@@ -3172,6 +3235,7 @@ def main() -> int:
     check_tangliangjing(v, fang, places_doc)
     check_public_data(v)
     check_ui_wiring(v)
+    check_legend_collapse(v)
     check_pages(v)
     check_license(v)
     check_displayed_counts(v, fang, areas_doc, places_doc, streets_doc, water_doc)

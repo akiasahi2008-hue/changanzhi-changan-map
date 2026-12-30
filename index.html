@@ -57,7 +57,7 @@
       </div>
 
       <aside id="info" class="info" aria-live="polite">
-        <p class="info-default">坊・区域・施設マーカー・街路・水系・北里（三曲）の曲や人物をクリックすると、『長安志』または『北里志』の原文・校注・確度を表示します。『寺塔記』『両京新記』の出典は対応する既存施設カード（82施設）に、『類編長安志』（元代の増補）の出典は既存施設72施設・坊75坊のカードに、『唐兩京城坊考』（清・徐松／張穆校補／程鴻詔校補記の清代の考証書）の出典は既存施設486施設・坊106坊のカードに出典節として表示し、新規マーカーは置きません。<br>ドラッグで移動、ホイールで拡大・縮小できます。施設マーカーは拡大に応じて間引きますが、外郭城門10門は門名ラベル付きで常時表示します。街路は採用幅の帯、水系は推定経路の破線で描画します。北里（三曲）は『北里志』由来の別レイヤーで、凡例のチェックで表示を切り替えられます。</p>
+        <p class="info-default">坊・区域・施設マーカー・街路・水系・北里（三曲）の曲や人物をクリックすると、『長安志』または『北里志』の原文・校注・確度を表示します。『寺塔記』『両京新記』の出典は対応する既存施設カード（82施設）に、『類編長安志』（元代の増補）の出典は既存施設72施設・坊75坊のカードに、『唐兩京城坊考』（清・徐松／張穆校補／程鴻詔校補記の清代の考証書）の出典は既存施設486施設・坊106坊のカードに出典節として表示し、新規マーカーは置きません。<br>ドラッグで移動、ホイールで拡大・縮小できます。施設マーカーは拡大に応じて間引きますが、外郭城門10門は門名ラベル付きで常時表示します。街路は採用幅の帯、水系は推定経路の破線で描画します。北里（三曲）は『北里志』由来の別レイヤーで、右下の操作バーで表示を切り替えられます。凡例・マーカーは右下の「凡例・マーカー ▾」ボタンで開閉できます（初期状態は折りたたみ）。</p>
       </aside>
 
       <div id="scalebar" class="scalebar" aria-label="スケールバー">
@@ -70,7 +70,14 @@
         <span class="north-label">北</span>
       </div>
 
-      <div id="legend" class="legend" aria-label="凡例">
+      <div id="map-controls" class="map-controls" role="group" aria-label="レイヤー切替と凡例">
+        <label class="quick-layer-toggle" title="街路レイヤーの表示切替"><input type="checkbox" id="toggle-streets" checked> 街路</label>
+        <label class="quick-layer-toggle" title="水系レイヤーの表示切替"><input type="checkbox" id="toggle-water" checked> 水系</label>
+        <label class="quick-layer-toggle" title="北里（三曲）レイヤーの表示切替"><input type="checkbox" id="toggle-beili" checked> 北里</label>
+        <button id="legend-toggle" class="legend-toggle" type="button" aria-controls="legend" aria-expanded="false">凡例・マーカー ▾</button>
+      </div>
+
+      <div id="legend" class="legend is-collapsed" aria-label="凡例">
         <div class="legend-cols">
           <div>
             <div class="legend-row"><span class="swatch sw-fang"></span>坊</div>
@@ -110,11 +117,9 @@
           <div class="legend-ext-row"><span class="legend-ext-swatch ext-tangliang"></span>『唐兩京城坊考』（清・徐松／張穆校補／程鴻詔校補記の考証書。施設486・坊106）</div>
           <div class="legend-ext-note">82施設・147件（施設72・坊75）・592件（施設486・坊106）のカード内に出典節と原文句・和訳行アンカー（#L###）を表示。推定同定・坊帰属の食い違いは「と見られる」「要確認」と明記。類編の新説（駱氏の増補）、唐兩京城坊考の出典層（徐松原文・張穆校補・程鴻詔校補記）は別タグで表示。</div>
         </div>
-        <div class="legend-layers" aria-label="レイヤー表示切替">
+        <div class="legend-layers" aria-label="レイヤー表示切替の案内">
           <span class="legend-heading">レイヤー</span>
-          <label><input type="checkbox" id="toggle-streets" checked> 街路</label>
-          <label><input type="checkbox" id="toggle-water" checked> 水系</label>
-          <label><input type="checkbox" id="toggle-beili" checked> 北里（三曲）</label>
+          <span>街路・水系・北里（三曲）は右下の操作バーで切り替え</span>
         </div>
         <div class="legend-zoom" id="zoom-legend">表示: 高＋外郭城門10（拡大で中・低を表示）</div>
         <div class="legend-zoom" id="beili-zoom-legend">北里表示: 三曲模式区画のみ（拡大で人物を表示）</div>
