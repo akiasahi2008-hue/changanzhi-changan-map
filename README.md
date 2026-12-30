@@ -522,7 +522,8 @@ GitHub Issue #9「[AI連携] 『唐兩京城坊考』出典の追加（長安）
 - 北矢印と情報カードの高さは右下の操作バーに重ならないよう `updateScaleBar()` が調整します（凡例が閉じている通常時は情報カードを広く使えます）。
 - ガイド（`guide.html`）の「凡例とレイヤーを切り替える」「画面の見方」と初期情報カードの案内文も、折りたたみ式凡例・操作バーの説明に更新しました。`../../洛陽伽藍記/` は参考のみで編集していません。
 - スクリーンショット: `assets/screenshots/legend_collapsed_overview.png`（折りたたみ時の全体表示・右下に操作バーのみ）、`assets/screenshots/legend_expanded_overview.png`（「凡例・マーカー ▾」で開いた凡例パネル）。
-- `scripts/ftp_upload.py --dry-run`（接続なし）: **53ファイル・24.96 MB**（Issue #9 公開時の51ファイルに `legend_collapsed_overview.png`・`legend_expanded_overview.png` を追加）。`data/`・`scripts/`・Markdown・親フォルダは一覧に含まれません。追加改善分の commit・push・FTP は所有者の指示待ちです。
+- `scripts/ftp_upload.py --dry-run`（接続なし）: **53ファイル・24.96 MB**（Issue #9 公開時の51ファイルに `legend_collapsed_overview.png`・`legend_expanded_overview.png` を追加）。`data/`・`scripts/`・Markdown・親フォルダは一覧に含まれません。
+- 公開（2026-12-30、所有者の公開指示・検証済み）: commit `44ef1af` を push し、`scripts/ftp_upload.py` を実実行して53ファイル・24.96 MB を `/public_html/hobby/史書/長安志/map` へアップロードしました。リモートサイズ照合は **53/53 一致**です。公開URL `https://aki-asahi.com/hobby/史書/長安志/map/index.html` で ready・コンソールエラー0・施設700・凡例が初期状態で折りたたみ（右下の操作バー 292×30px、街路/水系/北里の切替と「凡例・マーカー ▾」）・「凡例・マーカー ▾」で凡例パネル（860×513px、スクロール可、`aria-expanded` 切替）を開閉・Esc/検索結果選択で閉じることを確認しました。`guide.html` は折りたたみ説明の表示・画像読み込み正常・コンソールエラー0、主要ファイルと `legend_collapsed_overview.png`・`legend_expanded_overview.png` は HTTP 200 です。
 - 検証: ブラウザ（ローカル `http://127.0.0.1:8137/map/index.html`）で、初期状態 `is-collapsed`・操作バー 292×30px・凡例パネル 860×513px・`aria-expanded` 切替・ボタン/Esc/検索結果選択/「平康坊の北里へ」での閉じる動作・街路/水系/北里レイヤーの表示切替・コンソールエラー0を確認。`scripts/validate.py` に折りたたみ配線のチェックを追加し **49チェック OK・エラー0件**。
 
 ## 検証・表示
