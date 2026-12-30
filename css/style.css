@@ -990,6 +990,43 @@ html, body {
 .ruibian-kind.is-newsetu { background: #f7efe0; border-color: #d2b588; color: #6a4414; }
 .ext-ruibian .ext-link { color: #86264a; }
 .legend-ext-swatch.ext-ruibian { border-color: #8a2f4a; background: #f1cfd9; }
+
+/* Issue #9: 既存施設・坊カードへの『唐兩京城坊考』出典（清代の考証書・徐松原文／張穆校補／程鴻詔校補記） */
+.source-tag.ext-source-tag.ext-tangliang {
+  border-left-color: #3d5a80;
+  background: #e8eef6;
+  color: #243b57;
+}
+.ext-section.ext-tangliang { border-top-color: #b7c4d6; }
+.ext-section.ext-tangliang .beili-section-heading { color: #243b57; }
+.ext-tangliang .ext-ident { background: #e8eef6; border-color: #a9bbd2; color: #243b57; }
+.ext-tangliang .ext-ident.is-uncertain { background: #fbe9e2; border-color: #d9a48f; color: #8a3216; }
+.ext-tangliang .ext-cite { border-color: #cfd9e6; background: #f8fafd; }
+.ext-tangliang .ext-cite-quote { border-left-color: #7b95b8; }
+.ext-tangliang .ext-link { color: #2c4a72; }
+.ext-cite.layer-zhangmu { border-color: #dccbb0; background: #fdf8ee; }
+.ext-cite.layer-zhangmu .ext-cite-quote { border-left-color: #b58a4a; }
+.ext-cite.layer-chenghongzhao { border-color: #c9d8d5; background: #f4faf9; }
+.ext-cite.layer-chenghongzhao .ext-cite-quote { border-left-color: #2f6f6a; }
+.tangliang-layer {
+  display: inline-block;
+  margin: 0 4px 0 0;
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 1px solid #a9bbd2;
+  background: #e8eef6;
+  color: #243b57;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.tangliang-layer.is-zhangmu { background: #f6eedd; border-color: #d2b588; color: #6a4414; }
+.tangliang-layer.is-chenghongzhao { background: #e2f0ee; border-color: #9cc6c1; color: #1f4f4b; }
+.tangliang-layers { margin: 0 0 6px; font-size: 10px; line-height: 1.6; color: #475569; }
+.tangliang-layers-label { font-weight: 700; }
+.tangliang-layers-count { margin: 0 8px 0 2px; }
+.legend-ext-swatch.ext-tangliang { border-color: #3d5a80; background: #c9d8ec; }
 /* 検索結果の出典タグ */
 .search-ext-tag {
   flex: 0 0 auto;
@@ -1015,7 +1052,7 @@ html, body {
   white-space: normal;
   overflow-wrap: anywhere;
 }
-.legend-ext .legend-ext-row { white-space: nowrap; }
+.legend-ext .legend-ext-row { white-space: normal; overflow-wrap: anywhere; }
 .legend-ext .legend-ext-note { white-space: normal; }
 .legend-ext .legend-heading { font-size: 10.5px; color: #1f4f4b; }
 .legend-ext-row { display: flex; align-items: center; gap: 5px; }

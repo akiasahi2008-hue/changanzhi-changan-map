@@ -52,7 +52,7 @@ PLACES_GENERATOR = ROOT / "scripts" / "generate_places.py"
 PLACES_SPEC_FILES = ["vol7.json", "vol8.json", "vol9.json", "vol10.json", "areas.json", "unplaced.json"]
 SOURCE_DIR = ROOT.parent / "原文"
 ALLOWED_KINDS = ["宮殿", "官署", "寺", "観", "邸宅", "市場", "祠廟", "池園", "門", "橋", "その他"]
-RUNTIME_FILES = ["fang.json", "areas.json", "places.json", "streets.json", "water.json", "beili.json", "external_sources.json", "ruibian.json"]
+RUNTIME_FILES = ["fang.json", "areas.json", "places.json", "streets.json", "water.json", "beili.json", "external_sources.json", "ruibian.json", "tangliangjing.json"]
 # Issue #6: 北里（三曲）レイヤー（『北里志』由来・別レイヤー）
 EXPECTED_BEILI_ZONES = [
     # (id, name, grade, confidence)
@@ -223,6 +223,89 @@ EXPECTED_RUIBIAN_UNLISTED_CATS = {
 }
 EXPECTED_RUIBIAN_UNLISTED_ENTRIES = 694
 EXPECTED_RUIBIAN_UNLISTED_FANGS = 29
+
+# Issue #9: 既存施設・坊カードへの『唐兩京城坊考』出典（清の考証書・二次編纂。新規マーカーなし）
+TANGLIANG_JSON = ROOT / "data" / "tangliangjing.json"
+TANGLIANG_SPEC = ROOT / "data" / "tangliangjing_spec.json"
+TANGLIANG_GENERATOR = ROOT / "scripts" / "generate_tangliangjing.py"
+TANGLIANG_ROOT = ROOT.parent.parent / "唐兩京城坊考"
+TANGLIANG_SOURCE_TABLE = TANGLIANG_ROOT / "原文" / "行対応表.json"
+TANGLIANG_TRANSLATION_JSON = TANGLIANG_ROOT / "和訳" / "唐兩京城坊考_和訳.json"
+TANGLIANG_GIS_JSON = TANGLIANG_ROOT / "解説" / "GIS対応表_長安.json"
+TANGLIANG_TRANSLATION_BASE = "../../唐兩京城坊考/index.html"
+TANGLIANG_SOURCE_LAYERS = ("徐松原文", "張穆校補", "程鴻詔校補記")
+TANGLIANG_CITE_KINDS = ("対応記載",)
+EXPECTED_TANGLIANG_ITEMS = 592
+EXPECTED_TANGLIANG_BY_KIND = {"place": 486, "fang": 106}
+EXPECTED_TANGLIANG_BY_STATUS = {"対応": 567, "推定同定（要確認）": 25}
+EXPECTED_TANGLIANG_CITATIONS = 1112
+EXPECTED_TANGLIANG_BY_SOURCE_LAYER = {"徐松原文": 715, "張穆校補": 397, "程鴻詔校補記": 0}
+EXPECTED_TANGLIANG_BY_SOURCE_LAYER_PLACE = {"徐松原文": 609, "張穆校補": 397, "程鴻詔校補記": 0}
+EXPECTED_TANGLIANG_BY_SOURCE_LAYER_FANG = {"徐松原文": 106, "張穆校補": 0, "程鴻詔校補記": 0}
+EXPECTED_TANGLIANG_UNLISTED_PLACES = 842
+EXPECTED_TANGLIANG_UNLISTED_FANGS = 2
+EXPECTED_TANGLIANG_UNLISTED_CATS = {"邸宅官署": 787, "寺観": 55}
+EXPECTED_TANGLIANG_GIS_FANG = {"対応": 101, "推定同定": 5, "未収録": 2}
+EXPECTED_TANGLIANG_GIS_PLACE = {"対応": 594, "推定同定": 20, "未収録": 842}
+EXPECTED_TANGLIANG_EST_IDS = ["fang-031", "fang-035", "fang-063", "fang-068", "fang-075", "place-0177", "place-0184", "place-0201", "place-0247", "place-0284", "place-0295", "place-0317", "place-0320", "place-0335", "place-0379", "place-0381", "place-0386", "place-0420", "place-0448", "place-0478", "place-0503", "place-0512", "place-0582", "place-0653", "place-0690"]
+# GIS対応表の行が「推定同定」のみの対象（上記25件のうち、対応行と推定同定行が混在する3件を除いた22件）
+EXPECTED_TANGLIANG_EST_ONLY_IDS = ["fang-031", "fang-035", "fang-063", "fang-068", "fang-075", "place-0177", "place-0184", "place-0201", "place-0247", "place-0284", "place-0295", "place-0317", "place-0320", "place-0335", "place-0379", "place-0386", "place-0448", "place-0478", "place-0503", "place-0512", "place-0582", "place-0690"]
+# GIS対応表で対応行と推定同定行の両方がある施設（注記つき一致を伴うため対応に含める）
+EXPECTED_TANGLIANG_BOTH_STATUS_IDS = ["place-0381", "place-0420", "place-0653"]
+EXPECTED_TANGLIANG_PLACE_IDS = {
+    "place-0001", "place-0002", "place-0003", "place-0004", "place-0005", "place-0006", "place-0008", "place-0009", "place-0010", "place-0011", "place-0012", "place-0013",
+    "place-0014", "place-0015", "place-0016", "place-0017", "place-0018", "place-0019", "place-0020", "place-0021", "place-0022", "place-0023", "place-0024", "place-0025",
+    "place-0026", "place-0027", "place-0028", "place-0029", "place-0030", "place-0031", "place-0032", "place-0033", "place-0034", "place-0035", "place-0037", "place-0038",
+    "place-0039", "place-0040", "place-0041", "place-0042", "place-0043", "place-0045", "place-0047", "place-0048", "place-0049", "place-0050", "place-0051", "place-0052",
+    "place-0053", "place-0054", "place-0055", "place-0057", "place-0058", "place-0059", "place-0060", "place-0061", "place-0064", "place-0065", "place-0066", "place-0067",
+    "place-0068", "place-0069", "place-0070", "place-0071", "place-0072", "place-0073", "place-0074", "place-0075", "place-0076", "place-0077", "place-0078", "place-0079",
+    "place-0080", "place-0081", "place-0082", "place-0083", "place-0084", "place-0085", "place-0086", "place-0087", "place-0088", "place-0089", "place-0090", "place-0091",
+    "place-0092", "place-0093", "place-0094", "place-0095", "place-0096", "place-0097", "place-0098", "place-0099", "place-0101", "place-0102", "place-0103", "place-0104",
+    "place-0105", "place-0106", "place-0108", "place-0109", "place-0111", "place-0112", "place-0113", "place-0114", "place-0115", "place-0116", "place-0117", "place-0118",
+    "place-0119", "place-0120", "place-0121", "place-0122", "place-0123", "place-0124", "place-0125", "place-0126", "place-0127", "place-0128", "place-0133", "place-0134",
+    "place-0135", "place-0136", "place-0140", "place-0143", "place-0145", "place-0149", "place-0152", "place-0154", "place-0156", "place-0157", "place-0158", "place-0159",
+    "place-0161", "place-0164", "place-0167", "place-0169", "place-0172", "place-0175", "place-0177", "place-0179", "place-0180", "place-0183", "place-0184", "place-0185",
+    "place-0189", "place-0192", "place-0193", "place-0194", "place-0195", "place-0196", "place-0198", "place-0201", "place-0203", "place-0204", "place-0205", "place-0209",
+    "place-0210", "place-0211", "place-0213", "place-0215", "place-0219", "place-0221", "place-0222", "place-0223", "place-0224", "place-0226", "place-0227", "place-0228",
+    "place-0229", "place-0234", "place-0235", "place-0236", "place-0240", "place-0242", "place-0243", "place-0246", "place-0247", "place-0248", "place-0249", "place-0250",
+    "place-0253", "place-0256", "place-0257", "place-0259", "place-0261", "place-0262", "place-0263", "place-0266", "place-0267", "place-0270", "place-0271", "place-0273",
+    "place-0275", "place-0277", "place-0278", "place-0279", "place-0281", "place-0282", "place-0283", "place-0284", "place-0285", "place-0288", "place-0290", "place-0291",
+    "place-0295", "place-0301", "place-0302", "place-0303", "place-0305", "place-0306", "place-0307", "place-0308", "place-0309", "place-0311", "place-0314", "place-0315",
+    "place-0316", "place-0317", "place-0318", "place-0320", "place-0321", "place-0323", "place-0324", "place-0326", "place-0328", "place-0329", "place-0331", "place-0333",
+    "place-0335", "place-0336", "place-0338", "place-0339", "place-0340", "place-0341", "place-0342", "place-0346", "place-0348", "place-0349", "place-0350", "place-0351",
+    "place-0352", "place-0353", "place-0354", "place-0355", "place-0357", "place-0359", "place-0361", "place-0362", "place-0367", "place-0368", "place-0370", "place-0371",
+    "place-0372", "place-0377", "place-0378", "place-0379", "place-0381", "place-0382", "place-0384", "place-0386", "place-0387", "place-0388", "place-0389", "place-0390",
+    "place-0392", "place-0393", "place-0394", "place-0395", "place-0396", "place-0397", "place-0399", "place-0400", "place-0402", "place-0403", "place-0404", "place-0405",
+    "place-0406", "place-0410", "place-0411", "place-0413", "place-0414", "place-0416", "place-0417", "place-0418", "place-0419", "place-0420", "place-0421", "place-0422",
+    "place-0423", "place-0426", "place-0428", "place-0429", "place-0430", "place-0431", "place-0432", "place-0434", "place-0435", "place-0436", "place-0437", "place-0438",
+    "place-0439", "place-0440", "place-0441", "place-0442", "place-0443", "place-0444", "place-0445", "place-0446", "place-0447", "place-0448", "place-0450", "place-0452",
+    "place-0453", "place-0456", "place-0457", "place-0458", "place-0459", "place-0460", "place-0463", "place-0464", "place-0465", "place-0466", "place-0467", "place-0470",
+    "place-0472", "place-0473", "place-0474", "place-0476", "place-0477", "place-0478", "place-0480", "place-0481", "place-0482", "place-0484", "place-0485", "place-0486",
+    "place-0487", "place-0488", "place-0489", "place-0490", "place-0492", "place-0493", "place-0495", "place-0496", "place-0500", "place-0501", "place-0503", "place-0504",
+    "place-0505", "place-0506", "place-0507", "place-0510", "place-0512", "place-0514", "place-0516", "place-0519", "place-0521", "place-0522", "place-0524", "place-0525",
+    "place-0526", "place-0527", "place-0528", "place-0530", "place-0531", "place-0532", "place-0534", "place-0535", "place-0536", "place-0538", "place-0539", "place-0540",
+    "place-0541", "place-0543", "place-0545", "place-0546", "place-0547", "place-0548", "place-0550", "place-0551", "place-0554", "place-0555", "place-0556", "place-0557",
+    "place-0559", "place-0560", "place-0561", "place-0563", "place-0565", "place-0566", "place-0567", "place-0568", "place-0570", "place-0571", "place-0572", "place-0573",
+    "place-0578", "place-0580", "place-0581", "place-0582", "place-0583", "place-0584", "place-0585", "place-0586", "place-0587", "place-0591", "place-0592", "place-0593",
+    "place-0594", "place-0595", "place-0598", "place-0599", "place-0601", "place-0602", "place-0603", "place-0604", "place-0607", "place-0608", "place-0612", "place-0613",
+    "place-0614", "place-0615", "place-0616", "place-0617", "place-0619", "place-0620", "place-0621", "place-0622", "place-0623", "place-0624", "place-0625", "place-0626",
+    "place-0627", "place-0628", "place-0629", "place-0630", "place-0633", "place-0635", "place-0638", "place-0639", "place-0641", "place-0642", "place-0643", "place-0644",
+    "place-0645", "place-0647", "place-0650", "place-0651", "place-0653", "place-0654", "place-0656", "place-0658", "place-0659", "place-0660", "place-0663", "place-0664",
+    "place-0665", "place-0666", "place-0668", "place-0670", "place-0671", "place-0672", "place-0673", "place-0675", "place-0676", "place-0677", "place-0678", "place-0679",
+    "place-0680", "place-0681", "place-0682", "place-0684", "place-0685", "place-0686", "place-0687", "place-0688", "place-0689", "place-0690", "place-0691", "place-0692",
+    "place-0693", "place-0694", "place-0695", "place-0696", "place-0697", "place-0698",
+}
+EXPECTED_TANGLIANG_FANG_IDS = {
+    "fang-001", "fang-002", "fang-003", "fang-004", "fang-005", "fang-006", "fang-007", "fang-008", "fang-009", "fang-010", "fang-011", "fang-012",
+    "fang-013", "fang-014", "fang-015", "fang-016", "fang-017", "fang-018", "fang-019", "fang-020", "fang-021", "fang-022", "fang-023", "fang-024",
+    "fang-025", "fang-026", "fang-027", "fang-028", "fang-030", "fang-031", "fang-032", "fang-033", "fang-034", "fang-035", "fang-036", "fang-037",
+    "fang-038", "fang-039", "fang-040", "fang-041", "fang-042", "fang-043", "fang-044", "fang-045", "fang-046", "fang-047", "fang-048", "fang-049",
+    "fang-050", "fang-051", "fang-052", "fang-053", "fang-054", "fang-057", "fang-058", "fang-059", "fang-060", "fang-061", "fang-062", "fang-063",
+    "fang-064", "fang-065", "fang-066", "fang-067", "fang-068", "fang-069", "fang-070", "fang-071", "fang-072", "fang-073", "fang-074", "fang-075",
+    "fang-076", "fang-077", "fang-078", "fang-079", "fang-080", "fang-081", "fang-082", "fang-083", "fang-084", "fang-085", "fang-086", "fang-087",
+    "fang-088", "fang-089", "fang-090", "fang-091", "fang-092", "fang-093", "fang-094", "fang-095", "fang-096", "fang-097", "fang-098", "fang-099",
+    "fang-100", "fang-101", "fang-102", "fang-103", "fang-104", "fang-105", "fang-106", "fang-107", "fang-108", "fang-109",
+}
 
 EPS = 1e-6
 OUTER_MARGIN = 800.0
@@ -2287,6 +2370,283 @@ def check_ruibian(v: Validator, fang: dict, places_doc: dict) -> None:
     v.end()
 
 
+def check_tangliangjing(v: Validator, fang: dict, places_doc: dict) -> None:
+    """Issue #9: 既存施設・坊カードへの『唐兩京城坊考』出典追加（清の考証書・二次編纂。新規マーカーなし）。"""
+    v.begin("Issue #9 『唐兩京城坊考』出典: 生成スクリプト・スキーマ・件数（592件）・新規マーカーなし")
+    for path in (TANGLIANG_JSON, TANGLIANG_SPEC, TANGLIANG_GENERATOR):
+        if not path.exists():
+            v.err(f"必要なファイルがない: {path.relative_to(ROOT)}")
+    for path in (TANGLIANG_SOURCE_TABLE, TANGLIANG_TRANSLATION_JSON, TANGLIANG_GIS_JSON):
+        if not path.exists():
+            v.err(f"参照元がない: {path}")
+    doc = load_json(TANGLIANG_JSON) if TANGLIANG_JSON.exists() else None
+    spec = load_json(TANGLIANG_SPEC) if TANGLIANG_SPEC.exists() else None
+    if not isinstance(doc, dict) or not isinstance(spec, dict):
+        v.err("tangliangjing.json または tangliangjing_spec.json が読み込めない")
+        v.end()
+        return
+    place_by_id = {p["id"]: p for p in places_doc.get("places", [])}
+    fang_by_id = {f["id"]: f for f in fang.get("fangs", [])}
+    src_by_id = {r["line_id"]: r for r in load_json(TANGLIANG_SOURCE_TABLE)["rows"]} if TANGLIANG_SOURCE_TABLE.exists() else {}
+    trans_by_id = {r["line_id"]: r for r in load_json(TANGLIANG_TRANSLATION_JSON)["rows"]} if TANGLIANG_TRANSLATION_JSON.exists() else {}
+
+    if TANGLIANG_GENERATOR.exists():
+        gen_src = TANGLIANG_GENERATOR.read_text(encoding="utf-8")
+        for needle in ("tangliangjing_spec.json", "tangliangjing.json", "自動生成・手編集禁止", "唐兩京城坊考", "translation_base",
+                       "行対応表.json", "和訳", "推定同定（要確認）", "source_layer", "徐松原文", "張穆校補", "程鴻詔校補記"):
+            if needle not in gen_src:
+                v.err(f"scripts/generate_tangliangjing.py に {needle!r} がない")
+    if not str(doc.get("_generated", "")).startswith("自動生成・手編集禁止"):
+        v.err("tangliangjing.json に自動生成・手編集禁止の注記がない")
+    if not isinstance(doc.get("_note"), str) or "新規マーカー" not in doc.get("_note", ""):
+        v.err("tangliangjing.json の _note に新規マーカーなしの説明がない")
+    if "清代" not in doc.get("_note", "") or "二次編纂" not in doc.get("_note", ""):
+        v.err("tangliangjing.json の _note に清代の考証書・二次編纂の説明がない")
+    src = doc.get("source", {})
+    if (src.get("name") != "唐兩京城坊考" or src.get("translation_base") != TANGLIANG_TRANSLATION_BASE
+            or "徐松" not in str(src.get("author", "")) or "程鴻詔" not in str(src.get("author", ""))
+            or src.get("source_layers") != list(TANGLIANG_SOURCE_LAYERS)):
+        v.err(f"tangliangjing.json source が 唐兩京城坊考 / 徐松（張穆校補・程鴻詔校補記）/ {TANGLIANG_TRANSLATION_BASE} / {TANGLIANG_SOURCE_LAYERS!r} でない: {src!r}")
+    items = doc.get("items")
+    if not isinstance(items, list):
+        v.err("tangliangjing.json items がリストでない")
+        items = []
+    counts = doc.get("counts", {})
+    if counts.get("items") != EXPECTED_TANGLIANG_ITEMS or counts.get("items") != len(items):
+        v.err(f"tangliangjing 件数が {EXPECTED_TANGLIANG_ITEMS} / 実数 {len(items)} でない: {counts.get('items')!r}")
+    if counts.get("by_kind") != EXPECTED_TANGLIANG_BY_KIND:
+        v.err(f"tangliangjing by_kind が不一致: {counts.get('by_kind')!r}")
+    if counts.get("by_status") != EXPECTED_TANGLIANG_BY_STATUS:
+        v.err(f"tangliangjing by_status が不一致: {counts.get('by_status')!r}")
+    if counts.get("by_source_layer") != EXPECTED_TANGLIANG_BY_SOURCE_LAYER:
+        v.err(f"tangliangjing by_source_layer が不一致: {counts.get('by_source_layer')!r}")
+    if counts.get("by_source_layer_place") != EXPECTED_TANGLIANG_BY_SOURCE_LAYER_PLACE or counts.get("by_source_layer_fang") != EXPECTED_TANGLIANG_BY_SOURCE_LAYER_FANG:
+        v.err(f"tangliangjing by_source_layer_place/fang が不一致: {counts.get('by_source_layer_place')!r} / {counts.get('by_source_layer_fang')!r}")
+    if counts.get("unlisted_places") != EXPECTED_TANGLIANG_UNLISTED_PLACES or counts.get("unlisted_fangs") != EXPECTED_TANGLIANG_UNLISTED_FANGS:
+        v.err(f"tangliangjing 未収録件数が不一致: places={counts.get('unlisted_places')!r} fangs={counts.get('unlisted_fangs')!r}")
+    cite_total = sum(len(i.get("citations", [])) for i in items if isinstance(i, dict))
+    if counts.get("citations") != EXPECTED_TANGLIANG_CITATIONS or cite_total != EXPECTED_TANGLIANG_CITATIONS:
+        v.err(f"tangliangjing 原文句数が {EXPECTED_TANGLIANG_CITATIONS} でない: counts={counts.get('citations')!r} 実数={cite_total}")
+    seen = set()
+    place_ids, fang_ids = set(), set()
+    est_ids = set()
+    for it in items:
+        gid = it.get("gis_id")
+        k = it.get("target_kind")
+        if gid in seen:
+            v.err(f"tangliangjing gis_id 重複: {gid}")
+        seen.add(gid)
+        if k == "place":
+            place_ids.add(gid)
+            if gid not in place_by_id:
+                v.err(f"tangliangjing place {gid} が places.json にない")
+            elif place_by_id[gid].get("name") != it.get("target_name"):
+                v.err(f"tangliangjing {gid}: target_name が places.json と不一致: {it.get('target_name')!r} != {place_by_id[gid].get('name')!r}")
+        elif k == "fang":
+            fang_ids.add(gid)
+            if gid not in fang_by_id:
+                v.err(f"tangliangjing fang {gid} が fang.json にない")
+            elif fang_by_id[gid].get("name") != it.get("target_name"):
+                v.err(f"tangliangjing {gid}: target_name が fang.json と不一致: {it.get('target_name')!r} != {fang_by_id[gid].get('name')!r}")
+        else:
+            v.err(f"tangliangjing {gid}: target_kind が不正: {k!r}")
+        if it.get("status") == "推定同定（要確認）":
+            est_ids.add(gid)
+    if place_ids != EXPECTED_TANGLIANG_PLACE_IDS:
+        v.err(f"tangliangjing 施設 place_id が確定リストと不一致: missing={sorted(EXPECTED_TANGLIANG_PLACE_IDS - place_ids)} extra={sorted(place_ids - EXPECTED_TANGLIANG_PLACE_IDS)}")
+    if fang_ids != EXPECTED_TANGLIANG_FANG_IDS:
+        v.err(f"tangliangjing 坊 fang_id が確定リストと不一致: missing={sorted(EXPECTED_TANGLIANG_FANG_IDS - fang_ids)} extra={sorted(fang_ids - EXPECTED_TANGLIANG_FANG_IDS)}")
+    if set(EXPECTED_TANGLIANG_EST_IDS) - set(EXPECTED_TANGLIANG_BOTH_STATUS_IDS) != set(EXPECTED_TANGLIANG_EST_ONLY_IDS):
+        v.err("EXPECTED_TANGLIANG_EST_ONLY_IDS が EST_IDS - BOTH_STATUS_IDS と一致しない")
+    if est_ids != set(EXPECTED_TANGLIANG_EST_IDS):
+        v.err(f"tangliangjing 推定同定（要確認）の gis_id が確定リストと不一致: {sorted(est_ids)!r} != {sorted(EXPECTED_TANGLIANG_EST_IDS)!r}")
+    # 新規マーカーなし: 施設700件・坊109・北里31名・既存の外部出典82施設・類編147件の不変
+    if len(places_doc.get("places", [])) != EXPECTED_PLACES_TOTAL:
+        v.err(f"places.json の施設数が {EXPECTED_PLACES_TOTAL} でない（新規マーカー禁止）: {len(places_doc.get('places', []))}")
+    if len(fang.get("fangs", [])) != EXPECTED_TOTAL:
+        v.err(f"fang.json の坊数が {EXPECTED_TOTAL} でない（新規マーカー禁止）: {len(fang.get('fangs', []))}")
+    if BEILI_JSON.exists():
+        bc = load_json(BEILI_JSON).get("counts", {})
+        if bc.get("persons") != 31 or bc.get("zones") != 3:
+            v.err(f"beili.json の人物/区画数が変わっている（新規マーカー禁止）: {bc.get('persons')}/{bc.get('zones')}")
+    if EXTERNAL_JSON.exists():
+        xc = load_json(EXTERNAL_JSON).get("counts", {})
+        if xc.get("places_total") != EXPECTED_EXTERNAL_PLACES:
+            v.err(f"external_sources.json の施設数が変わっている: {xc.get('places_total')!r}")
+    if RUIBIAN_JSON.exists():
+        rcd = load_json(RUIBIAN_JSON).get("counts", {})
+        if rcd.get("items") != EXPECTED_RUIBIAN_ITEMS:
+            v.err(f"ruibian.json の件数が変わっている: {rcd.get('items')!r}")
+    v.end()
+
+    # 2) GIS対応表との一致（施設 対応594・推定同定20、坊 対応101・推定同定5）・推定同定は「と見られる／要確認」・source_layer
+    v.begin("Issue #9 『唐兩京城坊考』出典: GIS対応表_長安.json との一致（施設 対応594・推定同定20／坊 対応101・推定同定5）・推定同定は「と見られる／要確認」・source_layer（徐松原文／張穆校補／程鴻詔校補記）")
+    gis_targets: dict[str, str] = {}
+    gis_fang = {"対応": 0, "推定同定": 0, "未収録": 0}
+    gis_place = {"対応": 0, "推定同定": 0, "未収録": 0}
+    gis_unlisted_cats: dict[str, int] = {}
+    if TANGLIANG_GIS_JSON.exists():
+        gd = load_json(TANGLIANG_GIS_JSON)
+        for key, kind, cnt in (("fang_matches", "fang", gis_fang), ("place_matches", "place", gis_place)):
+            for e in gd.get(key, []):
+                st = e.get("status")
+                if st not in cnt:
+                    v.err(f"tangliangjing GIS対応表 {key}: 未知の status {st!r}")
+                    continue
+                cnt[st] += 1
+                if st in ("対応", "推定同定"):
+                    gid0 = e.get("gis_id") or ""
+                    if st == "推定同定":
+                        gis_targets[gid0] = "推定同定（要確認）"   # 推定同定行があれば要確認（混在施設も要確認を優先）
+                    else:
+                        gis_targets.setdefault(gid0, "対応")
+                elif kind == "place":
+                    cat = e.get("category") or "(none)"
+                    gis_unlisted_cats[cat] = gis_unlisted_cats.get(cat, 0) + 1
+        if gis_fang != EXPECTED_TANGLIANG_GIS_FANG or gis_place != EXPECTED_TANGLIANG_GIS_PLACE:
+            v.err(f"GIS対応表_長安.json の件数が確定値と不一致: fang={gis_fang!r} place={gis_place!r}")
+        if set(gis_targets) != set(seen):
+            v.err(f"tangliangjing の対象が GIS対応表の対応・推定同定と一致しない: missing={sorted(set(gis_targets) - set(seen))} extra={sorted(set(seen) - set(gis_targets))}")
+        if gis_unlisted_cats != EXPECTED_TANGLIANG_UNLISTED_CATS:
+            v.err(f"GIS未収録の分類 {gis_unlisted_cats!r} が確定値 {EXPECTED_TANGLIANG_UNLISTED_CATS!r} と不一致")
+        if sum(gis_unlisted_cats.values()) != EXPECTED_TANGLIANG_UNLISTED_PLACES:
+            v.err(f"GIS未収録の施設数が {EXPECTED_TANGLIANG_UNLISTED_PLACES} でない: {sum(gis_unlisted_cats.values())}")
+    layer_counts = {k: 0 for k in TANGLIANG_SOURCE_LAYERS}
+    est_est = 0
+    for it in items:
+        gid = it.get("gis_id")
+        st = it.get("status")
+        gst = gis_targets.get(gid)
+        # 施設は対応行と推定同定行が混在しうる（3件）ため、混在施設は推定同定（要確認）を優先する
+        want = st
+        if gst != st:
+            if gid in EXPECTED_TANGLIANG_BOTH_STATUS_IDS and st == "推定同定（要確認）":
+                want = gst
+            else:
+                v.err(f"tangliangjing {gid}: status {st!r} が GIS対応表の {gst!r} と整合しない")
+        del want
+        rel = it.get("relation", "")
+        if st == "推定同定（要確認）":
+            est_est += 1
+            for kw in ("要確認", "と見られる", "対応すると見られる"):
+                if kw not in rel:
+                    v.err(f"tangliangjing {gid}: 推定同定の relation に「{kw}」がない")
+            if "推定同定・要確認" not in rel:
+                v.err(f"tangliangjing {gid}: 推定同定の relation に「推定同定・要確認」の注記がない")
+        elif st != "対応":
+            v.err(f"tangliangjing {gid}: 未知の status {st!r}")
+        cites = it.get("citations") or []
+        if not cites:
+            v.err(f"tangliangjing {gid}: citations が空")
+        layers = sorted({c.get("source_layer") for c in cites})
+        if it.get("source_layers") != layers:
+            v.err(f"tangliangjing {gid}: source_layers {it.get('source_layers')!r} が citations の source_layer {layers!r} と不一致")
+        for c in cites:
+            if c.get("source_layer") not in TANGLIANG_SOURCE_LAYERS:
+                v.err(f"tangliangjing {gid}: source_layer が不正: {c.get('source_layer')!r}")
+            else:
+                layer_counts[c["source_layer"]] += 1
+        if not str(it.get("entry_name", "")).strip():
+            v.err(f"tangliangjing {gid}: entry_name が空")
+        if not str(rel).strip():
+            v.err(f"tangliangjing {gid}: relation が空")
+    if layer_counts != EXPECTED_TANGLIANG_BY_SOURCE_LAYER:
+        v.err(f"tangliangjing citation の source_layer 内訳が確定値 {EXPECTED_TANGLIANG_BY_SOURCE_LAYER!r} と不一致: {layer_counts!r}")
+    if est_est != EXPECTED_TANGLIANG_BY_STATUS["推定同定（要確認）"]:
+        v.err(f"tangliangjing 推定同定件数が {EXPECTED_TANGLIANG_BY_STATUS['推定同定（要確認）']} でない: {est_est}")
+    v.end()
+
+    # 3) 原文句の照合・和訳行アンカー・source_layer（行対応表と和訳JSON）
+    v.begin("Issue #9 『唐兩京城坊考』出典: 全原文句の原文・和訳JSON照合と和訳行アンカー #L####・source_layer 一致")
+    cite_ok = cite_total = 0
+    layer_seen = {k: 0 for k in TANGLIANG_SOURCE_LAYERS}
+    for it in items:
+        gid = it.get("gis_id")
+        for j, c in enumerate(it.get("citations") or []):
+            cite_total += 1
+            lid = c.get("line_id")
+            q = c.get("source_text") or ""
+            src = src_by_id.get(lid)
+            trans = trans_by_id.get(lid)
+            if src is None or trans is None:
+                v.err(f"tangliangjing {gid}:{j + 1}: 行ID {lid!r} が唐兩京城坊考の行対応表/和訳JSONにない")
+                continue
+            ok = True
+            if not q or q not in src["text"]:
+                v.err(f"tangliangjing {gid}:{j + 1}: source_text が {lid} の原文に含まれない: {q!r}")
+                ok = False
+            if not q or q not in (trans.get("original") or ""):
+                v.err(f"tangliangjing {gid}:{j + 1}: source_text が和訳JSONの {lid} 原文に含まれない: {q!r}")
+                ok = False
+            if c.get("translation_url") != f"{TANGLIANG_TRANSLATION_BASE}#{lid}":
+                v.err(f"tangliangjing {gid}:{j + 1}: translation_url が {TANGLIANG_TRANSLATION_BASE}#{lid} でない: {c.get('translation_url')!r}")
+                ok = False
+            if not (isinstance(lid, str) and re.fullmatch(r"L\d{4}", lid)) or c.get("line") != int(lid[1:]):
+                v.err(f"tangliangjing {gid}:{j + 1}: line が行IDと不一致: {c.get('line')!r} != {lid!r}")
+                ok = False
+            if c.get("volume") != (src.get("volume") or ""):
+                v.err(f"tangliangjing {gid}:{j + 1}: volume が行対応表と不一致: {c.get('volume')!r} != {src.get('volume')!r}")
+                ok = False
+            if c.get("source_layer") != (src.get("source_layer") or "") or trans.get("source_layer") != (src.get("source_layer") or ""):
+                v.err(f"tangliangjing {gid}:{j + 1}: source_layer が行対応表/和訳JSONと不一致: {c.get('source_layer')!r} != {src.get('source_layer')!r} / {trans.get('source_layer')!r}")
+                ok = False
+            if c.get("kind") not in TANGLIANG_CITE_KINDS:
+                v.err(f"tangliangjing {gid}:{j + 1}: kind が不正: {c.get('kind')!r}")
+                ok = False
+            if c.get("source_layer") in layer_seen:
+                layer_seen[c["source_layer"]] += 1
+            if ok:
+                cite_ok += 1
+        lines_txt = it.get("lines") or ""
+        cids = [c.get("line_id") for c in (it.get("citations") or []) if c.get("line_id")]
+        if not lines_txt or not cids:
+            v.err(f"tangliangjing {gid}: lines/citations が空")
+        elif len(cids) == 1:
+            if lines_txt != cids[0]:
+                v.err(f"tangliangjing {gid}: lines {lines_txt!r} が citation {cids[0]!r} と一致しない")
+        else:
+            m = re.fullmatch(r"(L\d{4})〜(L\d{4})（(\d+)行）(（複数巻）)?", lines_txt)
+            if not m:
+                v.err(f"tangliangjing {gid}: lines {lines_txt!r} が範囲表記でない")
+            else:
+                s_ids = sorted(cids, key=lambda x: int(x[1:]))
+                if (int(m.group(1)[1:]), int(m.group(2)[1:]), int(m.group(3))) != (int(s_ids[0][1:]), int(s_ids[-1][1:]), len(cids)):
+                    v.err(f"tangliangjing {gid}: lines {lines_txt!r} が citations {s_ids[0]}〜{s_ids[-1]}（{len(cids)}行）と不一致")
+                if (len(it.get("volumes") or []) > 1) != bool(m.group(4)):
+                    v.err(f"tangliangjing {gid}: lines の複数巻表記が volumes {it.get('volumes')!r} と不一致")
+    if cite_total != EXPECTED_TANGLIANG_CITATIONS:
+        v.err(f"tangliangjing の照合対象 citation 数 {cite_total} != {EXPECTED_TANGLIANG_CITATIONS}")
+    if cite_ok != cite_total:
+        v.err(f"tangliangjing の原文句照合が全件 OK でない: {cite_ok}/{cite_total}")
+    if layer_seen != EXPECTED_TANGLIANG_BY_SOURCE_LAYER:
+        v.err(f"tangliangjing 照合後の source_layer 内訳が一致しない: {layer_seen!r}")
+    v.end()
+
+    # 4) 仕様と生成物の一致
+    v.begin("Issue #9 data/tangliangjing_spec.json と data/tangliangjing.json の一致（仕様・生成物）")
+    sitems = spec.get("items")
+    if not isinstance(sitems, list):
+        v.err("tangliangjing_spec.json の items がリストでない")
+        sitems = []
+    if len(sitems) != len(items):
+        v.err(f"tangliangjing items 件数が仕様 {len(sitems)} / 生成 {len(items)} で不一致")
+    else:
+        for i, (si, gi) in enumerate(zip(sitems, items)):
+            for key in ("gis_id", "target_kind", "target_name", "status", "entry_name", "lines"):
+                if si.get(key) != gi.get(key):
+                    v.err(f"tangliangjing items[{i}] {si.get('gis_id')}: {key} が仕様と不一致")
+            sc = si.get("citations") or []
+            gc = gi.get("citations") or []
+            if len(sc) != len(gc):
+                v.err(f"tangliangjing items[{i}] {si.get('gis_id')}: citation 件数が仕様 {len(sc)} / 生成 {len(gc)} で不一致")
+            else:
+                for j, (a, b) in enumerate(zip(sc, gc)):
+                    if a.get("anchor") != b.get("line_id") or a.get("quote") != b.get("source_text") or a.get("kind") != b.get("kind"):
+                        v.err(f"tangliangjing items[{i}] {si.get('gis_id')}: citation[{j}] が仕様と不一致")
+    v.end()
+
+
+
 def check_public_data(v: Validator) -> None:
     v.begin("T3-3 公開用データ: js/public_data/ の8ファイルが data/ とバイト一致・余分なし")
     if not PUBLIC_DATA_DIR.is_dir():
@@ -2790,7 +3150,7 @@ def main() -> int:
         sys.stdout.reconfigure(encoding="utf-8")
     print("=== scripts/validate.py — 唐長安ミクロGIS Phase 3 + Issue #5 外郭城門 + Issue #6 北里（三曲） + Issue #7 寺塔記・両京新記出典 + Issue #8 類編長安志出典 ===")
     v = Validator()
-    for path in (FANG_JSON, FANG_SOURCE_JSON, AREAS_JSON, PLACES_JSON, STREETS_JSON, WATER_JSON, BEILI_JSON, EXTERNAL_JSON, RUIBIAN_JSON):
+    for path in (FANG_JSON, FANG_SOURCE_JSON, AREAS_JSON, PLACES_JSON, STREETS_JSON, WATER_JSON, BEILI_JSON, EXTERNAL_JSON, RUIBIAN_JSON, TANGLIANG_JSON):
         if not path.exists():
             print(f"ERROR: 必要なファイルがない: {path}")
             return 1
@@ -2809,6 +3169,7 @@ def main() -> int:
     check_beili(v, fang, places_doc)
     check_external_sources(v, places_doc)
     check_ruibian(v, fang, places_doc)
+    check_tangliangjing(v, fang, places_doc)
     check_public_data(v)
     check_ui_wiring(v)
     check_pages(v)

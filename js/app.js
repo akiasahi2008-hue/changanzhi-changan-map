@@ -1,5 +1,5 @@
-/* 唐長安ミクロGIS — Phase 3 + Issue #5 外郭城門 + Issue #6 北里（三曲）レイヤー + Issue #7 『寺塔記』『両京新記』出典
- * データは js/public_data/ の fang.json・areas.json・places.json・streets.json・water.json・beili.json・external_sources.json・ruibian.json を fetch して描画する。
+/* 唐長安ミクロGIS — Phase 3 + Issue #5 外郭城門 + Issue #6 北里（三曲）レイヤー + Issue #7 『寺塔記』『両京新記』出典 + Issue #8 『類編長安志』出典 + Issue #9 『唐兩京城坊考』出典
+ * データは js/public_data/ の fang.json・areas.json・places.json・streets.json・water.json・beili.json・external_sources.json・ruibian.json・tangliangjing.json を fetch して描画する。
  * 座標は朱雀門を原点とする城内ローカル座標（メートル、x東・y南）をそのまま SVG viewBox に使う。
  * 施設マーカーは坊/区域の矩形と rx/ry から絶対座標を計算し、拡大に応じて間引く。
  * 外郭城門（area-outer・kind=門）は間引き対象外・常時表示とし、門名ラベルを付ける。
@@ -8,6 +8,7 @@
  * 北里の区画・人物配置は原典に座標がなく模式推定（確度 中〜低）であり、『長安志』由来の施設700件とは区別して描画する。
  * 『寺塔記』『両京新記』は既存施設カードへの出典追加（Issue #7）として external_sources.json を読み、新規マーカーは置かない。
  * 『類編長安志』（元・駱天驤）は元代の考訂・増補（二次編纂）として既存施設・坊カードへの出典追加（Issue #8）で ruibian.json を使う。
+ * 『唐兩京城坊考』（清・徐松／張穆校補／程鴻詔校補記）は清代の考証書（二次編纂）として既存施設・坊カードへの出典追加（Issue #9）で tangliangjing.json を使い、引用行ごとに source_layer を別表示する。
  * 検索の字形正規化は js/search_norm.js（太平寰宇記方式を参考）を使う。
  */
 (() => {
@@ -111,6 +112,7 @@
   let beiliData = null;
   let externalSourcesData = null;
   let ruibianData = null;
+  let tangliangjingData = null;
   let fangById = new Map();
   let areaById = new Map();
   let placeById = new Map();
@@ -122,6 +124,8 @@
   let externalSourcesByPlace = new Map();
   let ruibianByPlace = new Map();
   let ruibianByFang = new Map();
+  let tangliangjingByPlace = new Map();
+  let tangliangjingByFang = new Map();
   let placesByFang = new Map();
   let placesByArea = new Map();
   let markerNodes = new Map();
@@ -317,9 +321,11 @@
   const EXT_SOURCE_META = {
     sitaji: { label: "寺塔記", cls: "ext-sitaji", mark: "塔", desc: "唐・段成式『寺塔記』（会昌廃仏前後の長安の寺を巡った壁画・塑像の記録）" },
     ryokyo: { label: "両京新記", cls: "ext-ryokyo", mark: "京", desc: "唐・韋述『両京新記』（現存・巻第三残巻。朱雀街西の坊々と西市の記録）" },
-    ruibian: { label: "類編長安志", cls: "ext-ruibian", mark: "類", desc: "元・駱天驤『類編長安志』（宋敏求『長安志』を増補・類編した元代の書。元代の考訂・増補・新説を含む二次編纂）" }
+    ruibian: { label: "類編長安志", cls: "ext-ruibian", mark: "類", desc: "元・駱天驤『類編長安志』（宋敏求『長安志』を増補・類編した元代の書。元代の考訂・増補・新説を含む二次編纂）" },
+    tangliangjing: { label: "唐兩京城坊考", cls: "ext-tangliang", mark: "坊", desc: "清・徐松『唐兩京城坊考』（長安・巻一〜四。清代の考証書で、徐松原文・張穆校補・程鴻詔校補記の3層からなる二次編纂）" }
   };
   const RUIBIAN_META = EXT_SOURCE_META.ruibian;
+  const TANGLIANG_META = EXT_SOURCE_META.tangliangjing;
 
   function extTranslationLink(citation, text = null) {
     const a = document.createElement("a");
@@ -403,6 +409,62 @@
     sec.append(htmlEl("p", "ext-relation", pc.relation));
     const cites = htmlEl("div", "beili-citations ext-citations");
     for (const c of pc.citations) cites.append(ruibianCitationNode(c));
+    sec.append(cites);
+    return sec;
+  }
+
+  // ---------- 『唐兩京城坊考』出典（Issue #9・既存の施設・坊カードへの出典追加・清代の考証書） ----------
+
+  function tangliangLayerBadge(layer) {
+    const cls = layer === "張穆校補" ? "is-zhangmu" : layer === "程鴻詔校補記" ? "is-chenghongzhao" : "is-xusong";
+    return htmlEl("span", `tangliang-layer ${cls}`, layer || "徐松原文");
+  }
+
+  function tangliangLayerShort(layer) {
+    if (layer === "張穆校補") return "張穆校補";
+    if (layer === "程鴻詔校補記") return "程鴻詔校補記";
+    return "徐松原文";
+  }
+
+  function tangliangCitationLoc(citation) {
+    const vol = citation.volume ? `${citation.volume} ` : "";
+    return `${vol}${citation.line_id}（行${citation.line}）`;
+  }
+
+  function tangliangCitationNode(citation) {
+    const wrap = htmlEl("div", `ext-cite ext-tangliang-cite layer-${citation.source_layer === "張穆校補" ? "zhangmu" : citation.source_layer === "程鴻詔校補記" ? "chenghongzhao" : "xusong"}`);
+    const head = htmlEl("div", "ext-cite-head");
+    head.append(htmlEl("span", "ext-cite-loc", tangliangCitationLoc(citation)));
+    head.append(tangliangLayerBadge(citation.source_layer));
+    head.append(extTranslationLink(citation, `和訳 ${citation.line_id} を開く`));
+    wrap.append(head);
+    wrap.append(htmlEl("blockquote", "ext-cite-quote", citation.source_text));
+    return wrap;
+  }
+
+  function tangliangSourceSection(pc) {
+    const meta = TANGLIANG_META;
+    const sec = htmlEl("section", `beili-section ext-section ${meta.cls} tangliang-section`);
+    sec.append(htmlEl("p", `source-tag ext-source-tag ${meta.cls}`, `『${meta.label}』由来 — 清代の考証書（徐松原文・張穆校補・程鴻詔校補記／二次編纂）。既存カードへの出典追加（『長安志』700件・北里レイヤー・『寺塔記』『両京新記』『類編長安志』とは出典が別）`));
+    sec.append(htmlEl("h3", "beili-section-heading", `『${meta.label}』の記載: ${pc.entry_name}`));
+    const uncertain = pc.status === "推定同定（要確認）";
+    const badge = htmlEl("span", `ext-ident${uncertain ? " is-uncertain" : ""}`, pc.status || "対応");
+    badge.title = "対応の確度区分（推定同定は「と見られる」「要確認」と明記）";
+    sec.append(badge);
+    sec.append(htmlEl("p", "ext-relation", pc.relation));
+    if (pc.source_layers && pc.source_layers.length) {
+      const row = htmlEl("p", "tangliang-layers");
+      const layerCounts = {};
+      for (const c of pc.citations) layerCounts[c.source_layer] = (layerCounts[c.source_layer] || 0) + 1;
+      row.append(htmlEl("span", "tangliang-layers-label", "出典層: "));
+      for (const layer of pc.source_layers) {
+        row.append(tangliangLayerBadge(layer));
+        row.append(htmlEl("span", "tangliang-layers-count", `${layerCounts[layer] || 0}行`));
+      }
+      sec.append(row);
+    }
+    const cites = htmlEl("div", "beili-citations ext-citations");
+    for (const c of pc.citations) cites.append(tangliangCitationNode(c));
     sec.append(cites);
     return sec;
   }
@@ -1264,7 +1326,7 @@
     const p = htmlEl(
       "p",
       "info-default",
-      "坊・区域・施設マーカー・主要街路・水系・北里（三曲）の曲や人物をクリックすると、『長安志』または『北里志』の原文・校注・確度を表示します。『寺塔記』『両京新記』の出典は対応する既存施設カード（82施設）に、『類編長安志』（元代の増補）の出典は既存施設72施設・坊75坊のカードに出典節として表示し、新規マーカーは置きません。ドラッグで移動、ホイールで拡大・縮小できます。施設マーカーは拡大に応じて間引きますが、外郭城門10門は門名ラベル付きで常時表示します。街路は採用幅の帯、水系は推定経路の破線で描画します。北里（三曲）は『北里志』由来の別レイヤーで、凡例のチェックで表示を切り替えられます。"
+      "坊・区域・施設マーカー・主要街路・水系・北里（三曲）の曲や人物をクリックすると、『長安志』または『北里志』の原文・校注・確度を表示します。『寺塔記』『両京新記』の出典は対応する既存施設カード（82施設）に、『類編長安志』（元代の増補）の出典は既存施設72施設・坊75坊のカードに、『唐兩京城坊考』（清・徐松／張穆校補／程鴻詔校補記の清代の考証書）の出典は既存施設486施設・坊106坊のカードに出典節として表示し、新規マーカーは置きません。ドラッグで移動、ホイールで拡大・縮小できます。施設マーカーは拡大に応じて間引きますが、外郭城門10門は門名ラベル付きで常時表示します。街路は採用幅の帯、水系は推定経路の破線で描画します。北里（三曲）は『北里志』由来の別レイヤーで、凡例のチェックで表示を切り替えられます。"
     );
     info.replaceChildren(p);
   }
@@ -1368,6 +1430,9 @@
     // Issue #8: 坊カードへの『類編長安志』出典（対応76坊）。施設一覧の前に出典節を表示する。
     const rbFang = ruibianByFang.get(f.id);
     if (rbFang) frag.append(ruibianSourceSection(rbFang));
+    // Issue #9: 坊カードへの『唐兩京城坊考』出典（対応101坊・推定同定5坊）。類編の後に表示する。
+    const tlFang = tangliangjingByFang.get(f.id);
+    if (tlFang) frag.append(tangliangSourceSection(tlFang));
     frag.append(facilityListFor(placesByFang.get(f.id) || [], f.name));
     info.replaceChildren(frag);
     info.scrollTop = 0;
@@ -1466,6 +1531,9 @@
     // Issue #8: 『類編長安志』の出典（元代の増補・二次編纂）。既存施設カードに出典節を追加し、新規マーカーは置かない。
     const rb = ruibianByPlace.get(p.id);
     if (rb) frag.append(ruibianSourceSection(rb));
+    // Issue #9: 『唐兩京城坊考』の出典（清代の考証書・二次編纂）。既存施設カードに出典節を追加し、新規マーカーは置かない。
+    const tl = tangliangjingByPlace.get(p.id);
+    if (tl) frag.append(tangliangSourceSection(tl));
     info.replaceChildren(frag);
     info.scrollTop = 0;
   }
@@ -1732,17 +1800,22 @@
   function buildSearchIndex() {
     searchIndex = [];
     const rbHayOf = (rb) => (rb ? [rb.entry_name, rb.relation, rb.note || "", ...rb.citations.map((c) => c.source_text)].join(" ") : "");
+    const tlHayOf = (tl) => (tl ? [tl.entry_name, tl.relation, tl.note || "", ...tl.citations.map((c) => c.source_text)].join(" ") : "");
     for (const f of fangData.fangs) {
       const aliases = f.alias || [];
       const rb = ruibianByFang.get(f.id) || null;
+      const tl = tangliangjingByFang.get(f.id) || null;
+      const fangExtSources = [];
+      if (rb) fangExtSources.push("類編長安志");
+      if (tl) fangExtSources.push("唐兩京城坊考");
       searchIndex.push({
         type: "fang",
         ref: f,
         label: f.name,
-        sub: `${positionLabel(f)}${aliases.length ? "／別名: " + aliases.join("・") : ""}${rb ? "・『類編長安志』出典" : ""}`,
+        sub: `${positionLabel(f)}${aliases.length ? "／別名: " + aliases.join("・") : ""}${fangExtSources.length ? fangExtSources.map((s) => `・『${s}』出典`).join("") : ""}`,
         primary: normalizeSearchText(f.name),
-        hay: normalizeSearchText([f.name, ...aliases, f.id, rbHayOf(rb)].join(" ")),
-        extSources: rb ? ["類編長安志"] : [],
+        hay: normalizeSearchText([f.name, ...aliases, f.id, rbHayOf(rb), tlHayOf(tl)].join(" ")),
+        extSources: fangExtSources,
         order: searchIndex.length
       });
     }
@@ -1762,6 +1835,10 @@
       const rb = ruibianByPlace.get(p.id) || null;
       const rbHay = rbHayOf(rb);
       if (rb) extSources.push("類編長安志");
+      // Issue #9: 『唐兩京城坊考』の出典（清代の考証書）も検索対象にする
+      const tl = tangliangjingByPlace.get(p.id) || null;
+      const tlHay = tlHayOf(tl);
+      if (tl) extSources.push("唐兩京城坊考");
       const extSub = extSources.length ? `・『${extSources.join("』『")}』出典` : "";
       searchIndex.push({
         type: "place",
@@ -1769,7 +1846,7 @@
         label: p.name,
         sub: `${p.kind}・${anchorLabel(p)}・確度: ${p.confidence}${p.fang_id && p.pos_in_fang && p.pos_in_fang !== "記載なし" ? "・" + p.pos_in_fang : ""}${p.area && p.pos_in_area && p.pos_in_area !== "記載なし" ? "・" + p.pos_in_area : ""}${beiliCites ? "・『北里志』" + beiliCites.beili_name : ""}${extSub}`,
         primary: normalizeSearchText(p.name),
-        hay: normalizeSearchText([p.name, p.kind, p.note || "", p.id, beiliHay, extHay, rbHay].join(" ")),
+        hay: normalizeSearchText([p.name, p.kind, p.note || "", p.id, beiliHay, extHay, rbHay, tlHay].join(" ")),
         extSources,
         order: searchIndex.length
       });
@@ -1953,6 +2030,13 @@
               btn.append(htmlEl("span", "search-ext-tag", `『${s}』出典`));
             }
           }
+        } else if (item.type === "fang") {
+          btn.append(htmlEl("span", "search-mark mark-fang", "坊"));
+          if (item.extSources && item.extSources.length) {
+            for (const s of item.extSources) {
+              btn.append(htmlEl("span", "search-ext-tag", `『${s}』出典`));
+            }
+          }
         } else if (item.type === "beili-person") {
           const mark = htmlEl("span", "search-mark mark-beili", beiliGlyph(item.ref));
           mark.style.background = beiliRoleMeta(item.ref).color;
@@ -2065,7 +2149,8 @@
         ["water", "js/public_data/water.json"],
         ["beili", "js/public_data/beili.json"],
         ["external", "js/public_data/external_sources.json"],
-        ["ruibian", "js/public_data/ruibian.json"]
+        ["ruibian", "js/public_data/ruibian.json"],
+        ["tangliangjing", "js/public_data/tangliangjing.json"]
       ];
       const responses = await Promise.all(files.map(([, path]) => fetch(path, { cache: "no-cache" })));
       for (let i = 0; i < files.length; i += 1) {
@@ -2079,6 +2164,7 @@
       beiliData = await responses[5].json();
       externalSourcesData = await responses[6].json();
       ruibianData = await responses[7].json();
+      tangliangjingData = await responses[8].json();
 
       fangById = new Map(fangData.fangs.map((f) => [f.id, f]));
       areaById = new Map(areasData.areas.map((a) => [a.id, a]));
@@ -2098,6 +2184,12 @@
       for (const it of ruibianData.items) {
         if (it.target_kind === "place") ruibianByPlace.set(it.gis_id, it);
         else if (it.target_kind === "fang") ruibianByFang.set(it.gis_id, it);
+      }
+      tangliangjingByPlace = new Map();
+      tangliangjingByFang = new Map();
+      for (const it of tangliangjingData.items) {
+        if (it.target_kind === "place") tangliangjingByPlace.set(it.gis_id, it);
+        else if (it.target_kind === "fang") tangliangjingByFang.set(it.gis_id, it);
       }
       placesByFang = new Map();
       placesByArea = new Map();
@@ -2128,8 +2220,9 @@
       const bc = beiliData.counts;
       const xc = externalSourcesData.counts;
       const rc = ruibianData.counts;
+      const tc = tangliangjingData.counts;
       stats.textContent =
-        `坊 ${c.total}（東 ${c.east}・西 ${c.west}）／施設 ${pc.total}（坊内 ${pc.fang_places}・区域 ${pc.area_places}）／未配置 ${pc.unplaced}／街路 ${sc.total}・水系 ${wc.total}／北里 ${bc.zones}区画・人物 ${bc.persons}名・エピソード ${bc.episodes}件／『寺塔記』『両京新記』出典 ${xc.places_total}施設／『類編長安志』出典 ${rc.items}件`;
+        `坊 ${c.total}（東 ${c.east}・西 ${c.west}）／施設 ${pc.total}（坊内 ${pc.fang_places}・区域 ${pc.area_places}）／未配置 ${pc.unplaced}／街路 ${sc.total}・水系 ${wc.total}／北里 ${bc.zones}区画・人物 ${bc.persons}名・エピソード ${bc.episodes}件／『寺塔記』『両京新記』出典 ${xc.places_total}施設／『類編長安志』出典 ${rc.items}件／『唐兩京城坊考』出典 ${tc.items}件`;
       stats.title =
         `『長安志』由来: 施設 ${pc.total}件（坊内 ${pc.fang_places}・区域 ${pc.area_places}、確度 高${pc.by_confidence.高}・中${pc.by_confidence.中}・低${pc.by_confidence.低}）。` +
         `未配置は四坊別見・失坊名・城外の${pc.unplaced}件。区域は外郭・宮城・皇城・大明宮・興慶宮・東西市・入苑・曲江・芙蓉園の${areasData.areas.length}区域。` +
@@ -2137,9 +2230,10 @@
         `主要街路は${sc.total}本（確度 高${sc.by_confidence.高}・中${sc.by_confidence.中}・低${sc.by_confidence.低}）、水系は${wc.total}本（すべて推定経路の破線）。` +
         `『北里志』由来（別レイヤー・平康坊）: 三曲${bc.zones}区画（確度 中${bc.zones_by_confidence.中}・低${bc.zones_by_confidence.低}）、主要人物${bc.persons}名（妓女${bc.by_role.妓女}・假母${bc.by_role.假母}・客・官人・文人${bc.by_role["客・官人・文人"]}）、エピソード${bc.episodes}件、既存施設への出典追加${bc.place_citations}件（菩提寺＝保唐寺）。人物確度は中${bc.by_confidence.中}・低${bc.by_confidence.低}。` +
         `『寺塔記』『両京新記』由来（既存施設カードへの出典追加・新規マーカーなし）: ${xc.places_total}施設（『寺塔記』${xc.by_source.sitaji}件・『両京新記』${xc.by_source.ryokyo}件）、原文句${xc.citations}件。` +
-        `『類編長安志』由来（元・駱天驤・元代の考訂・増補・二次編纂。既存カードへの出典追加・新規マーカーなし）: ${rc.items}件（施設${rc.by_kind.place}・坊${rc.by_kind.fang}、対応${rc.by_status["対応"]}・推定同定（要確認）${rc.by_status["推定同定（要確認）"]}）、原文句${rc.citations}件。`;
+        `『類編長安志』由来（元・駱天驤・元代の考訂・増補・二次編纂。既存カードへの出典追加・新規マーカーなし）: ${rc.items}件（施設${rc.by_kind.place}・坊${rc.by_kind.fang}、対応${rc.by_status["対応"]}・推定同定（要確認）${rc.by_status["推定同定（要確認）"]}）、原文句${rc.citations}件。` +
+        `『唐兩京城坊考』由来（清・徐松／張穆校補／程鴻詔校補記・清代の考証書。長安・巻一〜四。既存カードへの出典追加・新規マーカーなし）: ${tc.items}件（施設${tc.by_kind.place}・坊${tc.by_kind.fang}、対応${tc.by_status["対応"]}・推定同定（要確認）${tc.by_status["推定同定（要確認）"]}）、原文句${tc.citations}件（徐松原文${tc.by_source_layer["徐松原文"]}・張穆校補${tc.by_source_layer["張穆校補"]}・程鴻詔校補記${tc.by_source_layer["程鴻詔校補記"]}）。`;
       if (extZoomLegend) {
-        extZoomLegend.textContent = `『寺塔記』『両京新記』『類編長安志』出典: 既存カードに表示 — 82施設（寺塔記11・両京新記71）＋147件（施設72・坊75）／新規マーカーなし`;
+        extZoomLegend.textContent = `出典: 既存カードに表示 — 寺塔記・両京新記 82施設／類編長安志 147件（施設72・坊75）／唐兩京城坊考 592件（施設486・坊106）／新規マーカーなし`;
       }
       loading.hidden = true;
       document.body.dataset.ready = "true";

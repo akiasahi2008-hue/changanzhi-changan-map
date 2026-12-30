@@ -371,6 +371,29 @@ code {
 .reading-card.is-ruibian .reading-list { columns: 2; column-gap: 28px; }
 .reading-card.is-ruibian .reading-list li { break-inside: avoid; margin-bottom: 6px; }
 .reading-card.is-ruibian .reading-metric-box { border-color: rgba(138, 47, 74, 0.2); background: rgba(138, 47, 74, 0.05); }
+/* Issue #9: 既存の施設・坊カードへの出典追加 ／ 『唐兩京城坊考』（清の考証書） */
+.value-card.is-tangliang {
+  border-color: rgba(61, 90, 128, 0.35);
+  background: linear-gradient(180deg, rgba(61, 90, 128, 0.06), transparent 100px), var(--card);
+}
+.value-card.is-tangliang strong { color: #2c4a72; }
+.callout.callout-tangliang {
+  border-color: rgba(61, 90, 128, 0.3);
+  background: rgba(61, 90, 128, 0.055);
+}
+.callout.callout-tangliang .callout-mark { background: #3d5a80; color: #fff; }
+.highlight-card.highlight-tangliang { border-top-color: #3d5a80; }
+.hero-stat.hero-stat-tangliang strong { color: #2c4a72; }
+.hero-stat.hero-stat-tangliang { border-color: rgba(61, 90, 128, 0.35); background: rgba(238, 243, 250, 0.92); }
+.reading-card.is-tangliang {
+  grid-column: 1 / -1;
+  border-top: 3px solid #3d5a80;
+  background: linear-gradient(180deg, rgba(61, 90, 128, 0.045), transparent 120px), var(--card);
+}
+.reading-card.is-tangliang .reading-kicker { color: #2c4a72; }
+.reading-card.is-tangliang .reading-list { columns: 2; column-gap: 28px; }
+.reading-card.is-tangliang .reading-list li { break-inside: avoid; margin-bottom: 6px; }
+.reading-card.is-tangliang .reading-metric-box { border-color: rgba(61, 90, 128, 0.2); background: rgba(61, 90, 128, 0.05); }
 .callout.callout-ext {
   border-color: rgba(47, 111, 106, 0.3);
   background: rgba(47, 111, 106, 0.055);
@@ -804,7 +827,8 @@ code {
   .highlight-grid, .note-grid, .screen-notes { grid-template-columns: 1fr; }
   .reading-card.is-beili .reading-list,
   .reading-card.is-ext .reading-list,
-  .reading-card.is-ruibian .reading-list { columns: 1; }
+  .reading-card.is-ruibian .reading-list,
+  .reading-card.is-tangliang .reading-list { columns: 1; }
   .sm-main { grid-template-columns: 1fr; }
   .sm-panel { display: none; }
   .section { padding-top: 42px; padding-bottom: 42px; }
