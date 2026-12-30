@@ -2750,6 +2750,48 @@ def check_legend_collapse(v: Validator) -> None:
     v.end()
 
 
+def check_pinch_zoom(v: Validator) -> None:
+    v.begin("追加改善 タッチ操作: スマートフォンのピンチアウト/ピンチイン拡大縮小・2本指パン・Pointer Events 複数ポインタ")
+    index_path = ROOT / "index.html"
+    app_path = ROOT / "js" / "app.js"
+    css_path = ROOT / "css" / "style.css"
+    guide_path = ROOT / "guide.html"
+    readme_path = ROOT / "README.md"
+    html = index_path.read_text(encoding="utf-8") if index_path.exists() else ""
+    js = app_path.read_text(encoding="utf-8") if app_path.exists() else ""
+    css = css_path.read_text(encoding="utf-8") if css_path.exists() else ""
+    guide = guide_path.read_text(encoding="utf-8") if guide_path.exists() else ""
+    readme = readme_path.read_text(encoding="utf-8") if readme_path.exists() else ""
+
+    if '<meta name="viewport" content="width=device-width, initial-scale=1">' not in html:
+        v.err("index.html: viewport meta（width=device-width, initial-scale=1）がない")
+    for needle in ("2本指のピンチアウトで拡大、ピンチインで縮小", "ドラッグで移動"):
+        if needle not in html:
+            v.err(f"index.html に {needle!r} がない")
+
+    for needle in ("startPinch", "updatePinch", "activePointers", "pinchState", "pointerDistance",
+                   "pxPerUnitNew", "baseOffsetX", "baseOffsetY", "gesturestart", "gesturechange",
+                   "2本指のピンチアウトで拡大、ピンチインで縮小", "pointerType === \"mouse\"",
+                   "setPointerCapture", "ev.preventDefault()"):
+        if needle not in js:
+            v.err(f"js/app.js に {needle!r} がない")
+    for needle in ("function startPinch", "function updatePinch", "activePointers.size >= 2"):
+        if needle not in js:
+            v.err(f"js/app.js に {needle!r} がない")
+    if "#map {" not in css or "touch-action: none" not in css:
+        v.err("css/style.css: #map の touch-action: none がない")
+
+    for needle in ("ピンチアウトで拡大、ピンチインで縮小", "ピンチアウト・ピンチイン", "2本指のまま動かすとピンチ中心も移動"):
+        if needle not in guide:
+            v.err(f"guide.html に {needle!r} がない")
+
+    for needle in ("追加改善: スマートフォンのピンチイン・ピンチアウト拡大縮小対応", "ピンチアウト", "ピンチイン",
+                   "2本指", "2本指パン", "0.5倍", "50チェック"):
+        if needle not in readme:
+            v.err(f"README.md に {needle!r} がない")
+    v.end()
+
+
 def check_pages(v: Validator) -> None:
     index_path = ROOT / "index.html"
     guide_path = ROOT / "guide.html"
@@ -3236,6 +3278,7 @@ def main() -> int:
     check_public_data(v)
     check_ui_wiring(v)
     check_legend_collapse(v)
+    check_pinch_zoom(v)
     check_pages(v)
     check_license(v)
     check_displayed_counts(v, fang, areas_doc, places_doc, streets_doc, water_doc)

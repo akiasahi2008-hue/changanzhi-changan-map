@@ -145,6 +145,9 @@
   let selected = { type: null, id: null };
   let dragState = null;
   let suppressClick = false;
+  // タッチのピンチイン・ピンチアウト（2本指）用: 押下中のポインタ位置とピンチ開始時の状態
+  const activePointers = new Map();
+  let pinchState = null;
 
   const labelNodes = new Map();
 
@@ -1220,8 +1223,82 @@
       { passive: false }
     );
 
+    // ---- タッチのピンチアウト（拡大）・ピンチイン（縮小）＋2本指パン（Pointer Events） ----
+    const pointerDistance = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
+
+    function startPinch() {
+      const ids = [...activePointers.keys()];
+      if (ids.length < 2) return;
+      const a = activePointers.get(ids[0]);
+      const b = activePointers.get(ids[1]);
+      const rect = svg.getBoundingClientRect();
+      const dist = pointerDistance(a, b);
+      if (!dist || !rect.width || !rect.height) return;
+      const midX = (a.x + b.x) / 2;
+      const midY = (a.y + b.y) / 2;
+      const anchor = clientToSvgPoint(midX, midY);
+      const pxPerUnit = Math.min(rect.width / view.w, rect.height / view.h);
+      if (!(pxPerUnit > 0)) return;
+      pinchState = {
+        pointerIds: [ids[0], ids[1]],
+        startDist: dist,
+        startView: { x: view.x, y: view.y, w: view.w, h: view.h },
+        pxPerUnit,
+        // preserveAspectRatio="xMidYMid meet" の余白を含めた、viewBox 左上の画面座標
+        baseOffsetX: rect.left + (rect.width - view.w * pxPerUnit) / 2,
+        baseOffsetY: rect.top + (rect.height - view.h * pxPerUnit) / 2,
+        anchorX: anchor.x,
+        anchorY: anchor.y
+      };
+      dragState = null;
+      svg.classList.remove("dragging");
+      // ピンチ中は2本指のポインタをキャプチャし、指がSVG外に出ても追従する
+      for (const id of pinchState.pointerIds) {
+        try {
+          svg.setPointerCapture(id);
+        } catch (_) {
+          // 合成イベントなどでポインタキャプチャできない場合は無視
+        }
+      }
+    }
+
+    function updatePinch() {
+      if (!pinchState) return;
+      const a = activePointers.get(pinchState.pointerIds[0]);
+      const b = activePointers.get(pinchState.pointerIds[1]);
+      if (!a || !b) return;
+      const dist = pointerDistance(a, b);
+      if (!dist) return;
+      const midX = (a.x + b.x) / 2;
+      const midY = (a.y + b.y) / 2;
+      // ピンチアウト（指を広げる）で dist が増える → 表示幅 newW が小さくなり拡大
+      const newW = clamp(pinchState.startView.w * (pinchState.startDist / dist), MIN_VIEW_WIDTH, MAX_VIEW_WIDTH);
+      const scale = newW / pinchState.startView.w;
+      const newH = pinchState.startView.h * scale;
+      // ピンチ開始時に2本指の中心にあった世界座標（anchorX/anchorY）を
+      // 現在の2本指の中心（midX/midY）の下に保つ。
+      // これにより「指の中心を軸にした拡大縮小」と「2本指のまま動かすパン」の両方が正しく動く。
+      const pxPerUnitNew = pinchState.pxPerUnit / scale;
+      view = {
+        x: pinchState.anchorX - (midX - pinchState.baseOffsetX) / pxPerUnitNew,
+        y: pinchState.anchorY - (midY - pinchState.baseOffsetY) / pxPerUnitNew,
+        w: newW,
+        h: newH
+      };
+      clampViewCenter();
+      applyViewBox();
+    }
+
     svg.addEventListener("pointerdown", (ev) => {
       if (ev.pointerType === "mouse" && ev.button !== 0) return;
+      // マウス操作開始時は残留したタッチポインタ情報を破棄（SVG外で離した場合等の保険）
+      if (ev.pointerType === "mouse") activePointers.clear();
+      activePointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      if (activePointers.size >= 2) {
+        startPinch();
+        return;
+      }
+      if (pinchState) return;
       dragState = {
         pointerId: ev.pointerId,
         startX: ev.clientX,
@@ -1235,6 +1312,18 @@
     });
 
     svg.addEventListener("pointermove", (ev) => {
+      const pos = activePointers.get(ev.pointerId);
+      if (pos) {
+        pos.x = ev.clientX;
+        pos.y = ev.clientY;
+      }
+      if (pinchState) {
+        if (pinchState.pointerIds.includes(ev.pointerId)) {
+          ev.preventDefault();
+          updatePinch();
+        }
+        return;
+      }
       if (!dragState || dragState.pointerId !== ev.pointerId) return;
       const dx = ev.clientX - dragState.lastX;
       const dy = ev.clientY - dragState.lastY;
@@ -1260,6 +1349,28 @@
     });
 
     const finishPointer = (ev) => {
+      const pid = ev && ev.pointerId !== undefined ? ev.pointerId : null;
+      if (pid !== null) activePointers.delete(pid);
+      if (pinchState) {
+        if (pid === null || pinchState.pointerIds.includes(pid)) {
+          const ids = pinchState.pointerIds.slice();
+          pinchState = null;
+          for (const id of ids) {
+            try {
+              if (svg.hasPointerCapture && svg.hasPointerCapture(id)) svg.releasePointerCapture(id);
+            } catch (_) {
+              // キャプチャ解除できない場合は無視
+            }
+          }
+          dragState = null;
+          svg.classList.remove("dragging");
+          suppressClick = true;
+          window.setTimeout(() => {
+            suppressClick = false;
+          }, 0);
+        }
+        return;
+      }
       if (!dragState || dragState.pointerId !== ev.pointerId) return;
       const moved = dragState.moved;
       const captured = dragState.captured;
@@ -1281,6 +1392,9 @@
     };
     svg.addEventListener("pointerup", finishPointer);
     svg.addEventListener("pointercancel", finishPointer);
+    // 古いSafari等の Gesture Events によるページピンチを地図上で抑止（地図のピンチズームは Pointer Events で処理）
+    svg.addEventListener("gesturestart", (ev) => ev.preventDefault());
+    svg.addEventListener("gesturechange", (ev) => ev.preventDefault());
 
     svg.addEventListener(
       "click",
@@ -1328,7 +1442,7 @@
     const p = htmlEl(
       "p",
       "info-default",
-      "坊・区域・施設マーカー・主要街路・水系・北里（三曲）の曲や人物をクリックすると、『長安志』または『北里志』の原文・校注・確度を表示します。『寺塔記』『両京新記』の出典は対応する既存施設カード（82施設）に、『類編長安志』（元代の増補）の出典は既存施設72施設・坊75坊のカードに、『唐兩京城坊考』（清・徐松／張穆校補／程鴻詔校補記の清代の考証書）の出典は既存施設486施設・坊106坊のカードに出典節として表示し、新規マーカーは置きません。ドラッグで移動、ホイールで拡大・縮小できます。施設マーカーは拡大に応じて間引きますが、外郭城門10門は門名ラベル付きで常時表示します。街路は採用幅の帯、水系は推定経路の破線で描画します。北里（三曲）は『北里志』由来の別レイヤーで、右下の操作バーで表示を切り替えられます。凡例・マーカーは右下の「凡例・マーカー ▾」ボタンで開閉できます（初期状態は折りたたみ）。"
+      "坊・区域・施設マーカー・主要街路・水系・北里（三曲）の曲や人物をクリックすると、『長安志』または『北里志』の原文・校注・確度を表示します。『寺塔記』『両京新記』の出典は対応する既存施設カード（82施設）に、『類編長安志』（元代の増補）の出典は既存施設72施設・坊75坊のカードに、『唐兩京城坊考』（清・徐松／張穆校補／程鴻詔校補記の清代の考証書）の出典は既存施設486施設・坊106坊のカードに出典節として表示し、新規マーカーは置きません。ドラッグで移動、ホイールで拡大・縮小できます。スマートフォン等のタッチ操作では、2本指のピンチアウトで拡大、ピンチインで縮小、ドラッグで移動できます。施設マーカーは拡大に応じて間引きますが、外郭城門10門は門名ラベル付きで常時表示します。街路は採用幅の帯、水系は推定経路の破線で描画します。北里（三曲）は『北里志』由来の別レイヤーで、右下の操作バーで表示を切り替えられます。凡例・マーカーは右下の「凡例・マーカー ▾」ボタンで開閉できます（初期状態は折りたたみ）。"
     );
     info.replaceChildren(p);
   }
